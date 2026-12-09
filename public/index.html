@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>香港證監會第4/9類 EAM 智能資產配置與宏觀決策平台</title>
+  <meta name="description" content="香港高淨值私銀及證監會第4/9類持牌 EAM 智能資產配置與宏觀研究平台：整合 1975 年至今 50+ 年真實宏觀與市場數據、FOMC 官方點陣圖、7 維歷史週期類比引擎與香港主流基金/ETF實盤產品映射。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230F1E32'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' fill='%23E5C27D' font-family='Georgia,serif' font-weight='700' font-size='26'%3EEAM%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Serif+TC:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Institutional Masthead -->
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand-block">
+        <div class="brand-monogram" aria-hidden="true">EAM</div>
+        <div class="brand-titles">
+          <h1>香港證監會第4/9類 EAM 智能資產配置與宏觀決策平台</h1>
+          <div class="brand-sub">SFC Type 4 (就證券提供意見) &amp; Type 9 (提供資產管理) · 獨立外部資產管理人高淨值投研終端</div>
+        </div>
+      </div>
+      <div class="masthead-actions">
+        <div class="freshness-meta">
+          <div>數據跨度：<strong id="meta-span">1975-01 至 最新</strong></div>
+          <div>自動更新：<strong id="meta-updated">載入中...</strong></div>
+        </div>
+        <button id="btn-print-pdf" class="btn btn-gold no-print" type="button" title="生成完整私銀投資建議書 PDF">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/>
+          </svg>
+          一鍵列印 PDF 建議書
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Market Ticker Bar -->
+    <div class="ticker-strip no-print" aria-label="實時市場行情摘要">
+      <div class="ticker-inner" id="market-ticker-strip">
+        <span class="ticker-item"><span class="ticker-label">正在連接市場數據...</span></span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Sticky Workbench Navigation -->
+  <nav class="workbench-nav no-print" aria-label="核心投研工作台">
+    <div class="workbench-nav-inner">
+      <button class="nav-tab active" data-tab="allocator" id="tab-btn-allocator" type="button">
+        <span class="tab-num">01</span> 客戶配置引擎與產品映射
+      </button>
+      <button class="nav-tab" data-tab="macro" id="tab-btn-macro" type="button">
+        <span class="tab-num">02</span> 美國宏觀與 FOMC 點陣圖
+      </button>
+      <button class="nav-tab" data-tab="analog" id="tab-btn-analog" type="button">
+        <span class="tab-num">03</span> 未來 12 個月預判與 50 年週期類比
+      </button>
+      <button class="nav-tab" data-tab="backtest" id="tab-btn-backtest" type="button">
+        <span class="tab-num">04</span> 50+ 年跨週期回測與 6 大危機壓力測試
+      </button>
+    </div>
+  </nav>
+
+  <main class="main-wrap">
+
+    <!-- Print-Only Executive Proposal Cover Summary -->
+    <section class="print-only print-proposal-banner" id="print-proposal-summary">
+      <!-- Populated dynamically before window.print() -->
+    </section>
+
+    <!-- =================================================================
+         TAB 1: 客戶配置引擎與香港實盤產品映射
+         ================================================================= -->
+    <section class="tab-panel active" id="panel-allocator">
+      <div class="section-header">
+        <div>
+          <h2>客戶投資組合優化引擎與香港私銀產品映射</h2>
+          <p>基於 1975 年至今 50+ 年跨週期協方差矩陣、當前實時債息曲線與客戶風險/現金流約束，實時運算 9 大資產類別最優配置。</p>
+        </div>
+        <div class="no-print" style="display:flex; gap:8px; align-items:center;">
+          <button id="btn-reset-optimal" class="btn btn-outline btn-sm" type="button">恢復量化最優權重</button>
+        </div>
+      </div>
+
+      <div class="grid-allocator">
+        <!-- Left Control Panel -->
+        <aside class="card stack-16" id="allocator-controls-card">
+          <div class="card-title-row" style="margin-bottom:4px;">
+            <h3 class="card-title">客戶投資檔案與目標約束</h3>
+            <span class="badge badge-gold" id="client-risk-badge">R3 平衡型</span>
+          </div>
+
+          <!-- Presets -->
+          <div>
+            <div class="form-label-row"><span>高淨值客戶常用配置模板</span></div>
+            <div class="preset-row">
+              <button class="preset-btn" data-preset="income" type="button">
+                <strong>穩健收息型 (R2)</strong>
+                <span>目標 5.8% · 回撤≤12% · 高派息</span>
+              </button>
+              <button class="preset-btn active" data-preset="balanced" type="button">
+                <strong>平衡增長收息 (R3)</strong>
+                <span>目標 7.2% · 回撤≤18% · 股債均衡</span>
+              </button>
+              <button class="preset-btn" data-preset="growth" type="button">
+                <strong>進取資本增值 (R4)</strong>
+                <span>目標 8.8% · 回撤≤28% · 美股核心</span>
+              </button>
+              <button class="preset-btn" data-preset="uhnw_cashflow" type="button">
+                <strong>超高淨值現金流 (R3)</strong>
+                <span>HKD 5,000萬 · 月收 24 萬港元</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Client Name (for PDF Proposal) -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="input-client-name">客戶稱謂 / 帳戶編號（列印建議書用）</label>
+            </div>
+            <input id="input-client-name" class="text-input" style="font-family:var(--font-sans); font-size:0.85rem;" type="text" value="尊貴私人銀行客戶（EAM-HK-2026）" />
+          </div>
+
+          <!-- Currency & Capital -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="input-capital">投資本金</label>
+              <div class="segmented" role="group" aria-label="計價貨幣">
+                <button type="button" id="ccy-hkd" class="active">HKD 港元</button>
+                <button type="button" id="ccy-usd">USD 美元</button>
+              </div>
+            </div>
+            <div class="input-row">
+              <input id="input-capital" class="text-input" type="number" min="100000" step="500000" value="30000000" />
+            </div>
+            <div class="quick-chips" id="capital-quick-chips"></div>
+            <div class="kpi-sub" id="capital-fx-note">約合 USD 3,856,041（按聯繫匯率 7.78 換算）</div>
+          </div>
+
+          <!-- Target Annual Return -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="input-target-ret">投資目標年化總回報</label>
+              <span class="form-val-badge" id="val-target-ret">7.2%</span>
+            </div>
+            <input id="input-target-ret" type="range" min="4.0" max="11.0" step="0.2" value="7.2" />
+            <div class="form-label-row" style="font-size:0.7rem; color:var(--ink-muted); margin-top:2px;">
+              <span>保守 4.0%</span><span>平衡 7.0%</span><span>進取 11.0%</span>
+            </div>
+          </div>
+
+          <!-- Max Drawdown Tolerance -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="input-max-dd">可承受最大歷史回撤上限</label>
+              <span class="form-val-badge neg" id="val-max-dd">-18.0%</span>
+            </div>
+            <input id="input-max-dd" type="range" min="6" max="40" step="1" value="18" />
+            <div class="form-label-row" style="font-size:0.7rem; color:var(--ink-muted); margin-top:2px;">
+              <span>嚴格保本 -6%</span><span>中性 -18%</span><span>寬鬆 -40%</span>
+            </div>
+          </div>
+
+          <!-- Required Monthly Cashflow -->
+          <div class="form-group">
+            <div class="form-label-row">
+              <label for="input-monthly-cf">每月要求現金流（目標派息）</label>
+              <span class="form-val-badge pos" id="val-req-yield">年化 4.80%</span>
+            </div>
+            <input id="input-monthly-cf" class="text-input" type="number" min="0" step="10000" value="120000" />
+            <div class="kpi-sub" id="cf-annual-note">全年目標現金流：HKD 1,440,000</div>
+          </div>
+
+          <!-- Tactical Macro Tilt Toggle -->
+          <label class="toggle-line">
+            <input id="chk-macro-tilt" type="checkbox" checked />
+            <span>
+              <strong>啟用宏觀戰術偏離 (SAA + TAA)</strong><br />
+              <span style="color:var(--ink-muted); font-size:0.74rem;">結合當前美國宏觀狀態與 Top 3 歷史週期類比進行 ±3–6% 戰術微調。</span>
+            </span>
+          </label>
+
+          <!-- Capital Payout Income Sleeve Toggle -->
+          <label class="toggle-line">
+            <input id="chk-allow-cap-dist" type="checkbox" checked />
+            <span>
+              <strong>納入香港主流每月派息基金（含從資本派息類）</strong><br />
+              <span style="color:var(--ink-muted); font-size:0.74rem;">允許配置 PIMCO / 安聯 / 摩根 / 聯博 / 貝萊德高息派息類別以達成較高月度現金流（附 SFC 披露）。</span>
+            </span>
+          </label>
+        </aside>
+
+        <!-- Right Output Workspace -->
+        <div class="stack-16">
+          <!-- Portfolio Executive KPIs -->
+          <div class="kpi-grid" id="portfolio-kpi-grid">
+            <div class="kpi-card emphasis">
+              <div class="kpi-label">預期年化總回報 (CMA)</div>
+              <div class="kpi-value" id="kpi-exp-ret">--</div>
+              <div class="kpi-sub" id="kpi-exp-ret-sub">50年歷史複合回報 --</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">預估組合派息率 / 月現金流</div>
+              <div class="kpi-value pos" id="kpi-yield">--</div>
+              <div class="kpi-sub" id="kpi-monthly-cf-out">月均 --</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">50+年歷史最大回撤</div>
+              <div class="kpi-value neg" id="kpi-hist-mdd">--</div>
+              <div class="kpi-sub" id="kpi-vol-sharpe">年化波動率 -- · 夏普 --</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">SFC 適當性與現金流評估</div>
+              <div class="kpi-value" style="font-size:1.05rem; margin-top:4px;" id="kpi-suitability-status">--</div>
+              <div class="kpi-sub" id="kpi-cap-dist-ratio">從資本派息產品佔比 --</div>
+            </div>
+          </div>
+
+          <!-- Allocation Charts Row -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title-row">
+                <h3 class="card-title">9 大資產類別最優配置權重</h3>
+                <span class="card-subtitle" id="alloc-mode-badge">SAA + 宏觀 TAA 優化</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-allocation-donut"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title-row">
+                <h3 class="card-title">各資產回報貢獻 vs 派息現金流貢獻</h3>
+                <span class="card-subtitle">按本金比例加權（年化 %）</span>
+              </div>
+              <div class="chart-box">
+                <canvas id="chart-contrib-bar"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Manual Fine-Tuning Sliders -->
+          <div class="card manual-weights-card no-print">
+            <div class="card-title-row">
+              <h3 class="card-title">投資委員會 / 客戶經理手動微調權重（自動歸一化至 100%）</h3>
+              <span class="card-subtitle" id="manual-override-status">量化自動配置模式</span>
+            </div>
+            <div class="weight-slider-grid" id="manual-weight-sliders"></div>
+          </div>
+
+          <!-- HK Mainstream Institutional Product Mapping Table -->
+          <div class="card">
+            <div class="card-title-row">
+              <div>
+                <h3 class="card-title">香港主流基金公司實盤產品執行清單（附 ISIN 與參考年息）</h3>
+                <div class="card-subtitle">涵蓋香港私銀及證監會認可主流基金與低費率 UCITS/港股 ETF，隨客戶現金流偏好智能切換收息/累積份額</div>
+              </div>
+              <span class="badge badge-navy" id="product-count-badge">-- 隻執行工具</span>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="product-mapping-table">
+                <thead>
+                  <tr>
+                    <th>資產類別</th>
+                    <th>建議實盤產品（發行商）</th>
+                    <th>ISIN / 代號</th>
+                    <th class="num">權重</th>
+                    <th class="num">建議金額</th>
+                    <th class="num">參考年息</th>
+                    <th class="num">預估月派息</th>
+                    <th>合規與派息特性</th>
+                  </tr>
+                </thead>
+                <tbody id="product-table-body"></tbody>
+                <tfoot id="product-table-foot"></tfoot>
+              </table>
+            </div>
+          </div>
+
+          <!-- SFC Type 4/9 Suitability & Capital-Payout Disclosure -->
+          <div class="callout callout-amber" id="sfc-compliance-box">
+            <!-- Dynamically populated with client-specific SFC suitability & capital-payout warnings -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 2: 美國宏觀與 FOMC 點陣圖
+         ================================================================= -->
+    <section class="tab-panel" id="panel-macro">
+      <div class="section-header">
+        <div>
+          <h2>美國宏觀經濟監測儀表板與官方 FOMC 點陣圖 (SEP)</h2>
+          <p>實時對接聖路易斯聯儲局 FRED 13 項核心宏觀序列、Yahoo Finance 國債殖利率與聯儲局最新 Summary of Economic Projections 官方數據。</p>
+        </div>
+        <div>
+          <span class="badge badge-gold" id="fomc-sep-date-badge">最新 SEP：--</span>
+        </div>
+      </div>
+
+      <!-- Macro KPI Strip -->
+      <div class="kpi-grid" id="macro-kpi-grid" style="margin-bottom:18px;"></div>
+
+      <!-- FOMC Dot Plot + SEP Table -->
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <h3 class="card-title">FOMC 官方聯邦基金利率點陣圖 (Dot Plot)</h3>
+              <div class="card-subtitle" id="fomc-dot-subtitle">每位委員對年末適當政策利率目標區間中位數之預測</div>
+            </div>
+            <a id="fomc-source-link" href="https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm" target="_blank" rel="noopener" class="badge badge-navy no-print" style="text-decoration:none;">Fed 官方來源 ↗</a>
+          </div>
+          <div class="chart-box tall">
+            <canvas id="chart-fomc-dotplot"></canvas>
+          </div>
+          <div class="kpi-sub" id="fomc-participants-note" style="margin-top:8px;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <h3 class="card-title">FOMC SEP 未來 1–3 年及長期官方經濟預測</h3>
+              <div class="card-subtitle">實質 GDP、失業率、整體 PCE、核心 PCE 與聯邦基金利率中位數及區間</div>
+            </div>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table" id="fomc-sep-table">
+              <thead id="fomc-sep-thead"></thead>
+              <tbody id="fomc-sep-tbody"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:16px;">
+            <div class="card-title-row" style="margin-bottom:8px; padding-bottom:6px;">
+              <h4 class="card-title" style="font-size:0.88rem;">當前美國國債與企業債殖利率曲線快照</h4>
+              <span class="card-subtitle" id="yield-curve-spread-note">10Y-2Y 利差：--</span>
+            </div>
+            <div class="chart-box short">
+              <canvas id="chart-yield-curve"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 10-Year US Macro Trend Charts -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title-row">
+            <h3 class="card-title">美國通脹走勢（近 10 年）：CPI / 核心 CPI / 核心 PCE</h3>
+            <span class="card-subtitle">FRED: CPIAUCSL, CPILFESL, PCEPILFE</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-macro-inflation"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3 class="card-title">政策利率與美國國債利率（近 10 年）：FFR / 2Y / 10Y / BAA</h3>
+            <span class="card-subtitle">FRED: FEDFUNDS, GS2, GS10, BAA</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="chart-macro-rates"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:18px;">
+        <div class="card-title-row">
+          <h3 class="card-title">美國勞動力市場與企業信用利差（近 10 年）：失業率 vs BAA-10Y / 高收益債 OAS</h3>
+          <span class="card-subtitle">FRED: UNRATE, BAA-GS10, BAMLH0A0HYM2</span>
+        </div>
+        <div class="chart-box">
+          <canvas id="chart-macro-credit"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 3: 未來 12 個月預判與 30–50 年歷史週期類比
+         ================================================================= -->
+    <section class="tab-panel" id="panel-analog">
+      <div class="section-header">
+        <div>
+          <h2>未來 12 個月行情預判與 50 年歷史宏觀週期類比引擎</h2>
+          <p>以 7 維標準化宏觀特徵（通脹、核心通脹、失業率、實質利率、10Y-2Y斜率、信用利差、實質GDP）遍歷 1975 年至今所有歷史月份，精準定位 Top 3 最相似週期。</p>
+        </div>
+      </div>
+
+      <!-- Current Regime Banner -->
+      <div class="callout callout-gold" style="margin-bottom:18px;">
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; margin-bottom:6px;">
+          <h4 style="margin:0; font-size:1.02rem;" id="regime-title">當前宏觀象限定位：--</h4>
+          <span class="badge badge-navy" id="regime-ref-date">基準月：--</span>
+        </div>
+        <p style="margin:0;" id="regime-summary">--</p>
+      </div>
+
+      <!-- Top 3 Historical Analog Selector Cards -->
+      <div class="grid-3" id="analog-cards-grid" style="margin-bottom:18px;"></div>
+
+      <!-- 7D Feature Comparison + Next 12M Actual Asset Returns -->
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-title-row">
+            <h3 class="card-title">7 維標準化宏觀特徵對比：當前 vs Top 3 歷史相似期</h3>
+            <span class="card-subtitle">歐氏距離標準化相似度</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead id="analog-features-thead"></thead>
+              <tbody id="analog-features-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <h3 class="card-title">相似歷史時期「次 12 個月」各類資產真實總回報</h3>
+              <div class="card-subtitle">選中歷史時期與三期相似度加權均值對比（%）</div>
+            </div>
+          </div>
+          <div class="chart-box tall">
+            <canvas id="chart-analog-returns"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Historical Optimal Portfolio vs Current Client Portfolio -->
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <h3 class="card-title">「當時最佳配置方案」vs「當前客戶方案」權重對比</h3>
+              <div class="card-subtitle" id="analog-compare-subtitle">對比選定歷史時期之事後最優組合與您當前的客戶配置</div>
+            </div>
+            <button id="btn-apply-analog-weights" class="btn btn-outline btn-sm no-print" type="button">參考歷史最優微調當前組合</button>
+          </div>
+          <div class="chart-box tall">
+            <canvas id="chart-analog-weights"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3 class="card-title">未來 12 個月 EAM 戰術配置觀點與偏離度分析</h3>
+            <span class="card-subtitle">結合歷史次年表現與當前配置權重差距</span>
+          </div>
+          <div class="table-scroll">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>資產類別</th>
+                  <th class="num">類比次年均值</th>
+                  <th class="num">當前方案</th>
+                  <th class="num">歷史最優</th>
+                  <th class="num">權重差</th>
+                  <th>EAM 戰術立場</th>
+                </tr>
+              </thead>
+              <tbody id="tactical-outlook-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 4: 50+ 年跨週期回測與 6 大金融危機壓力測試
+         ================================================================= -->
+    <section class="tab-panel" id="panel-backtest">
+      <div class="section-header">
+        <div>
+          <h2>50+ 年跨週期歷史回測與 6 大金融危機壓力測試</h2>
+          <p>以 1975 年至今真實月度總回報序列動態回測當前客戶組合，全面檢驗跨代際複利增長與極端危機抗跌能力。</p>
+        </div>
+        <div class="no-print" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <div class="segmented" id="bt-horizon-toggle" role="group" aria-label="回測年期">
+            <button type="button" data-years="30">近 30 年</button>
+            <button type="button" data-years="40">近 40 年</button>
+            <button type="button" data-years="99" class="active">全週期 50+ 年 (1975–最新)</button>
+          </div>
+          <div class="segmented" id="bt-scale-toggle" role="group" aria-label="坐標刻度">
+            <button type="button" data-scale="logarithmic" class="active">對數坐標</button>
+            <button type="button" data-scale="linear">線性坐標</button>
+          </div>
+          <div class="segmented" id="bt-rebal-toggle" role="group" aria-label="再平衡頻率">
+            <button type="button" data-rebal="12" class="active">年度再平衡</button>
+            <button type="button" data-rebal="3">季度再平衡</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Backtest KPI Summary -->
+      <div class="kpi-grid" id="backtest-kpi-grid" style="margin-bottom:18px;"></div>
+
+      <!-- Cumulative Growth & Underwater Drawdown Charts -->
+      <div class="stack-16" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-title-row">
+            <div>
+              <h3 class="card-title">跨週期累積淨值增長曲線（起始基準 = 100）</h3>
+              <div class="card-subtitle" id="bt-period-subtitle">客戶當前配置 vs 經典 60/40 股債基準 vs 標普 500 總回報 vs 歷史類比最優組合</div>
+            </div>
+          </div>
+          <div class="chart-box tall">
+            <canvas id="chart-bt-nav"></canvas>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title-row">
+            <h3 class="card-title">歷史水下回撤曲線 (Underwater Drawdown %)</h3>
+            <span class="card-subtitle">直觀對比極端熊市下組合回撤深度與修復速度</span>
+          </div>
+          <div class="chart-box short">
+            <canvas id="chart-bt-drawdown"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6 Major Financial Crises Stress Test Table -->
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h3 class="card-title">6 大歷史金融危機壓力測試矩陣（按當前本金即時測算）</h3>
+            <div class="card-subtitle">實測客戶組合於 1979–2022 六次系統性市場衝擊中之累積表現、最大浮虧金額與避險超額保護</div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>歷史金融危機與背景</th>
+                <th>危機區間</th>
+                <th class="num">客戶組合表現</th>
+                <th class="num">組合最大回撤</th>
+                <th class="num">預估本金影響</th>
+                <th class="num">60/40 基準</th>
+                <th class="num">標普 500</th>
+                <th class="num">相對標普保護</th>
+                <th>當期領漲避險資產</th>
+              </tr>
+            </thead>
+            <tbody id="crisis-table-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Print-Only Client Proposal Sign-Off Block -->
+    <section class="print-only print-signoff" id="print-signoff-block">
+      <div>
+        <strong>投資顧問 / 負責人員 (RO / Licensed Representative)</strong>
+        <p style="margin:6px 0 28px; color:#475569;">香港證監會第4類（就證券提供意見）及第9類（提供資產管理）持牌架構</p>
+        <div style="border-top:1px solid #64748B; padding-top:4px;">簽署及日期：______________________________</div>
+      </div>
+      <div>
+        <strong>客戶確認 (Client Acknowledgement)</strong>
+        <p style="margin:6px 0 28px; color:#475569;">本人已閱悉上述資產配置建議、過往回測局限性及「從資本中派息」風險披露。</p>
+        <div style="border-top:1px solid #64748B; padding-top:4px;">客戶簽署及日期：__________________________</div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer no-print">
+    <div>
+      <strong>香港證監會第4/9類 EAM 智能資產配置與宏觀決策平台</strong> · 數據源自 FRED (Federal Reserve Bank of St. Louis)、聯儲局 FOMC SEP、Yahoo Finance 及 1975 年起歷史基準序列。
+    </div>
+    <div>
+      僅供專業投資者及合規投資研究參考；過往表現及歷史回測不代表未來回報，從資本中派息可能導致每股資產淨值即時減少。
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

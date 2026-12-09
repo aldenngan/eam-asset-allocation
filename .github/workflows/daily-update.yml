@@ -1,0 +1,71 @@
+name: Daily Market Data Update & GitHub Pages Deploy
+
+on:
+  schedule:
+    # 每個交易日 (週一至週五) 22:00 UTC = 香港時間翌日 06:00 HKT
+    - cron: '0 22 * * 1-5'
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: 'pages'
+  cancel-in-progress: false
+
+jobs:
+  build-and-update:
+    name: Update Macro/Market Data & Package Public Site
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Fetch latest FRED, Yahoo Finance & FOMC SEP data
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || !hashFiles('public/data/market_macro_data.json')
+        run: python3 scripts/update_daily_data.py
+
+      - name: Commit refreshed market_macro_data.json (if changed)
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet public/data/market_macro_data.json; then
+            git add public/data/market_macro_data.json
+            git commit -m "chore(data): daily automated FRED/Yahoo/FOMC update ($(date -u +'%Y-%m-%d %H:%M UTC')) [skip ci]"
+            git push
+          else
+            echo "No data changes detected."
+          fi
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload public/ artifact for GitHub Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'public'
+
+  deploy:
+    name: Deploy to GitHub Pages
+    needs: build-and-update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
