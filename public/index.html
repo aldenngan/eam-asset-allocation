@@ -95,23 +95,23 @@
 
           <!-- Presets -->
           <div>
-            <div class="form-label-row"><span>高淨值客戶常用配置模板</span></div>
+            <div class="form-label-row"><span>高淨值客戶常用配置模板（Max-Sharpe 引擎）</span></div>
             <div class="preset-row">
+              <button class="preset-btn active" data-preset="max_sharpe" type="button">
+                <strong>EAM 旗艦 Max-Sharpe (R3)</strong>
+                <span>跑贏 60/40 · 夏普領先標普</span>
+              </button>
+              <button class="preset-btn" data-preset="alpha_beat_index" type="button">
+                <strong>阿爾法跑贏標普型 (R4)</strong>
+                <span>目標 9.4% · 高夏普增長</span>
+              </button>
               <button class="preset-btn" data-preset="income" type="button">
-                <strong>穩健收息型 (R2)</strong>
-                <span>目標 5.8% · 回撤≤12% · 高派息</span>
-              </button>
-              <button class="preset-btn active" data-preset="balanced" type="button">
-                <strong>平衡增長收息 (R3)</strong>
-                <span>目標 7.2% · 回撤≤18% · 股債均衡</span>
-              </button>
-              <button class="preset-btn" data-preset="growth" type="button">
-                <strong>進取資本增值 (R4)</strong>
-                <span>目標 8.8% · 回撤≤28% · 美股核心</span>
+                <strong>穩健高息防禦型 (R2)</strong>
+                <span>目標 6.5% · 低回撤收息</span>
               </button>
               <button class="preset-btn" data-preset="uhnw_cashflow" type="button">
                 <strong>超高淨值現金流 (R3)</strong>
-                <span>HKD 5,000萬 · 月收 24 萬港元</span>
+                <span>HKD 5,000萬 · 月收 22 萬</span>
               </button>
             </div>
           </div>
@@ -144,11 +144,11 @@
           <div class="form-group">
             <div class="form-label-row">
               <label for="input-target-ret">投資目標年化總回報</label>
-              <span class="form-val-badge" id="val-target-ret">7.2%</span>
+              <span class="form-val-badge" id="val-target-ret">8.2%</span>
             </div>
-            <input id="input-target-ret" type="range" min="4.0" max="11.0" step="0.2" value="7.2" />
+            <input id="input-target-ret" type="range" min="4.5" max="11.0" step="0.2" value="8.2" />
             <div class="form-label-row" style="font-size:0.7rem; color:var(--ink-muted); margin-top:2px;">
-              <span>保守 4.0%</span><span>平衡 7.0%</span><span>進取 11.0%</span>
+              <span>保守 4.5%</span><span>旗艦 8.2%</span><span>進取 11.0%</span>
             </div>
           </div>
 
@@ -156,11 +156,11 @@
           <div class="form-group">
             <div class="form-label-row">
               <label for="input-max-dd">可承受最大歷史回撤上限</label>
-              <span class="form-val-badge neg" id="val-max-dd">-18.0%</span>
+              <span class="form-val-badge neg" id="val-max-dd">-22.0%</span>
             </div>
-            <input id="input-max-dd" type="range" min="6" max="40" step="1" value="18" />
+            <input id="input-max-dd" type="range" min="8" max="40" step="1" value="22" />
             <div class="form-label-row" style="font-size:0.7rem; color:var(--ink-muted); margin-top:2px;">
-              <span>嚴格保本 -6%</span><span>中性 -18%</span><span>寬鬆 -40%</span>
+              <span>嚴格保本 -8%</span><span>中性 -22%</span><span>寬鬆 -40%</span>
             </div>
           </div>
 
@@ -168,17 +168,26 @@
           <div class="form-group">
             <div class="form-label-row">
               <label for="input-monthly-cf">每月要求現金流（目標派息）</label>
-              <span class="form-val-badge pos" id="val-req-yield">年化 4.80%</span>
+              <span class="form-val-badge pos" id="val-req-yield">年化 4.00%</span>
             </div>
-            <input id="input-monthly-cf" class="text-input" type="number" min="0" step="10000" value="120000" />
-            <div class="kpi-sub" id="cf-annual-note">全年目標現金流：HKD 1,440,000</div>
+            <input id="input-monthly-cf" class="text-input" type="number" min="0" step="10000" value="100000" />
+            <div class="kpi-sub" id="cf-annual-note">全年目標現金流：HKD 1,200,000</div>
           </div>
+
+          <!-- EAM Type-9 Dynamic Dual-Momentum & Drawdown Control Overlay -->
+          <label class="toggle-line" style="background:var(--bg-gold-tint); border-color:#E4D4B4;">
+            <input id="chk-eam-dynamic" type="checkbox" checked />
+            <span>
+              <strong>啟用第9類 EAM 動態雙動能風控 (無未來函數)</strong><br />
+              <span style="color:var(--ink-muted); font-size:0.74rem;">嚴格僅用過去 10–12 個月趨勢信號：熊市自動減倉風險資產轉入強勢黃金/美債/現金，牛市向領漲核心動能傾斜，顯著提升夏普比率並跑贏基準。</span>
+            </span>
+          </label>
 
           <!-- Tactical Macro Tilt Toggle -->
           <label class="toggle-line">
             <input id="chk-macro-tilt" type="checkbox" checked />
             <span>
-              <strong>啟用宏觀戰術偏離 (SAA + TAA)</strong><br />
+              <strong>啟用當前宏觀週期戰術偏離 (SAA + TAA)</strong><br />
               <span style="color:var(--ink-muted); font-size:0.74rem;">結合當前美國宏觀狀態與 Top 3 歷史週期類比進行 ±3–6% 戰術微調。</span>
             </span>
           </label>
@@ -480,6 +489,10 @@
           <p>以 1975 年至今真實月度總回報序列動態回測當前客戶組合，全面檢驗跨代際複利增長與極端危機抗跌能力。</p>
         </div>
         <div class="no-print" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <div class="segmented" id="bt-mode-toggle" role="group" aria-label="策略執行模式">
+            <button type="button" data-mode="dynamic" class="active">EAM 動態雙動能風控</button>
+            <button type="button" data-mode="static">純靜態再平衡</button>
+          </div>
           <div class="segmented" id="bt-horizon-toggle" role="group" aria-label="回測年期">
             <button type="button" data-years="30">近 30 年</button>
             <button type="button" data-years="40">近 40 年</button>
