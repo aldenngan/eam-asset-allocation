@@ -1782,6 +1782,14 @@
     renderAllocatorOutputsOnly();
     if (state.renderedTabs.has('analog')) renderAnalogComparisonCharts();
     if (state.renderedTabs.has('backtest')) renderBacktestPanel();
+    // Broadcast latest engine output to add-on modules (ETF 配置 / 全球經濟體)
+    try {
+      window.EAM_STATE = state;
+      window.dispatchEvent(new CustomEvent('eam:recomputed', { detail: {
+        weights: { ...state.weights }, capital: state.capital, currency: state.currency,
+        monthlyCf: state.monthlyCf, risk: state.clientRiskRating, peg: (state.data && state.data.metadata && state.data.metadata.usd_hkd_peg) || 7.78,
+      } }));
+    } catch (e) { console.warn('eam:recomputed dispatch failed', e); }
   }
 
   function applyPreset(name) {
@@ -1874,6 +1882,7 @@
           renderBacktestPanel();
           state.renderedTabs.add('backtest');
         }
+        window.dispatchEvent(new CustomEvent('eam:tab', { detail: { tab: target } }));
       });
     });
 

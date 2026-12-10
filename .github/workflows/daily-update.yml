@@ -37,14 +37,18 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || !hashFiles('public/data/market_macro_data.json')
         run: python3 scripts/update_daily_data.py
 
+      - name: Fetch ETF universe stats (Yahoo) & global macro (IMF WEO)
+        continue-on-error: true
+        run: python3 scripts/update_etf_global.py
+
       - name: Commit refreshed market_macro_data.json (if changed)
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet public/data/market_macro_data.json; then
-            git add public/data/market_macro_data.json
-            git commit -m "chore(data): daily automated FRED/Yahoo/FOMC update ($(date -u +'%Y-%m-%d %H:%M UTC')) [skip ci]"
+          if ! git diff --quiet public/data/market_macro_data.json public/data/etf_global_data.json; then
+            git add public/data/market_macro_data.json public/data/etf_global_data.json
+            git commit -m "chore(data): daily automated FRED/Yahoo/FOMC/ETF/IMF update ($(date -u +'%Y-%m-%d %H:%M UTC')) [skip ci]"
             git push
           else
             echo "No data changes detected."

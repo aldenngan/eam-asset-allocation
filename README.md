@@ -18,6 +18,16 @@
 4. **50+ 年跨週期回測與 6 大金融危機壓力測試**
    - 支援近 30 年 / 40 年 / 50+ 年全週期（1975–最新）淨值曲線（對數/線性）與水下回撤圖，並即時測算 1979–1982 沃爾克加息、1987 黑色星期一、2000 科網泡沫、2008 金融海嘯、2020 新冠衝擊與 2022 股債雙殺之組合表現。
 
+5. **港美 ETF 庫與 ETF 配置方案（分頁 05）**
+   - 約 250 隻港股及美股上市 ETF，分七大類：大盤指數、地域、主題/行業、指數備兌 (Covered Call)、派息/收益、商品、美國國債/現金（清單見 `scripts/etf_universe.json`，可自行增刪）。
+   - 每日計算：現價、1日/YTD/1年/3年/5年總回報、1年波幅、1年/3年最大回撤、過去 12 個月派息率、派息頻率、20日平均成交額、距 52 週高位。
+   - ETF 配置方案：直接讀取分頁 01 配置引擎的資產類別權重，按「上市地偏好（港美混合/港股/美股）」「收息模式（增長/平衡/高息）」「國債策略（按年期/目標到期階梯/槓鈴）」揀選 ETF，可逐隻替換；顯示加權派息率、預估月派息對比目標、近 5 年回測 vs 60/40。
+   - 美國國債 ETF 年期地圖：T-Bill、短中長債、TIPS、iBonds 目標到期，港美上市對照。
+6. **全球主要經濟體（分頁 06）**
+   - 美國、歐元區、中國、日本、德國、英國、法國、印度、加拿大、澳洲、南韓、台灣、巴西、香港。
+   - IMF WEO：實質 GDP、CPI、失業率、政府債務/GDP、財政結餘、經常帳（上年/今年/明年）；Yahoo：股指及本幣兌美元 YTD、美元指數、布蘭特油價、金價、美債 10 年。
+   - 定性分析（目前問題、未來 12 個月風險、增長引擎、政策利率、配置含義、資料來源）維護於 `public/data/global_outlook.json`，建議每月或重大央行會議後更新。
+
 ## 每日自動數據管線
 
 - 腳本：`scripts/update_daily_data.py`（零第三方依賴，Python 3 標準庫 + `curl`）
@@ -25,6 +35,7 @@
   - **FRED**（預設 curl User-Agent）：`CPIAUCSL`, `CPILFESL`, `PCEPILFE`, `UNRATE`, `PAYEMS`, `GDPC1`, `A191RL1Q225SBEA`, `FEDFUNDS`, `GS10`, `GS2`, `TB3MS`, `BAA`, `BAMLH0A0HYM2`
   - **Yahoo Finance**（瀏覽器 User-Agent）：`^GSPC`, `^SP500TR`, `^IXIC`, `^HSI`, `GC=F`, `^TNX`, `AGG`, `TLT`, `HYG`, `EFA`, `VNQ`, `SPY`, `JEPI`, `2800.HK`
   - **聯儲局官網**：自動偵測最新 FOMC SEP 與 Dot Plot 表格
+  - **ETF 庫 + 全球經濟體**：`scripts/update_etf_global.py` → `public/data/etf_global_data.json`（Yahoo 5 年日線含除息；IMF DataMapper API；任何來源失敗時保留上一版數據）
   - 結合 1975 年起 LBMA 黃金、FTSE NAREIT、MSCI EAFE 與標普/納指歷史基準，輸出 `public/data/market_macro_data.json` 並自動部署至 GitHub Pages。
 
 ## 免責與合規聲明

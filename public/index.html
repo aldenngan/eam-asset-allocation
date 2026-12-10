@@ -61,6 +61,12 @@
       <button class="nav-tab" data-tab="backtest" id="tab-btn-backtest" type="button">
         <span class="tab-num">04</span> 50+ 年跨週期回測與 6 大危機壓力測試
       </button>
+      <button class="nav-tab" data-tab="etf" id="tab-btn-etf" type="button">
+        <span class="tab-num">05</span> 港美 ETF 庫與 ETF 配置方案
+      </button>
+      <button class="nav-tab" data-tab="global" id="tab-btn-global" type="button">
+        <span class="tab-num">06</span> 全球主要經濟體
+      </button>
     </div>
   </nav>
 
@@ -90,7 +96,7 @@
         <aside class="card stack-16" id="allocator-controls-card">
           <div class="card-title-row" style="margin-bottom:4px;">
             <h3 class="card-title">客戶投資檔案與目標約束</h3>
-            <span class="badge badge-gold" id="client-risk-badge">R3 平衡型</span>
+            <span class="badge badge-gold" id="client-risk-badge">R3 中度平衡增長型</span>
           </div>
 
           <!-- Client Risk Rating Selector (SFC KYC R1-R5) -->
@@ -591,6 +597,169 @@
       </div>
     </section>
 
+    <!-- =================================================================
+         TAB 5: 港美 ETF 庫與 ETF 配置方案
+         ================================================================= -->
+    <section class="tab-panel" id="panel-etf">
+      <div class="section-header">
+        <div>
+          <h2>港美 ETF 庫與 ETF 配置方案</h2>
+          <p>覆蓋港股及美股上市 ETF：大盤指數、地域、主題/行業、指數備兌 (Covered Call)、派息/收益、商品及美國國債/現金七大類。價格、總回報、波幅、回撤與過去 12 個月派息率每個交易日自動更新。</p>
+        </div>
+        <div><span class="badge badge-gold" id="etf-updated-badge">數據更新：--</span></div>
+      </div>
+
+      <!-- ETF Allocation Plan -->
+      <div class="card" style="margin-bottom:18px;" id="etf-plan-card">
+        <div class="card-title-row">
+          <div>
+            <h3 class="card-title">ETF 配置方案（由配置引擎權重自動落地）</h3>
+            <div class="card-subtitle">沿用分頁 01 的客戶目標與資產類別權重，按上市地偏好、收息模式與國債策略揀選具體 ETF；每個持倉可手動替換。</div>
+          </div>
+          <span class="badge badge-navy" id="etf-plan-count">-- 隻 ETF</span>
+        </div>
+        <div class="etf-plan-controls">
+          <div class="form-group">
+            <label>上市地偏好</label>
+            <div class="segmented" id="etf-mkt-pref">
+              <button type="button" data-v="mixed" class="active">港美混合</button>
+              <button type="button" data-v="HK">港股優先</button>
+              <button type="button" data-v="US">美股優先</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>收息模式</label>
+            <div class="segmented" id="etf-income-mode">
+              <button type="button" data-v="growth">增長</button>
+              <button type="button" data-v="balanced" class="active">平衡</button>
+              <button type="button" data-v="income">高息（備兌/股息）</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>美國國債策略</label>
+            <div class="segmented" id="etf-ust-mode">
+              <button type="button" data-v="engine" class="active">按引擎年期</button>
+              <button type="button" data-v="ladder">目標到期階梯</button>
+              <button type="button" data-v="barbell">槓鈴（短+長）</button>
+            </div>
+          </div>
+        </div>
+        <div class="kpi-grid" id="etf-plan-kpis" style="margin:14px 0;"></div>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div>
+            <div class="card-subtitle" style="margin-bottom:6px;">近 5 年 ETF 組合 vs 60/40 基準（月度總回報，每月再平衡）</div>
+            <div class="chart-box" style="height:260px;"><canvas id="etf-plan-bt-chart"></canvas></div>
+          </div>
+          <div>
+            <div class="card-subtitle" style="margin-bottom:6px;">ETF 組合按類別分佈</div>
+            <div class="chart-box" style="height:260px;"><canvas id="etf-plan-mix-chart"></canvas></div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="etf-plan-table">
+            <thead><tr>
+              <th>資產類別</th><th>ETF（可替換）</th><th>上市地</th><th class="num">權重</th><th class="num">建議金額</th>
+              <th class="num">TTM 派息率</th><th class="num">預估年派息</th><th class="num">1 年總回報</th><th class="num">3 年年化</th><th class="num">1 年最大回撤</th><th>派息</th>
+            </tr></thead>
+            <tbody id="etf-plan-body"></tbody>
+            <tfoot id="etf-plan-foot"></tfoot>
+          </table>
+        </div>
+        <div class="callout callout-navy" style="margin-top:14px;" id="etf-plan-notes"></div>
+      </div>
+
+      <!-- UST Ladder -->
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title-row">
+          <div>
+            <h3 class="card-title">美國國債 ETF 年期地圖</h3>
+            <div class="card-subtitle">按存續期排列：現金/T-Bill → 短債 → 中債 → 長債 → TIPS → 目標到期 iBonds。派息率為過去 12 個月實際派息 ÷ 現價。</div>
+          </div>
+        </div>
+        <div class="chart-box" style="height:260px; margin-bottom:12px;"><canvas id="ust-curve-chart"></canvas></div>
+        <div class="table-scroll"><table class="data-table" id="ust-table"><thead><tr>
+          <th>代號</th><th>名稱</th><th>上市地</th><th>年期組別</th><th class="num">約存續期 / 到期</th><th class="num">TTM 派息率</th><th class="num">YTD</th><th class="num">1 年總回報</th><th class="num">1 年最大回撤</th><th class="num">日均成交額</th>
+        </tr></thead><tbody id="ust-body"></tbody></table></div>
+      </div>
+
+      <!-- ETF Universe Screener -->
+      <div class="card">
+        <div class="card-title-row">
+          <div>
+            <h3 class="card-title">港美 ETF 篩選器</h3>
+            <div class="card-subtitle">點擊表頭排序；點擊任何一行查看近 5 年走勢。</div>
+          </div>
+          <span class="badge badge-navy" id="etf-count-badge">-- 隻</span>
+        </div>
+        <div class="etf-cat-summary" id="etf-cat-summary"></div>
+        <div class="etf-filter-row">
+          <div class="segmented" id="etf-mkt-filter">
+            <button type="button" data-v="all" class="active">全部</button>
+            <button type="button" data-v="HK">港股</button>
+            <button type="button" data-v="US">美股</button>
+          </div>
+          <select class="text-input" id="etf-cat-filter" style="max-width:200px;"></select>
+          <select class="text-input" id="etf-sub-filter" style="max-width:200px;"></select>
+          <input class="text-input" id="etf-search" placeholder="搜尋代號或名稱…" style="max-width:220px;" />
+          <label class="etf-chk"><input type="checkbox" id="etf-liquid-only" checked /> 只顯示日均成交額 ≥ US$1M</label>
+        </div>
+        <div class="table-scroll" style="max-height:640px;">
+          <table class="data-table etf-table" id="etf-table">
+            <thead><tr id="etf-head-row"></tr></thead>
+            <tbody id="etf-body"></tbody>
+          </table>
+        </div>
+        <div id="etf-detail" class="etf-detail" hidden>
+          <div class="card-title-row"><h3 class="card-title" id="etf-detail-title">--</h3><button class="btn btn-sm btn-outline" type="button" id="etf-detail-close">關閉</button></div>
+          <div class="chart-box" style="height:240px;"><canvas id="etf-detail-chart"></canvas></div>
+          <div class="kpi-grid" id="etf-detail-kpis" style="margin-top:10px;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================
+         TAB 6: 全球主要經濟體
+         ================================================================= -->
+    <section class="tab-panel" id="panel-global">
+      <div class="section-header">
+        <div>
+          <h2>全球主要經濟體：數據、當前問題、未來 12 個月風險與增長引擎</h2>
+          <p>GDP、通脹、失業率、政府債務及今明兩年預測來自 IMF World Economic Outlook（每日自動檢查更新）；股指與匯率每日更新；定性分析由研究部按最新央行決議及國際機構預測維護。</p>
+        </div>
+        <div><span class="badge badge-gold" id="global-asof-badge">研究更新：--</span></div>
+      </div>
+      <div class="kpi-grid" id="global-kpis" style="margin-bottom:18px;"></div>
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title-row"><h3 class="card-title">全球宏觀主線</h3></div>
+        <div class="global-themes" id="global-themes"></div>
+      </div>
+      <div class="card" style="margin-bottom:18px;">
+        <div class="card-title-row">
+          <div>
+            <h3 class="card-title">主要經濟體一覽</h3>
+            <div class="card-subtitle" id="global-table-sub">IMF 預測年份：--</div>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="global-table">
+            <thead id="global-head"></thead>
+            <tbody id="global-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-title-row"><h3 class="card-title">實質 GDP 增長：今年 vs 明年（IMF）</h3></div>
+          <div class="chart-box" style="height:300px;"><canvas id="global-gdp-chart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-title-row"><h3 class="card-title">明年增長 vs 通脹（IMF）</h3></div>
+          <div class="chart-box" style="height:300px;"><canvas id="global-scatter-chart"></canvas></div>
+        </div>
+      </div>
+      <div class="econ-grid" id="econ-cards"></div>
+    </section>
+
     <!-- Print-Only Client Proposal Sign-Off Block -->
     <section class="print-only print-signoff" id="print-signoff-block">
       <div>
@@ -617,5 +786,6 @@
   </footer>
 
   <script src="app.js"></script>
+  <script src="etf_global.js"></script>
 </body>
 </html>

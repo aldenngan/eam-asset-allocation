@@ -1,0 +1,327 @@
+{
+  "meta": {
+    "as_of": "2026-12-10",
+    "author": "AWM Asset Management 研究部（人手維護）",
+    "method": "綜合 OECD Economic Outlook (2026年12月4日)、各國央行最新議息聲明及官方統計機構預測；數字類宏觀數據（GDP/CPI/失業率/債務）另由 IMF WEO API 每日自動更新。",
+    "update_note": "定性分析建議每月或於重大央行會議後更新一次；政策利率欄位標明生效日期。"
+  },
+  "global_themes": [
+    {"title": "中東戰爭能源衝擊", "text": "2026年2月底美以對伊朗軍事行動後，霍爾木茲海峽及紅海航運持續受擾，布蘭特油價全年多次突破100美元，期貨曲線顯示2027年仍處85–100美元高位。能源進口經濟體（歐元區、日本、南韓、印度）通脹與經常帳承壓。"},
+    {"title": "全球央行重新加息", "text": "聯儲局（9月、12月）、歐央行（6月、9月）、日本央行、英倫銀行、加拿大央行、印度儲備銀行、南韓及澳洲央行於2026年下半年相繼加息，2025年的減息周期已被逆轉，「高息更長久」重新成為主旋律。"},
+    {"title": "AI 資本開支超級周期", "text": "AI 基建投資是全球增長最大支柱：OECD 指 AI 投資抵銷了能源衝擊；台灣2026年GDP預測達13.28%、南韓半導體出口按年升逾兩倍。風險在於2027年AI投資增速見頂、估值回調。"},
+    {"title": "OECD 最新全球預測", "text": "OECD（2026年12月4日）上調2026年全球增長至3.2%、2027及2028年3.3%；G20通脹由2026年3.9%回落至2027年3.7%、2028年2.8%。警告各國應對下一次衝擊的緩衝正在變薄。"},
+    {"title": "美元強勢", "text": "聯儲局點陣圖顯示2027年再加息兩次，美元指數年初至今上升，非美貨幣（歐元、韓圜、人民幣）承壓；對港元掛鈎下的香港意味著本地利率維持高位。"}
+  ],
+  "economies": {
+    "USA": {
+      "signal": "中性偏正",
+      "policy": {"name": "聯邦基金利率", "rate": "4.00%–4.25%", "asof": "2026-12-09", "note": "12月加息25點子（12–0一致通過），點陣圖2027年中位數4.6%，即再加息兩次"},
+      "current": [
+        "通脹黏性：能源價格推高整體CPI，聯儲局2026年內兩度加息，主席華殊（Warsh）稱通脹已「部分受控」",
+        "勞動市場接近全民就業，但非農新增職位放緩",
+        "10年期國債收益率徘徊5%附近，長端利率高企壓抑樓市及中小企融資",
+        "財赤龐大，國債供應持續增加"
+      ],
+      "risks": [
+        "AI投資增速於2027年見頂（華爾街普遍預期2027年增長放緩）",
+        "聯儲局加息幅度超預期，觸發估值回調及信貸利差擴闊",
+        "中東局勢升級導致油價再衝高、停滯性通脹",
+        "聯儲局獨立性與白宮施壓的政治風險"
+      ],
+      "engines": [
+        "AI 基建及數據中心資本開支（OECD 指為2026年增長上修主因）",
+        "居民財富效應支持消費",
+        "財政刺激及減稅",
+        "本土能源產出受惠高油價"
+      ],
+      "alloc": "核心持倉維持標配；高息環境下偏好短中期國債（SGOV、IEI、iBonds階梯）鎖定收益，長債（TLT）待加息周期見頂再加碼；股票偏重質素及現金流（SCHD、JEPI）。",
+      "sources": ["https://stockanalysis.com/news/fed-raises-rates-december-2026", "https://www.cnbc.com/2026/12/09/fed-rate-decision-december-2026-live-updates.html", "https://news.bgov.com/artificial-intelligence/wall-street-sees-us-growth-slowing-in-2027-as-ai-boom-fades"]
+    },
+    "EURO": {
+      "signal": "中性偏負",
+      "policy": {"name": "歐央行存款利率", "rate": "2.50%", "asof": "2026-10-29", "note": "6月、9月兩度加息後10月按兵不動；12月17–18日會議市場預期再加息；拉加德將於2027年2月7日提早離任"},
+      "current": [
+        "能源進口依賴高，戰爭推高通脹至3%以上，歐央行被迫重新加息",
+        "OECD 預測2026年增長僅1.0%、2027年1.1%",
+        "法國財政僵局：赤字高企、政局不穩，存在提早大選風險",
+        "德國經濟仍弱，但財政擴張開始見效"
+      ],
+      "risks": [
+        "整體財政取向由2026年正面轉為2027年輕微收緊（復甦基金RRF結束、法國整固）",
+        "新任歐央行行長的政策方向不確定",
+        "冬季天然氣儲備緊張，能源價格再度飆升",
+        "美歐貿易摩擦"
+      ],
+      "engines": [
+        "德國基建及國防「財政火箭筒」",
+        "歐盟國防開支大幅提升（國防股及工業）",
+        "南歐（西班牙）持續強勁",
+        "能源轉型及電網投資"
+      ],
+      "alloc": "整體標配偏低；主題上偏好歐洲國防及基建（SHLD、ITA）；歐元債券吸引力因加息改善，但歐元兌美元年內偏弱，宜作對沖。",
+      "sources": ["https://www.abnamro.com/research/en/our-research/eurozone-resilient-but-bruised-alors-encore", "https://cyprus-mail.com/2026/10/29/ecb-holds-interest-rates-steady-as-energy-shock-threatens-inflation-and-growth", "https://oecd.org/en/about/news/press-releases/2026/12/oecd-economic-outlook-growth-holds-but-buffers-are-wearing-thin.html"]
+    },
+    "CHN": {
+      "signal": "中性",
+      "policy": {"name": "人民銀行", "rate": "寬鬆取向", "asof": "2026-12", "note": "中央經濟工作會議（12月10–11日）延續「積極財政」，市場預期2027年增長目標約5%、赤字率約4%"},
+      "current": [
+        "2026年首三季GDP按年增長4.6%，處於4.5%–5.0%目標區間內，但第四季動力轉弱",
+        "內需疲弱、樓市調整未完，工業品價格通縮壓力持續",
+        "美國科技管制及新301關稅",
+        "產能過剩與「反內捲」政策"
+      ],
+      "risks": [
+        "OECD 預計增長由2026年4.6%放緩至2027年4.3%",
+        "出口前置效應消退、貿易摩擦升級",
+        "地方政府債務及房企信用事件",
+        "油價高企增加輸入成本（中國為最大原油淨進口國）"
+      ],
+      "engines": [
+        "AI 在製造業的廣泛應用（專家指為生產力主要來源）",
+        "服務消費逐步復甦",
+        "「新質生產力」：半導體自主、機械人、新能源車出口",
+        "15五規劃（2026–2030）擴大內需"
+      ],
+      "alloc": "政策底明確但增長放緩；偏好高股息央企及科技自主主題（3466、3437、3191、3033），以分段建倉方式參與。",
+      "sources": ["https://www.morningstar.com/news/dow-jones/20261207563/china-vows-to-maintain-policy-support-in-2027", "https://www.chinadailyhk.com/article/643860", "https://www.thestandard.com.hk/finance/article/319116/China-promises-fiscal-boost-next-year-recognises-prominent-imbalance"]
+    },
+    "JPN": {
+      "signal": "中性",
+      "policy": {"name": "日本央行政策利率", "rate": "1.25%", "asof": "2026-12-07", "note": "據共同社報道，日本央行已知會政府將於12月17–18日加息至1.5%（1995年以來最高），市場預期2027年6月前見1.75%–2.0%"},
+      "current": [
+        "日圓疲弱，美元兌日圓徘徊160附近（干預警戒線）",
+        "輸入型通脹令實質工資受壓",
+        "OECD 視日本為增長最弱的主要經濟體之一",
+        "長端日債收益率上升"
+      ],
+      "risks": [
+        "OECD 預測增長由2026年0.9%放緩至2027年0.8%",
+        "加息過快觸發日圓套息交易平倉，衝擊全球資產",
+        "財政擴張與債務可持續性",
+        "能源進口成本"
+      ],
+      "engines": [
+        "企業管治改革及股東回報提升",
+        "工資通脹帶動通縮心態結束",
+        "半導體設備及AI供應鏈",
+        "訪日旅遊"
+      ],
+      "alloc": "日股宜用對沖日圓版本（DXJ、3160）以避開匯率風險；銀行股受惠加息周期。",
+      "sources": ["https://investinglive.com/central-banks/boj-tells-tokyo-it-will-lift-rates-to-1-5-next-week-with-2-in-sight-by-june/", "https://theedgemalaysia.com/node/828521"]
+    },
+    "DEU": {
+      "signal": "中性",
+      "policy": {"name": "歐央行存款利率", "rate": "2.50%", "asof": "2026-10-29", "note": "跟隨歐元區"},
+      "current": [
+        "製造業及汽車業結構性疲弱",
+        "歐央行加息時機對德國不利（ifo 主席指加息來得不合時宜）",
+        "能源成本高企打擊工業競爭力"
+      ],
+      "risks": [
+        "財政開支落地速度不及預期",
+        "中國電動車競爭及出口市場萎縮",
+        "美歐關稅"
+      ],
+      "engines": [
+        "基建及國防財政擴張（ABN AMRO 指財政火箭筒終於啟動德國經濟）",
+        "國防工業產能擴張",
+        "OECD 預期德國溫和改善"
+      ],
+      "alloc": "透過歐洲國防/工業主題參與，而非整體德股（EWG）。",
+      "sources": ["https://www.abnamro.com/research/en/our-research/eurozone-resilient-but-bruised-alors-encore", "https://www.aa.com.tr/en/economy/economists-call-ecb-rate-hike-inevitable-insurance-move/4053416"]
+    },
+    "GBR": {
+      "signal": "中性",
+      "policy": {"name": "英倫銀行利率", "rate": "4.00%", "asof": "2026-11", "note": "11月加息25點子至4%"},
+      "current": [
+        "通脹在主要發達經濟體中偏高",
+        "OECD 將2026年增長上調至1.6%",
+        "財政空間有限、公共債務高"
+      ],
+      "risks": [
+        "OECD 預測2027年增長回落至1.2%",
+        "加息壓抑樓市及消費",
+        "能源價格傳導"
+      ],
+      "engines": [
+        "金融及專業服務出口",
+        "生命科學及AI",
+        "富時100高股息、能源及大宗商品股受惠油價"
+      ],
+      "alloc": "英股（EWU）以高息及能源股為主，可作收息配置。",
+      "sources": ["https://www.bankofengland.co.uk/monetary-policy-report/2026/November-2026", "https://www.newsquawk.com/headlines/oecd-raises-its-global-growth-forecasts-to-32-prev-29-in-2026-and-33-prev-30-in-2027-with-33-also-seen-in-2028-but-warns-that-shock-buffers-are-being-depleted"]
+    },
+    "FRA": {
+      "signal": "負面",
+      "policy": {"name": "歐央行存款利率", "rate": "2.50%", "asof": "2026-10-29", "note": "跟隨歐元區"},
+      "current": [
+        "財政僵局持續，預算難以通過，赤字遠高於目標",
+        "政治不穩、存在提早大選風險",
+        "國債息差擴闊壓力"
+      ],
+      "risks": [
+        "財政整固拖累2027年增長",
+        "評級下調風險",
+        "新任歐央行行長或需處理法國問題（ABN AMRO）"
+      ],
+      "engines": [
+        "核電及能源自主",
+        "奢侈品、航太及國防",
+        "OECD 預期法國輕微復甦"
+      ],
+      "alloc": "減配；如需歐洲曝險以泛歐ETF（VGK、EZU）分散。",
+      "sources": ["https://www.abnamro.com/research/en/our-research/eurozone-resilient-but-bruised-alors-encore", "https://think.ing.com/articles/outlook-eurozone-big4/"]
+    },
+    "IND": {
+      "signal": "正面",
+      "policy": {"name": "RBI 回購利率", "rate": "6.00%", "asof": "2026-12-04", "note": "12月加息50點子（繼10月加25點子後），維持「審慎收緊」立場"},
+      "current": [
+        "2026-27財年第二季GDP增長7.9%，私人消費及固定投資強勁",
+        "通脹上升且擴散，RBI 將2026-27財年CPI預測上調至5.3%",
+        "油價高企拖累經常帳"
+      ],
+      "risks": [
+        "連續加息壓抑信貸增長",
+        "盧比貶值及外資流出",
+        "原油進口依賴"
+      ],
+      "engines": [
+        "RBI 上調2026-27財年增長預測至7.5%，主要經濟體中最快",
+        "製造業轉移（中國+1）及電子出口",
+        "基建投資及數碼經濟",
+        "放寬NRI投資企業債限制等資本市場開放措施"
+      ],
+      "alloc": "長線超配核心之一；以 INDA、2836、3404 分段建倉，留意估值。",
+      "sources": ["https://www.rbi.org.in/scripts/FS_PressRelease.aspx?prid=64116", "https://www.business-standard.com/s/2gBUiUF"]
+    },
+    "CAN": {
+      "signal": "中性偏負",
+      "policy": {"name": "加拿大央行隔夜利率", "rate": "2.50%", "asof": "2026-10-28", "note": "10月加息25點子，為2023年7月以來首次；12月9日決議待更新"},
+      "current": [
+        "加美貿易談判破裂，新關稅及反制關稅推高成本",
+        "油價高企推升通脹",
+        "消費者信心疲弱"
+      ],
+      "risks": [
+        "美加貿易關係（CUSMA）進一步惡化",
+        "樓市及家庭債務",
+        "央行可能進一步加息"
+      ],
+      "engines": [
+        "加央行預計2027–28年增長回升至約2%",
+        "能源及礦產出口受惠高價",
+        "移民帶動勞動力"
+      ],
+      "alloc": "標配偏低；能源及資源股可透過 XLE、COPX 間接參與。",
+      "sources": ["https://www.bankofcanada.ca/2026/10/fad-press-release-2026-10-28/", "https://bankofcanada.ca/2026/10/opening-statement-2026-10-28"]
+    },
+    "AUS": {
+      "signal": "中性",
+      "policy": {"name": "澳洲儲備銀行現金利率", "rate": "4.85%", "asof": "2026-11", "note": "11月加息25點子至4.85%，通脹仍明顯高於目標"},
+      "current": [
+        "通脹遠高於目標，多項上行風險已兌現",
+        "GDP增長略低於潛在水平，家庭消費放緩",
+        "利率處於中性區間上方"
+      ],
+      "risks": [
+        "失業率預計升至略高於5%（2028年底）",
+        "樓市受加息壓制",
+        "中國需求放緩影響礦產出口"
+      ],
+      "engines": [
+        "鐵礦、銅、鋰等資源出口",
+        "能源（LNG）出口受惠",
+        "退休金資金流"
+      ],
+      "alloc": "澳股（EWA）以銀行及資源股為主，偏收息；澳元受中國需求影響波動大。",
+      "sources": ["https://www.rba.gov.au/publications/smp/2026/nov/overview.html"]
+    },
+    "KOR": {
+      "signal": "正面",
+      "policy": {"name": "南韓央行基準利率", "rate": "3.25%", "asof": "2026-11-26", "note": "11月加息25點子（5–2），為7月以來第三次加息，兩年高位"},
+      "current": [
+        "半導體出口爆發：11月晶片出口按年升264.9%至629.8億美元，佔總出口近52%",
+        "非晶片部門增長僅約1.6%，經濟高度依賴單一行業",
+        "通脹高於目標、首爾樓價過熱"
+      ],
+      "risks": [
+        "記憶體價格周期見頂",
+        "韓圜波動及資金流",
+        "內需因加息進一步放緩"
+      ],
+      "engines": [
+        "南韓央行預測2027年增長4.1%（大幅上調）",
+        "HBM 及 AI 記憶體需求",
+        "KITA 預計2027年出口達1.4萬億美元創新高"
+      ],
+      "alloc": "AI 供應鏈核心市場；以 EWY、3121、3431 參與，設定止賺/再平衡紀律。",
+      "sources": ["https://investinglive.com/central-banks/bank-of-korea-hikes-to-3-25-sees-4-1-growth-in-2027-as-chip-boom-drives-economy/", "https://asianews.network/south-koreas-exports-forecast-to-hit-1-4-trillion-in-2027-on-ai-boom/", "https://koreatimes.co.kr/economy/20261207/koreas-economy-projected-to-grow-39-in-2027-but-non-chip-growth-at-16"]
+    },
+    "TWN": {
+      "signal": "正面",
+      "policy": {"name": "台灣央行重貼現率", "rate": "—", "asof": "2026-12", "note": "請參考央行最新理監事會決議"},
+      "current": [
+        "主計總處預測2026年GDP增長13.28%，為1978年以來最快",
+        "第三季GDP按年增長14.39%",
+        "AI 基建設備需求持續大於供給"
+      ],
+      "risks": [
+        "出口管制及數據中心規則收緊",
+        "2027年增長回落至6.51%（高基數）",
+        "地緣政治"
+      ],
+      "engines": [
+        "AI 伺服器及先進製程半導體",
+        "2027年出口預計超過1.11萬億美元",
+        "人均GDP 2027年將達5萬美元"
+      ],
+      "alloc": "AI 硬件核心；以 EWT、3074、3453、3076 參與，與南韓合計設單一主題上限。",
+      "sources": ["https://focustaiwan.tw/business/202611270017", "https://magica.com/news/taiwan-2027-gdp-forecast-ai-investment"]
+    },
+    "BRA": {
+      "signal": "負面",
+      "policy": {"name": "Selic 利率", "rate": "13.75%", "asof": "2026-12-09", "note": "市場預期12月8–9日會議維持13.75%"},
+      "current": [
+        "盧拉10月意外連任（51.79% vs 48.21%），對手拒絕承認結果",
+        "巴西雷亞爾及股市選後急挫，市場憂慮財政紀律",
+        "實質利率極高"
+      ],
+      "risks": [
+        "財政赤字及公共債務上升",
+        "政治對立及制度不確定性",
+        "OECD 預測2026年增長僅1.8%"
+      ],
+      "engines": [
+        "大宗商品（原油、鐵礦、農產品）出口",
+        "高利率下的減息空間",
+        "能源開發"
+      ],
+      "alloc": "減配；高 carry 但政治及財政風險上升，EWZ 只宜戰術性持有。",
+      "sources": ["https://tradingeconomics.com/brazil/currency/news/595076", "https://investidor10.com.br/noticias/copom-deve-manter-selic-em-13-75-na-ultima-reuniao-de-2026-124316/", "https://english.ahram.org.eg/News/585091.aspx"]
+    },
+    "HKG": {
+      "signal": "中性偏正",
+      "policy": {"name": "金管局基本利率", "rate": "跟隨聯儲局", "asof": "2026-12", "note": "聯繫匯率下跟隨美國加息，本地利率維持高位"},
+      "current": [
+        "財政司預測2026年增長4.8%，第三季增長5.2%",
+        "AI 投資帶動轉口貿易強勁",
+        "K型復甦：生活及營商成本高企（CPA Australia調查41%受訪者指為最大挑戰）",
+        "恒指年內表現落後"
+      ],
+      "risks": [
+        "UBS 預測2027年增長放緩至3.5%",
+        "美息高企壓抑樓市及零售",
+        "科技股估值回調",
+        "中東衝突（AMRO 指為最直接風險）"
+      ],
+      "engines": [
+        "AI 相關貿易及數據中心",
+        "中資企業出海以香港為平台",
+        "IPO 及資本市場活躍",
+        "財富管理及家族辦公室資金流入"
+      ],
+      "alloc": "估值相對吸引；以高股息（3466、3110）作收息底倉，科技（3033）作增長衛星，搭配備兌ETF（3419、3416）提升現金流。",
+      "sources": ["https://www.thestandard.com.hk/editorial/article/350715/Navigating-the-K-shaped-recovery-how-Hong-Kong-can-fortify-growth-and-market-liquidity", "https://www.thestandard.com.hk/finance/article/349766/UBS-trims-HK-2027-GDP-growth-outlook-to-35pc-with-AI-trade-gains-as-buffer", "https://asianews.network/cpa-australia-survey-ai-adoption-and-chinese-enterprises-going-global-anchor-hong-kongs-2027-growth-momentum/"]
+    }
+  }
+}

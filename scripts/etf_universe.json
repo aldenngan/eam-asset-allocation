@@ -1,0 +1,2125 @@
+{
+"version": 1,
+"categories": {
+"broad": "大盤指數",
+"region": "地域",
+"theme": "主題/行業",
+"covered_call": "指數備兌(Covered Call)",
+"dividend_income": "派息/收益",
+"commodity": "商品",
+"ust_cash": "美國國債/現金"
+},
+"etfs": [
+{
+"t": "SPY",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "SPDR 標普500",
+"sleeve": "us_eq"
+},
+{
+"t": "IVV",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "iShares 核心標普500",
+"sleeve": "us_eq"
+},
+{
+"t": "VOO",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Vanguard 標普500",
+"sleeve": "us_eq"
+},
+{
+"t": "VTI",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Vanguard 全美股市",
+"sleeve": "us_eq"
+},
+{
+"t": "RSP",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "標普500等權重",
+"sleeve": "us_eq"
+},
+{
+"t": "DIA",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "道瓊斯工業平均",
+"sleeve": "us_eq"
+},
+{
+"t": "MDY",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "標普中型股400",
+"sleeve": "us_eq"
+},
+{
+"t": "IWM",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "羅素2000小型股",
+"sleeve": "us_eq"
+},
+{
+"t": "QQQ",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Invesco 納指100",
+"sleeve": "us_tech"
+},
+{
+"t": "QQQM",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Invesco 納指100 (低費率)",
+"sleeve": "us_tech"
+},
+{
+"t": "MAGS",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "美股七巨頭",
+"sleeve": "us_tech"
+},
+{
+"t": "VT",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Vanguard 全球股市",
+"sleeve": "intl_eq"
+},
+{
+"t": "ACWI",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "MSCI 全球(ACWI)",
+"sleeve": "intl_eq"
+},
+{
+"t": "VXUS",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Vanguard 美國以外全球",
+"sleeve": "intl_eq"
+},
+{
+"t": "EFA",
+"m": "US",
+"cat": "region",
+"sub": "已發展市場",
+"zh": "MSCI 歐澳遠東(EAFE)",
+"sleeve": "intl_eq"
+},
+{
+"t": "VEA",
+"m": "US",
+"cat": "region",
+"sub": "已發展市場",
+"zh": "Vanguard 已發展市場",
+"sleeve": "intl_eq"
+},
+{
+"t": "IEFA",
+"m": "US",
+"cat": "region",
+"sub": "已發展市場",
+"zh": "iShares 核心已發展市場",
+"sleeve": "intl_eq"
+},
+{
+"t": "EEM",
+"m": "US",
+"cat": "region",
+"sub": "新興市場",
+"zh": "MSCI 新興市場",
+"sleeve": "intl_eq"
+},
+{
+"t": "VWO",
+"m": "US",
+"cat": "region",
+"sub": "新興市場",
+"zh": "Vanguard 新興市場",
+"sleeve": "intl_eq"
+},
+{
+"t": "IEMG",
+"m": "US",
+"cat": "region",
+"sub": "新興市場",
+"zh": "iShares 核心新興市場",
+"sleeve": "intl_eq"
+},
+{
+"t": "EWJ",
+"m": "US",
+"cat": "region",
+"sub": "日本",
+"zh": "MSCI 日本",
+"sleeve": "intl_eq"
+},
+{
+"t": "DXJ",
+"m": "US",
+"cat": "region",
+"sub": "日本",
+"zh": "日本(對沖日圓)",
+"sleeve": "intl_eq"
+},
+{
+"t": "EWY",
+"m": "US",
+"cat": "region",
+"sub": "南韓",
+"zh": "MSCI 南韓",
+"sleeve": "intl_eq"
+},
+{
+"t": "EWT",
+"m": "US",
+"cat": "region",
+"sub": "台灣",
+"zh": "MSCI 台灣",
+"sleeve": "intl_eq"
+},
+{
+"t": "INDA",
+"m": "US",
+"cat": "region",
+"sub": "印度",
+"zh": "MSCI 印度",
+"sleeve": "intl_eq"
+},
+{
+"t": "EPI",
+"m": "US",
+"cat": "region",
+"sub": "印度",
+"zh": "印度盈利股",
+"sleeve": "intl_eq"
+},
+{
+"t": "FXI",
+"m": "US",
+"cat": "region",
+"sub": "中國",
+"zh": "中國大型股50",
+"sleeve": "intl_eq"
+},
+{
+"t": "MCHI",
+"m": "US",
+"cat": "region",
+"sub": "中國",
+"zh": "MSCI 中國",
+"sleeve": "intl_eq"
+},
+{
+"t": "KWEB",
+"m": "US",
+"cat": "region",
+"sub": "中國",
+"zh": "中國互聯網",
+"sleeve": "intl_eq"
+},
+{
+"t": "ASHR",
+"m": "US",
+"cat": "region",
+"sub": "中國",
+"zh": "滬深300 A股",
+"sleeve": "intl_eq"
+},
+{
+"t": "EWG",
+"m": "US",
+"cat": "region",
+"sub": "歐洲",
+"zh": "MSCI 德國",
+"sleeve": "intl_eq"
+},
+{
+"t": "EWU",
+"m": "US",
+"cat": "region",
+"sub": "歐洲",
+"zh": "MSCI 英國",
+"sleeve": "intl_eq"
+},
+{
+"t": "EZU",
+"m": "US",
+"cat": "region",
+"sub": "歐洲",
+"zh": "MSCI 歐元區",
+"sleeve": "intl_eq"
+},
+{
+"t": "VGK",
+"m": "US",
+"cat": "region",
+"sub": "歐洲",
+"zh": "Vanguard 歐洲",
+"sleeve": "intl_eq"
+},
+{
+"t": "EWZ",
+"m": "US",
+"cat": "region",
+"sub": "拉美",
+"zh": "MSCI 巴西",
+"sleeve": "intl_eq"
+},
+{
+"t": "EWW",
+"m": "US",
+"cat": "region",
+"sub": "拉美",
+"zh": "MSCI 墨西哥",
+"sleeve": "intl_eq"
+},
+{
+"t": "EWA",
+"m": "US",
+"cat": "region",
+"sub": "亞太",
+"zh": "MSCI 澳洲",
+"sleeve": "intl_eq"
+},
+{
+"t": "EWC",
+"m": "US",
+"cat": "region",
+"sub": "北美",
+"zh": "MSCI 加拿大",
+"sleeve": "intl_eq"
+},
+{
+"t": "EWS",
+"m": "US",
+"cat": "region",
+"sub": "亞太",
+"zh": "MSCI 新加坡",
+"sleeve": "intl_eq"
+},
+{
+"t": "EWH",
+"m": "US",
+"cat": "region",
+"sub": "亞太",
+"zh": "MSCI 香港",
+"sleeve": "intl_eq"
+},
+{
+"t": "VNM",
+"m": "US",
+"cat": "region",
+"sub": "東盟",
+"zh": "越南",
+"sleeve": "intl_eq"
+},
+{
+"t": "EIDO",
+"m": "US",
+"cat": "region",
+"sub": "東盟",
+"zh": "MSCI 印尼",
+"sleeve": "intl_eq"
+},
+{
+"t": "SMH",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "VanEck 半導體",
+"sleeve": "us_tech"
+},
+{
+"t": "SOXX",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "iShares 半導體",
+"sleeve": "us_tech"
+},
+{
+"t": "AIQ",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "Global X 人工智能",
+"sleeve": "us_tech"
+},
+{
+"t": "BOTZ",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "機械人與AI",
+"sleeve": "us_tech"
+},
+{
+"t": "DTCR",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "數據中心與數字基建",
+"sleeve": "us_tech"
+},
+{
+"t": "XLK",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "科技精選板塊",
+"sleeve": "us_tech"
+},
+{
+"t": "VGT",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "Vanguard 資訊科技",
+"sleeve": "us_tech"
+},
+{
+"t": "IGV",
+"m": "US",
+"cat": "theme",
+"sub": "軟件/雲端/網絡安全",
+"zh": "軟件",
+"sleeve": "us_tech"
+},
+{
+"t": "SKYY",
+"m": "US",
+"cat": "theme",
+"sub": "軟件/雲端/網絡安全",
+"zh": "雲端運算",
+"sleeve": "us_tech"
+},
+{
+"t": "CIBR",
+"m": "US",
+"cat": "theme",
+"sub": "軟件/雲端/網絡安全",
+"zh": "網絡安全",
+"sleeve": "us_tech"
+},
+{
+"t": "QTUM",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "量子運算與機器學習",
+"sleeve": "us_tech"
+},
+{
+"t": "ARKK",
+"m": "US",
+"cat": "theme",
+"sub": "創新成長",
+"zh": "ARK 顛覆式創新",
+"sleeve": "us_tech"
+},
+{
+"t": "ITA",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "航太與國防",
+"sleeve": "us_eq"
+},
+{
+"t": "SHLD",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "全球國防科技",
+"sleeve": "us_eq"
+},
+{
+"t": "PAVE",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "美國基建",
+"sleeve": "us_eq"
+},
+{
+"t": "GRID",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "智能電網基建",
+"sleeve": "us_eq"
+},
+{
+"t": "URA",
+"m": "US",
+"cat": "theme",
+"sub": "能源轉型/核能",
+"zh": "鈾礦與核能",
+"sleeve": "us_eq"
+},
+{
+"t": "NLR",
+"m": "US",
+"cat": "theme",
+"sub": "能源轉型/核能",
+"zh": "核能",
+"sleeve": "us_eq"
+},
+{
+"t": "ICLN",
+"m": "US",
+"cat": "theme",
+"sub": "能源轉型/核能",
+"zh": "全球潔淨能源",
+"sleeve": "us_eq"
+},
+{
+"t": "TAN",
+"m": "US",
+"cat": "theme",
+"sub": "能源轉型/核能",
+"zh": "太陽能",
+"sleeve": "us_eq"
+},
+{
+"t": "LIT",
+"m": "US",
+"cat": "theme",
+"sub": "能源轉型/核能",
+"zh": "鋰電池",
+"sleeve": "us_eq"
+},
+{
+"t": "COPX",
+"m": "US",
+"cat": "theme",
+"sub": "資源股",
+"zh": "銅礦股",
+"sleeve": "us_eq"
+},
+{
+"t": "GDX",
+"m": "US",
+"cat": "theme",
+"sub": "資源股",
+"zh": "金礦股",
+"sleeve": "gold"
+},
+{
+"t": "GDXJ",
+"m": "US",
+"cat": "theme",
+"sub": "資源股",
+"zh": "中小型金礦股",
+"sleeve": "gold"
+},
+{
+"t": "XBI",
+"m": "US",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "生物科技(等權)",
+"sleeve": "us_eq"
+},
+{
+"t": "IBB",
+"m": "US",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "生物科技",
+"sleeve": "us_eq"
+},
+{
+"t": "XLF",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "金融",
+"sleeve": "us_eq"
+},
+{
+"t": "XLE",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "能源",
+"sleeve": "us_eq"
+},
+{
+"t": "XLV",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "醫療保健",
+"sleeve": "us_eq"
+},
+{
+"t": "XLI",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "工業",
+"sleeve": "us_eq"
+},
+{
+"t": "XLU",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "公用事業",
+"sleeve": "us_eq"
+},
+{
+"t": "XLP",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "必需消費",
+"sleeve": "us_eq"
+},
+{
+"t": "XLY",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "非必需消費",
+"sleeve": "us_eq"
+},
+{
+"t": "XLB",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "原材料",
+"sleeve": "us_eq"
+},
+{
+"t": "XLC",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "通訊服務",
+"sleeve": "us_tech"
+},
+{
+"t": "XLRE",
+"m": "US",
+"cat": "theme",
+"sub": "板塊",
+"zh": "房地產",
+"sleeve": "reits"
+},
+{
+"t": "JEPI",
+"m": "US",
+"cat": "covered_call",
+"sub": "標普500類",
+"zh": "摩根 股票溢價收益",
+"sleeve": "us_eq"
+},
+{
+"t": "SPYI",
+"m": "US",
+"cat": "covered_call",
+"sub": "標普500類",
+"zh": "NEOS 標普500高收益",
+"sleeve": "us_eq"
+},
+{
+"t": "XYLD",
+"m": "US",
+"cat": "covered_call",
+"sub": "標普500類",
+"zh": "Global X 標普500備兌",
+"sleeve": "us_eq"
+},
+{
+"t": "GPIX",
+"m": "US",
+"cat": "covered_call",
+"sub": "標普500類",
+"zh": "高盛 標普500溢價收益",
+"sleeve": "us_eq"
+},
+{
+"t": "DIVO",
+"m": "US",
+"cat": "covered_call",
+"sub": "標普500類",
+"zh": "Amplify 股息增強收益",
+"sleeve": "us_eq"
+},
+{
+"t": "XDTE",
+"m": "US",
+"cat": "covered_call",
+"sub": "標普500類",
+"zh": "Roundhill 標普500 0DTE備兌",
+"sleeve": "us_eq"
+},
+{
+"t": "JEPQ",
+"m": "US",
+"cat": "covered_call",
+"sub": "納指100類",
+"zh": "摩根 納指溢價收益",
+"sleeve": "us_tech"
+},
+{
+"t": "QYLD",
+"m": "US",
+"cat": "covered_call",
+"sub": "納指100類",
+"zh": "Global X 納指100備兌",
+"sleeve": "us_tech"
+},
+{
+"t": "QQQI",
+"m": "US",
+"cat": "covered_call",
+"sub": "納指100類",
+"zh": "NEOS 納指100高收益",
+"sleeve": "us_tech"
+},
+{
+"t": "GPIQ",
+"m": "US",
+"cat": "covered_call",
+"sub": "納指100類",
+"zh": "高盛 納指100溢價收益",
+"sleeve": "us_tech"
+},
+{
+"t": "QDTE",
+"m": "US",
+"cat": "covered_call",
+"sub": "納指100類",
+"zh": "Roundhill 納指100 0DTE備兌",
+"sleeve": "us_tech"
+},
+{
+"t": "RYLD",
+"m": "US",
+"cat": "covered_call",
+"sub": "其他",
+"zh": "Global X 羅素2000備兌",
+"sleeve": "us_eq"
+},
+{
+"t": "TLTW",
+"m": "US",
+"cat": "covered_call",
+"sub": "其他",
+"zh": "iShares 20年+美債備兌",
+"sleeve": "long_ust"
+},
+{
+"t": "SCHD",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息股",
+"zh": "嘉信 美國股息",
+"sleeve": "us_eq"
+},
+{
+"t": "VYM",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息股",
+"zh": "Vanguard 高股息",
+"sleeve": "us_eq"
+},
+{
+"t": "HDV",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息股",
+"zh": "iShares 核心高股息",
+"sleeve": "us_eq"
+},
+{
+"t": "DVY",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息股",
+"zh": "iShares 精選股息",
+"sleeve": "us_eq"
+},
+{
+"t": "SPYD",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息股",
+"zh": "標普500高股息",
+"sleeve": "us_eq"
+},
+{
+"t": "SPHD",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息股",
+"zh": "標普500高息低波",
+"sleeve": "us_eq"
+},
+{
+"t": "DIV",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息股",
+"zh": "Global X 超級股息美國",
+"sleeve": "us_eq"
+},
+{
+"t": "VIG",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息增長",
+"zh": "Vanguard 股息增長",
+"sleeve": "us_eq"
+},
+{
+"t": "DGRO",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息增長",
+"zh": "iShares 核心股息增長",
+"sleeve": "us_eq"
+},
+{
+"t": "NOBL",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息增長",
+"zh": "標普500股息貴族",
+"sleeve": "us_eq"
+},
+{
+"t": "SDY",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息增長",
+"zh": "標普高收益股息貴族",
+"sleeve": "us_eq"
+},
+{
+"t": "VYMI",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息股",
+"zh": "Vanguard 國際高股息",
+"sleeve": "intl_eq"
+},
+{
+"t": "IDV",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息股",
+"zh": "iShares 國際精選股息",
+"sleeve": "intl_eq"
+},
+{
+"t": "VNQ",
+"m": "US",
+"cat": "dividend_income",
+"sub": "REITs",
+"zh": "Vanguard 美國房託",
+"sleeve": "reits"
+},
+{
+"t": "PFF",
+"m": "US",
+"cat": "dividend_income",
+"sub": "優先股/信貸",
+"zh": "iShares 優先股",
+"sleeve": "hy_multi"
+},
+{
+"t": "HYG",
+"m": "US",
+"cat": "dividend_income",
+"sub": "優先股/信貸",
+"zh": "iShares 高收益企業債",
+"sleeve": "hy_multi"
+},
+{
+"t": "JNK",
+"m": "US",
+"cat": "dividend_income",
+"sub": "優先股/信貸",
+"zh": "SPDR 高收益債",
+"sleeve": "hy_multi"
+},
+{
+"t": "BKLN",
+"m": "US",
+"cat": "dividend_income",
+"sub": "優先股/信貸",
+"zh": "高級浮息貸款",
+"sleeve": "hy_multi"
+},
+{
+"t": "SRLN",
+"m": "US",
+"cat": "dividend_income",
+"sub": "優先股/信貸",
+"zh": "SPDR 高級貸款",
+"sleeve": "hy_multi"
+},
+{
+"t": "JAAA",
+"m": "US",
+"cat": "dividend_income",
+"sub": "優先股/信貸",
+"zh": "Janus AAA CLO",
+"sleeve": "ig_bond"
+},
+{
+"t": "EMB",
+"m": "US",
+"cat": "dividend_income",
+"sub": "優先股/信貸",
+"zh": "新興市場美元債",
+"sleeve": "hy_multi"
+},
+{
+"t": "LQD",
+"m": "US",
+"cat": "dividend_income",
+"sub": "投資級債",
+"zh": "iShares 投資級企業債",
+"sleeve": "ig_bond"
+},
+{
+"t": "VCIT",
+"m": "US",
+"cat": "dividend_income",
+"sub": "投資級債",
+"zh": "Vanguard 中期企業債",
+"sleeve": "ig_bond"
+},
+{
+"t": "VCLT",
+"m": "US",
+"cat": "dividend_income",
+"sub": "投資級債",
+"zh": "Vanguard 長期企業債",
+"sleeve": "ig_bond"
+},
+{
+"t": "AGG",
+"m": "US",
+"cat": "dividend_income",
+"sub": "投資級債",
+"zh": "iShares 核心美國綜合債",
+"sleeve": "ig_bond"
+},
+{
+"t": "BND",
+"m": "US",
+"cat": "dividend_income",
+"sub": "投資級債",
+"zh": "Vanguard 全美債券",
+"sleeve": "ig_bond"
+},
+{
+"t": "MBB",
+"m": "US",
+"cat": "dividend_income",
+"sub": "投資級債",
+"zh": "iShares 按揭抵押證券",
+"sleeve": "ig_bond"
+},
+{
+"t": "GLD",
+"m": "US",
+"cat": "commodity",
+"sub": "黃金",
+"zh": "SPDR 黃金",
+"sleeve": "gold",
+"fut": 0
+},
+{
+"t": "IAU",
+"m": "US",
+"cat": "commodity",
+"sub": "黃金",
+"zh": "iShares 黃金",
+"sleeve": "gold",
+"fut": 0
+},
+{
+"t": "GLDM",
+"m": "US",
+"cat": "commodity",
+"sub": "黃金",
+"zh": "SPDR 黃金迷你",
+"sleeve": "gold",
+"fut": 0
+},
+{
+"t": "SLV",
+"m": "US",
+"cat": "commodity",
+"sub": "貴金屬",
+"zh": "iShares 白銀",
+"sleeve": "gold",
+"fut": 0
+},
+{
+"t": "PPLT",
+"m": "US",
+"cat": "commodity",
+"sub": "貴金屬",
+"zh": "實物鉑金",
+"sleeve": "gold",
+"fut": 0
+},
+{
+"t": "CPER",
+"m": "US",
+"cat": "commodity",
+"sub": "工業金屬",
+"zh": "銅期貨",
+"sleeve": "gold",
+"fut": 1
+},
+{
+"t": "USO",
+"m": "US",
+"cat": "commodity",
+"sub": "能源",
+"zh": "美國原油(WTI)",
+"sleeve": "gold",
+"fut": 1
+},
+{
+"t": "BNO",
+"m": "US",
+"cat": "commodity",
+"sub": "能源",
+"zh": "布蘭特原油",
+"sleeve": "gold",
+"fut": 1
+},
+{
+"t": "UNG",
+"m": "US",
+"cat": "commodity",
+"sub": "能源",
+"zh": "天然氣",
+"sleeve": "gold",
+"fut": 1
+},
+{
+"t": "DBC",
+"m": "US",
+"cat": "commodity",
+"sub": "綜合商品",
+"zh": "Invesco 商品指數",
+"sleeve": "gold",
+"fut": 1
+},
+{
+"t": "PDBC",
+"m": "US",
+"cat": "commodity",
+"sub": "綜合商品",
+"zh": "Invesco 優化商品",
+"sleeve": "gold",
+"fut": 1
+},
+{
+"t": "GSG",
+"m": "US",
+"cat": "commodity",
+"sub": "綜合商品",
+"zh": "iShares 標普GSCI商品",
+"sleeve": "gold",
+"fut": 1
+},
+{
+"t": "DBA",
+"m": "US",
+"cat": "commodity",
+"sub": "農產品",
+"zh": "農產品",
+"sleeve": "gold",
+"fut": 1
+},
+{
+"t": "BIL",
+"m": "US",
+"cat": "ust_cash",
+"sub": "現金/T-Bill",
+"zh": "SPDR 1-3個月國庫券",
+"sleeve": "cash",
+"dur": 0.1
+},
+{
+"t": "SGOV",
+"m": "US",
+"cat": "ust_cash",
+"sub": "現金/T-Bill",
+"zh": "iShares 0-3個月國庫券",
+"sleeve": "cash",
+"dur": 0.1
+},
+{
+"t": "TBIL",
+"m": "US",
+"cat": "ust_cash",
+"sub": "現金/T-Bill",
+"zh": "3個月國庫券",
+"sleeve": "cash",
+"dur": 0.25
+},
+{
+"t": "SHV",
+"m": "US",
+"cat": "ust_cash",
+"sub": "現金/T-Bill",
+"zh": "iShares 短期國債(<1年)",
+"sleeve": "cash",
+"dur": 0.3
+},
+{
+"t": "USFR",
+"m": "US",
+"cat": "ust_cash",
+"sub": "現金/T-Bill",
+"zh": "美國國債浮息票據",
+"sleeve": "cash",
+"dur": 0.05
+},
+{
+"t": "TFLO",
+"m": "US",
+"cat": "ust_cash",
+"sub": "現金/T-Bill",
+"zh": "iShares 國債浮息",
+"sleeve": "cash",
+"dur": 0.05
+},
+{
+"t": "SHY",
+"m": "US",
+"cat": "ust_cash",
+"sub": "短債 1-3年",
+"zh": "iShares 1-3年國債",
+"sleeve": "ig_bond",
+"dur": 1.9
+},
+{
+"t": "VGSH",
+"m": "US",
+"cat": "ust_cash",
+"sub": "短債 1-3年",
+"zh": "Vanguard 短期國債",
+"sleeve": "ig_bond",
+"dur": 1.9
+},
+{
+"t": "SCHO",
+"m": "US",
+"cat": "ust_cash",
+"sub": "短債 1-3年",
+"zh": "嘉信 短期國債",
+"sleeve": "ig_bond",
+"dur": 1.9
+},
+{
+"t": "IEI",
+"m": "US",
+"cat": "ust_cash",
+"sub": "中債 3-10年",
+"zh": "iShares 3-7年國債",
+"sleeve": "ig_bond",
+"dur": 4.3
+},
+{
+"t": "VGIT",
+"m": "US",
+"cat": "ust_cash",
+"sub": "中債 3-10年",
+"zh": "Vanguard 中期國債",
+"sleeve": "ig_bond",
+"dur": 5.0
+},
+{
+"t": "IEF",
+"m": "US",
+"cat": "ust_cash",
+"sub": "中債 3-10年",
+"zh": "iShares 7-10年國債",
+"sleeve": "long_ust",
+"dur": 7.0
+},
+{
+"t": "GOVT",
+"m": "US",
+"cat": "ust_cash",
+"sub": "中債 3-10年",
+"zh": "iShares 美國國債(全年期)",
+"sleeve": "ig_bond",
+"dur": 5.8
+},
+{
+"t": "TLH",
+"m": "US",
+"cat": "ust_cash",
+"sub": "長債 10年+",
+"zh": "iShares 10-20年國債",
+"sleeve": "long_ust",
+"dur": 12.0
+},
+{
+"t": "TLT",
+"m": "US",
+"cat": "ust_cash",
+"sub": "長債 10年+",
+"zh": "iShares 20年+國債",
+"sleeve": "long_ust",
+"dur": 16.0
+},
+{
+"t": "VGLT",
+"m": "US",
+"cat": "ust_cash",
+"sub": "長債 10年+",
+"zh": "Vanguard 長期國債",
+"sleeve": "long_ust",
+"dur": 14.5
+},
+{
+"t": "EDV",
+"m": "US",
+"cat": "ust_cash",
+"sub": "長債 10年+",
+"zh": "Vanguard 超長期零息國債",
+"sleeve": "long_ust",
+"dur": 24.0
+},
+{
+"t": "ZROZ",
+"m": "US",
+"cat": "ust_cash",
+"sub": "長債 10年+",
+"zh": "PIMCO 25年+零息國債",
+"sleeve": "long_ust",
+"dur": 26.0
+},
+{
+"t": "TIP",
+"m": "US",
+"cat": "ust_cash",
+"sub": "通脹掛鈎 TIPS",
+"zh": "iShares 通脹掛鈎國債(TIPS)",
+"sleeve": "long_ust",
+"dur": 6.5
+},
+{
+"t": "SCHP",
+"m": "US",
+"cat": "ust_cash",
+"sub": "通脹掛鈎 TIPS",
+"zh": "嘉信 TIPS",
+"sleeve": "long_ust",
+"dur": 6.5
+},
+{
+"t": "STIP",
+"m": "US",
+"cat": "ust_cash",
+"sub": "通脹掛鈎 TIPS",
+"zh": "iShares 0-5年TIPS",
+"sleeve": "ig_bond",
+"dur": 2.4
+},
+{
+"t": "VTIP",
+"m": "US",
+"cat": "ust_cash",
+"sub": "通脹掛鈎 TIPS",
+"zh": "Vanguard 短期TIPS",
+"sleeve": "ig_bond",
+"dur": 2.5
+},
+{
+"t": "IBTH",
+"m": "US",
+"cat": "ust_cash",
+"sub": "目標到期 iBonds",
+"zh": "iShares iBonds 2027年12月到期國債",
+"sleeve": "ig_bond",
+"mat": 2027
+},
+{
+"t": "IBTI",
+"m": "US",
+"cat": "ust_cash",
+"sub": "目標到期 iBonds",
+"zh": "iShares iBonds 2028年12月到期國債",
+"sleeve": "ig_bond",
+"mat": 2028
+},
+{
+"t": "IBTJ",
+"m": "US",
+"cat": "ust_cash",
+"sub": "目標到期 iBonds",
+"zh": "iShares iBonds 2029年12月到期國債",
+"sleeve": "ig_bond",
+"mat": 2029
+},
+{
+"t": "IBTK",
+"m": "US",
+"cat": "ust_cash",
+"sub": "目標到期 iBonds",
+"zh": "iShares iBonds 2030年12月到期國債",
+"sleeve": "ig_bond",
+"mat": 2030
+},
+{
+"t": "IBTL",
+"m": "US",
+"cat": "ust_cash",
+"sub": "目標到期 iBonds",
+"zh": "iShares iBonds 2031年12月到期國債",
+"sleeve": "ig_bond",
+"mat": 2031
+},
+{
+"t": "IBTM",
+"m": "US",
+"cat": "ust_cash",
+"sub": "目標到期 iBonds",
+"zh": "iShares iBonds 2032年12月到期國債",
+"sleeve": "ig_bond",
+"mat": 2032
+},
+{
+"t": "IBTO",
+"m": "US",
+"cat": "ust_cash",
+"sub": "目標到期 iBonds",
+"zh": "iShares iBonds 2033年12月到期國債",
+"sleeve": "ig_bond",
+"mat": 2033
+},
+{
+"t": "2800.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "盈富基金(恒指)",
+"sleeve": "intl_eq"
+},
+{
+"t": "3115.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "iShares 核心恒指",
+"sleeve": "intl_eq"
+},
+{
+"t": "3037.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "南方東英 恒指",
+"sleeve": "intl_eq"
+},
+{
+"t": "2828.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "恒生中國企業(國指)",
+"sleeve": "intl_eq"
+},
+{
+"t": "3033.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "南方東英 恒生科技",
+"sleeve": "intl_eq"
+},
+{
+"t": "3032.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "恒生 恒生科技",
+"sleeve": "intl_eq"
+},
+{
+"t": "3067.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "iShares 恒生科技",
+"sleeve": "intl_eq"
+},
+{
+"t": "3088.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "華夏 恒生科技",
+"sleeve": "intl_eq"
+},
+{
+"t": "2801.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "iShares 核心MSCI中國",
+"sleeve": "intl_eq"
+},
+{
+"t": "3188.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "華夏 滬深300",
+"sleeve": "intl_eq"
+},
+{
+"t": "2846.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "iShares 核心滬深300",
+"sleeve": "intl_eq"
+},
+{
+"t": "3101.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "南方東英華泰柏瑞 中證A500",
+"sleeve": "intl_eq"
+},
+{
+"t": "2823.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "iShares 富時A50",
+"sleeve": "intl_eq"
+},
+{
+"t": "2822.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "南方東英 富時A50",
+"sleeve": "intl_eq"
+},
+{
+"t": "3109.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "南方東英 科創50",
+"sleeve": "intl_eq"
+},
+{
+"t": "3147.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "南方東英 創業板",
+"sleeve": "intl_eq"
+},
+{
+"t": "3195.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "恒生 標普500",
+"sleeve": "us_eq"
+},
+{
+"t": "3020.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "Xtrackers MSCI美國",
+"sleeve": "us_eq"
+},
+{
+"t": "2834.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "iShares 納指100",
+"sleeve": "us_tech"
+},
+{
+"t": "3086.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "華夏 納指100",
+"sleeve": "us_tech"
+},
+{
+"t": "3034.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "港股/A股/美股大盤",
+"zh": "南方東英 納指100",
+"sleeve": "us_tech"
+},
+{
+"t": "3010.HK",
+"m": "HK",
+"cat": "region",
+"sub": "亞洲",
+"zh": "iShares 核心MSCI亞洲(除日本)",
+"sleeve": "intl_eq"
+},
+{
+"t": "3064.HK",
+"m": "HK",
+"cat": "region",
+"sub": "亞洲",
+"zh": "Global X MSCI亞太(除日本)",
+"sleeve": "intl_eq"
+},
+{
+"t": "3074.HK",
+"m": "HK",
+"cat": "region",
+"sub": "台灣",
+"zh": "iShares 核心MSCI台灣",
+"sleeve": "intl_eq"
+},
+{
+"t": "3453.HK",
+"m": "HK",
+"cat": "region",
+"sub": "台灣",
+"zh": "Premia 台灣50",
+"sleeve": "intl_eq"
+},
+{
+"t": "2836.HK",
+"m": "HK",
+"cat": "region",
+"sub": "印度",
+"zh": "iShares 核心印度SENSEX",
+"sleeve": "intl_eq"
+},
+{
+"t": "3404.HK",
+"m": "HK",
+"cat": "region",
+"sub": "印度",
+"zh": "華夏 MSCI印度",
+"sleeve": "intl_eq"
+},
+{
+"t": "3121.HK",
+"m": "HK",
+"cat": "region",
+"sub": "南韓",
+"zh": "南方東英 KOSPI200",
+"sleeve": "intl_eq"
+},
+{
+"t": "2848.HK",
+"m": "HK",
+"cat": "region",
+"sub": "南韓",
+"zh": "Xtrackers MSCI南韓",
+"sleeve": "intl_eq"
+},
+{
+"t": "3153.HK",
+"m": "HK",
+"cat": "region",
+"sub": "日本",
+"zh": "南方東英 日經225",
+"sleeve": "intl_eq"
+},
+{
+"t": "3160.HK",
+"m": "HK",
+"cat": "region",
+"sub": "日本",
+"zh": "華夏 MSCI日本(對沖美元)",
+"sleeve": "intl_eq"
+},
+{
+"t": "3410.HK",
+"m": "HK",
+"cat": "region",
+"sub": "日本",
+"zh": "恒生 東證TOPIX100",
+"sleeve": "intl_eq"
+},
+{
+"t": "3165.HK",
+"m": "HK",
+"cat": "region",
+"sub": "歐洲",
+"zh": "華夏 MSCI歐洲質素(對沖)",
+"sleeve": "intl_eq"
+},
+{
+"t": "3087.HK",
+"m": "HK",
+"cat": "region",
+"sub": "東盟",
+"zh": "Xtrackers 越南",
+"sleeve": "intl_eq"
+},
+{
+"t": "2830.HK",
+"m": "HK",
+"cat": "region",
+"sub": "中東",
+"zh": "南方東英 沙特阿拉伯",
+"sleeve": "intl_eq"
+},
+{
+"t": "3191.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "Global X 中國半導體",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "3119.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "Global X 亞洲半導體",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "3486.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "易方達 亞洲半導體",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "3132.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "三星 全球半導體",
+"sleeve": "us_tech",
+"va": 0
+},
+{
+"t": "3076.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "富邦 台灣核心半導體",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "3489.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "易方達 富時AI精選",
+"sleeve": "us_tech",
+"va": 0
+},
+{
+"t": "3499.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "南方東英 亞洲AI瓶頸",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "3401.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "Global X AI基建",
+"sleeve": "us_tech",
+"va": 0
+},
+{
+"t": "3140.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "華夏 港美AI",
+"sleeve": "us_tech",
+"va": 0
+},
+{
+"t": "2807.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "Global X 中國機械人及AI",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "3454.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "美股科技",
+"zh": "南方東英 美股七巨頭",
+"sleeve": "us_tech",
+"va": 0
+},
+{
+"t": "3442.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "美股科技",
+"zh": "南方東英 恒生港美科技",
+"sleeve": "us_tech",
+"va": 0
+},
+{
+"t": "3431.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "亞洲科技",
+"zh": "南方東英 港韓科技+",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "3069.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "華夏 恒生生物科技",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "3174.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "南方東英 恒生生物科技",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "2845.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "新能源車",
+"zh": "Global X 中國電動車及電池",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "3014.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "資源股",
+"zh": "Global X 銅礦股",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "2824.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "資源股",
+"zh": "易方達 全球金礦股",
+"sleeve": "gold",
+"va": 0
+},
+{
+"t": "3441.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "主題精選",
+"zh": "南方東英 東西方傳承精選",
+"sleeve": "intl_eq",
+"va": 0
+},
+{
+"t": "3042.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "華夏 比特幣現貨",
+"sleeve": "gold",
+"va": 1
+},
+{
+"t": "3439.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "嘉實 比特幣現貨",
+"sleeve": "gold",
+"va": 1
+},
+{
+"t": "3046.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "華夏 以太幣現貨",
+"sleeve": "gold",
+"va": 1
+},
+{
+"t": "3419.HK",
+"m": "HK",
+"cat": "covered_call",
+"sub": "港股類",
+"zh": "Global X 恒指備兌",
+"sleeve": "intl_eq"
+},
+{
+"t": "3416.HK",
+"m": "HK",
+"cat": "covered_call",
+"sub": "港股類",
+"zh": "Global X 國指備兌",
+"sleeve": "intl_eq"
+},
+{
+"t": "3519.HK",
+"m": "HK",
+"cat": "covered_call",
+"sub": "港股類",
+"zh": "恒生 國指備兌",
+"sleeve": "intl_eq"
+},
+{
+"t": "3417.HK",
+"m": "HK",
+"cat": "covered_call",
+"sub": "港股類",
+"zh": "Global X 恒生科技備兌",
+"sleeve": "intl_eq"
+},
+{
+"t": "3415.HK",
+"m": "HK",
+"cat": "covered_call",
+"sub": "美股類",
+"zh": "Global X 標普500備兌",
+"sleeve": "us_eq"
+},
+{
+"t": "3451.HK",
+"m": "HK",
+"cat": "covered_call",
+"sub": "美股類",
+"zh": "Global X 納指100備兌",
+"sleeve": "us_tech"
+},
+{
+"t": "3476.HK",
+"m": "HK",
+"cat": "covered_call",
+"sub": "美股類",
+"zh": "恒生摩根 美股溢價收益",
+"sleeve": "us_eq"
+},
+{
+"t": "3466.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "港股高息",
+"zh": "恒生 高股息率30",
+"sleeve": "intl_eq"
+},
+{
+"t": "3110.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "港股高息",
+"zh": "Global X 恒生高股息率",
+"sleeve": "intl_eq"
+},
+{
+"t": "3070.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "港股高息",
+"zh": "平安 中證香港紅利",
+"sleeve": "intl_eq"
+},
+{
+"t": "3437.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "港股高息",
+"zh": "博時 央企紅利",
+"sleeve": "intl_eq"
+},
+{
+"t": "3031.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "港股高息",
+"zh": "富國 恒生香港高息",
+"sleeve": "intl_eq"
+},
+{
+"t": "3190.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "港股高息",
+"zh": "富邦 滬深港高息",
+"sleeve": "intl_eq"
+},
+{
+"t": "3483.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "亞太高息",
+"zh": "易方達 MSCI亞太精選高息",
+"sleeve": "intl_eq"
+},
+{
+"t": "3145.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "亞太高息",
+"zh": "華夏 亞洲高息",
+"sleeve": "intl_eq"
+},
+{
+"t": "3116.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "亞太高息",
+"zh": "Global X 亞太高息",
+"sleeve": "intl_eq"
+},
+{
+"t": "3488.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "港美高息",
+"zh": "惠理 港美高息低波",
+"sleeve": "intl_eq"
+},
+{
+"t": "3187.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "REITs",
+"zh": "三星 標普亞太(除新西蘭)高息房託",
+"sleeve": "reits"
+},
+{
+"t": "3447.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "REITs",
+"zh": "南方東英 富時亞太精選房託",
+"sleeve": "reits"
+},
+{
+"t": "2819.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "債券",
+"zh": "ABF 香港債券指數",
+"sleeve": "ig_bond"
+},
+{
+"t": "3141.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "債券",
+"zh": "華夏 亞洲美元投資級債",
+"sleeve": "ig_bond"
+},
+{
+"t": "3075.HK",
+"m": "HK",
+"cat": "dividend_income",
+"sub": "債券",
+"zh": "Global X 亞洲美元投資級債",
+"sleeve": "ig_bond"
+},
+{
+"t": "2840.HK",
+"m": "HK",
+"cat": "commodity",
+"sub": "黃金",
+"zh": "SPDR 金(香港)",
+"sleeve": "gold",
+"fut": 0
+},
+{
+"t": "3081.HK",
+"m": "HK",
+"cat": "commodity",
+"sub": "黃金",
+"zh": "價值黃金",
+"sleeve": "gold",
+"fut": 0
+},
+{
+"t": "3170.HK",
+"m": "HK",
+"cat": "commodity",
+"sub": "黃金",
+"zh": "恒生 黃金",
+"sleeve": "gold",
+"fut": 0
+},
+{
+"t": "3030.HK",
+"m": "HK",
+"cat": "commodity",
+"sub": "黃金",
+"zh": "南方東英 黃金",
+"sleeve": "gold",
+"fut": 0
+},
+{
+"t": "3175.HK",
+"m": "HK",
+"cat": "commodity",
+"sub": "能源",
+"zh": "三星 標普GSCI原油期貨",
+"sleeve": "gold",
+"fut": 1
+},
+{
+"t": "3097.HK",
+"m": "HK",
+"cat": "commodity",
+"sub": "能源",
+"zh": "Global X 標普原油期貨增強",
+"sleeve": "gold",
+"fut": 1
+},
+{
+"t": "3440.HK",
+"m": "HK",
+"cat": "ust_cash",
+"sub": "現金/T-Bill",
+"zh": "Global X 0-3個月美國國庫券",
+"sleeve": "cash",
+"dur": 0.1
+},
+{
+"t": "3137.HK",
+"m": "HK",
+"cat": "ust_cash",
+"sub": "貨幣市場",
+"zh": "Global X 美元貨幣市場",
+"sleeve": "cash",
+"dur": 0.1
+},
+{
+"t": "3096.HK",
+"m": "HK",
+"cat": "ust_cash",
+"sub": "貨幣市場",
+"zh": "南方東英 美元貨幣市場",
+"sleeve": "cash",
+"dur": 0.1
+},
+{
+"t": "3053.HK",
+"m": "HK",
+"cat": "ust_cash",
+"sub": "貨幣市場",
+"zh": "南方東英 港元貨幣市場",
+"sleeve": "cash",
+"dur": 0.1
+},
+{
+"t": "3152.HK",
+"m": "HK",
+"cat": "ust_cash",
+"sub": "貨幣市場",
+"zh": "博時 港元貨幣市場",
+"sleeve": "cash",
+"dur": 0.1
+},
+{
+"t": "3436.HK",
+"m": "HK",
+"cat": "ust_cash",
+"sub": "短債 1-3年",
+"zh": "恒生招商 美國國債1-3年",
+"sleeve": "ig_bond",
+"dur": 1.9
+},
+{
+"t": "3450.HK",
+"m": "HK",
+"cat": "ust_cash",
+"sub": "中債 3-10年",
+"zh": "Global X 美國國債3-5年",
+"sleeve": "ig_bond",
+"dur": 3.8
+},
+{
+"t": "3435.HK",
+"m": "HK",
+"cat": "ust_cash",
+"sub": "中債 3-10年",
+"zh": "恒生招商 美國國債7-10年",
+"sleeve": "long_ust",
+"dur": 7.0
+},
+{
+"t": "3433.HK",
+"m": "HK",
+"cat": "ust_cash",
+"sub": "長債 10年+",
+"zh": "南方東英 富時美國國債20年+",
+"sleeve": "long_ust",
+"dur": 16.0
+}
+]
+}
