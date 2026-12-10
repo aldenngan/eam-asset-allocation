@@ -351,9 +351,13 @@ def fetch_imf(prev_global: Dict[str, Any]) -> Dict[str, Any]:
     out: Dict[str, Dict[str, Dict[str, Optional[float]]]] = {c: dict(prev_data.get(c) or {}) for c in codes_all}
     fresh: List[str] = []
     for key, ind in IMF_INDICATORS.items():
-        url = f"https://www.imf.org/external/datamapper/api/v1/{ind}/" + "/".join(codes_all)
+        url = f"https://www.imf.org/external/datamapper/api/v1/{ind}"
+        raw = ""
         try:
-            data = json.loads(curl_fetch(url, user_agent=BROWSER_UA, timeout=60))
+            raw = curl_fetch(url, user_agent=None, timeout=60)
+            if not raw.lstrip().startswith("{"):
+                raw = curl_fetch(url, user_agent=BROWSER_UA, timeout=60)
+            data = json.loads(raw)
             vals = (data.get("values") or {}).get(ind) or {}
             if not vals:
                 raise RuntimeError("empty values")
@@ -362,7 +366,7 @@ def fetch_imf(prev_global: Dict[str, Any]) -> Dict[str, Any]:
                 out[c][key] = {y: (r2(float(row[y]), 2) if row.get(y) is not None else None) for y in years}
             fresh.append(key)
         except Exception as e:  # noqa: BLE001
-            print(f"  [IMF] {ind} failed (keeping previous): {e}", file=sys.stderr)
+            print(f"  [IMF] {ind} failed (keeping previous): {e} :: {raw[:160]!r}", file=sys.stderr)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return {
         "years": years if fresh else (prev_imf.get("years") or years),
