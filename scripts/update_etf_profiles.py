@@ -115,16 +115,24 @@ def pct(x: Any) -> Optional[float]:
 # --------------------------------------------------------------------------
 # quoteSummary
 # --------------------------------------------------------------------------
+MODULES_MIN = "price,summaryDetail,defaultKeyStatistics,fundProfile,assetProfile,topHoldings"
+
+
 def quote_summary(sym: str) -> Dict[str, Any]:
     if not CRUMB:
         return {}
     enc = urllib.parse.quote(sym, safe="")
-    url = (f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{enc}"
-           f"?modules={MODULES}&crumb={urllib.parse.quote(CRUMB)}")
-    data = json.loads(curl(url, cookies=True))
-    res = ((data.get("quoteSummary") or {}).get("result") or [None])[0]
-    if not res:
+    res = None
+    err = None
+    for mods in (MODULES, MODULES_MIN, "price,summaryDetail,defaultKeyStatistics"):
+        url = (f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{enc}"
+               f"?modules={mods}&crumb={urllib.parse.quote(CRUMB)}")
+        data = json.loads(curl(url, cookies=True))
+        res = ((data.get("quoteSummary") or {}).get("result") or [None])[0]
+        if res:
+            break
         err = (data.get("quoteSummary") or {}).get("error")
+    if not res:
         raise RuntimeError(f"no quoteSummary: {err}")
     sd = res.get("summaryDetail") or {}
     ks = res.get("defaultKeyStatistics") or {}
@@ -167,13 +175,13 @@ def quote_summary(sym: str) -> Dict[str, Any]:
                      ("preferred", "preferredPosition"), ("convertible", "convertiblePosition"), ("other", "otherPosition")]
                     if pct(th.get(f)) not in (None, 0.0)} or None
     eq = th.get("equityHoldings") or {}
-    out["equity_stats"] = {k: r2(raw(eq.get(f)), 2) for k, f in
-                           [("pe", "priceToEarnings"), ("pb", "priceToBook"), ("ps", "priceToSales"), ("g3y", "threeYearEarningsGrowth")]
-                           if r2(raw(eq.get(f)), 2) is not None} or None
-    bh = th.get("bondHoldings") or {}
-    out["bond_stats"] = {k: r2(raw(bh.get(f)), 2) for k, f in
-                         [("duration", "duration"), ("maturity", "maturity"), ("credit_quality", "creditQuality")]
-                         if r2(raw(bh.get(f)), 2) is not None} or None
+    # Yahoo 以倒數形式提供（如 0.05 = 市盈率 20 倍）
+    es = {}
+    for k, f in [("pe", "priceToEarnings"), ("pb", "priceToBook"), ("ps", "priceToSales")]:
+        v = r2(raw(eq.get(f)), 6)
+        if v and v > 0:
+            es[k] = r2(1 / v if v < 1 else v, 1)
+    out["equity_stats"] = es or None
     ratings = []
     for item in th.get("bondRatings") or []:
         for k, v in item.items():
@@ -208,9 +216,15 @@ def long_history(sym: str) -> Dict[str, Any]:
     q = (res.get("indicators", {}).get("quote") or [{}])[0]
     adj = ((res.get("indicators", {}).get("adjclose") or [{}])[0]).get("adjclose") or q.get("close") or []
     close = q.get("close") or []
-    pts = [(t, float(a), float(c)) for t, a, c in zip(ts, adj, close) if a and c and a > 0]
+    pts = [(t, float(a)) for t, a, c in zip(ts, adj, close) if a and c and a > 0]
+    # 重採樣為月末數列（Yahoo 對較新 ETF 的 max 範圍可能回傳較密的數據點）
+    mon: Dict[str, Any] = {}
+    for t, a in pts:
+        mon[datetime.fromtimestamp(t, HKT).strftime("%Y-%m")] = (t, a)
+    keys = sorted(mon)
+    tsv = [mon[k][0] for k in keys]
+    adjv = [mon[k][1] for k in keys]
     # 未調整拆股（月線跳變 >3.3 倍且持續）
-    adjv = [p[1] for p in pts]
     for i in range(1, len(adjv)):
         ratio = adjv[i] / adjv[i - 1]
         if (ratio < 0.3 or ratio > 3.3) and all(abs(x / adjv[i] - 1) < 0.25 for x in adjv[i + 1:i + 4]):
@@ -218,28 +232,32 @@ def long_history(sym: str) -> Dict[str, Any]:
                 adjv[j] *= ratio
     if len(adjv) < 3:
         raise RuntimeError("short history")
-    tsv = [p[0] for p in pts]
     first_trade = meta.get("firstTradeDate") or tsv[0]
     now = tsv[-1]
-    years_listed = (now - tsv[0]) / (365.25 * 86400)
+    years_listed = (now - first_trade) / (365.25 * 86400)
 
-    def ann(months_back: int) -> Optional[float]:
-        if len(adjv) <= months_back:
+    def ann(years: int) -> Optional[float]:
+        if years_listed < years - 0.05:
             return None
-        r = adjv[-1] / adjv[-1 - months_back]
-        return r2((r ** (12 / months_back) - 1) * 100)
+        m = years * 12
+        if len(adjv) <= m:
+            return None
+        r = adjv[-1] / adjv[-1 - m]
+        return r2((r ** (1 / years) - 1) * 100)
 
+    span_si = (now - tsv[0]) / (365.25 * 86400)
     out: Dict[str, Any] = {
         "first_trade": datetime.fromtimestamp(first_trade, HKT).strftime("%Y-%m-%d"),
+        "hist_start": keys[0],
         "years_listed": r2(years_listed, 1),
-        "ann_10y": ann(120),
-        "ann_5y": ann(60),
-        "ann_3y": ann(36),
-        "ann_si": r2(((adjv[-1] / adjv[0]) ** (1 / years_listed) - 1) * 100) if years_listed >= 1 else None,
+        "ann_10y": ann(10),
+        "ann_5y": ann(5),
+        "ann_3y": ann(3),
+        "ann_si": r2(((adjv[-1] / adjv[0]) ** (1 / span_si) - 1) * 100) if span_si >= 1 else None,
         "cum_si": r2((adjv[-1] / adjv[0] - 1) * 100),
     }
-    # 年化波幅、夏普（0% 無風險利率）、最大回撤：10 年或成立至今
-    win = adjv[-121:] if len(adjv) > 121 else adjv
+    # 年化波幅、夏普（0% 無風險利率）、最大回撤：近 10 年或成立至今（月度數據）
+    win = adjv[-121:]
     rets = [win[i] / win[i - 1] - 1 for i in range(1, len(win))]
     if len(rets) >= 12:
         mu = sum(rets) / len(rets)
