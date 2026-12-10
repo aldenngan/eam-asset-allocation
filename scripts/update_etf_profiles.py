@@ -349,8 +349,24 @@ def main() -> int:
     CRUMB = init_crumb()
     print(f"[CRUMB] {'ok' if CRUMB else 'unavailable — quoteSummary fields will be kept from previous run'}")
     t0 = time.time()
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with ThreadPoolExecutor(max_workers=2) as ex:
         rows = list(ex.map(profile, uni))
+    # 第二輪：對 quoteSummary 失敗者稍後重試（Yahoo 限流）
+    retry_idx = [i for i, r in enumerate(rows) if "qs:" in r.get("_err", "")]
+    if retry_idx and CRUMB:
+        time.sleep(20)
+        for i in retry_idx:
+            try:
+                extra = quote_summary(uni[i]["t"])
+                if extra:
+                    if extra.get("inception_ts"):
+                        extra["inception"] = datetime.fromtimestamp(int(extra.pop("inception_ts")), HKT).strftime("%Y-%m-%d")
+                    rows[i].update(extra)
+                    rows[i]["_err"] = rows[i]["_err"].replace("qs:", "qs-retried-ok:")
+            except Exception:  # noqa: BLE001
+                pass
+            time.sleep(1.0)
+        print(f"[RETRY] {len(retry_idx)} quoteSummary retries")
     out: Dict[str, Any] = {}
     n_qs = n_hist = 0
     for u, r in zip(uni, rows):
@@ -361,13 +377,13 @@ def main() -> int:
         keep = set()
         if "hist:" in err:
             keep |= HIST_KEYS
-        if "qs:" in err or not CRUMB:
-            keep |= QS_KEYS
+        # 基金資料（規模、費用、持倉等）變動緩慢：本次未取得的欄位一律沿用上一版
+        keep |= QS_KEYS
         for k in keep:
             if k in old and k not in merged:
                 merged[k] = old[k]
         out[u["t"]] = merged
-        n_qs += 1 if (r.get("aum") or r.get("er") or r.get("summary")) else 0
+        n_qs += 1 if (merged.get("aum") or merged.get("er") or merged.get("summary")) else 0
         n_hist += 1 if r.get("calendar") else 0
     sample_errs = [f"{u['t']}: {r['_err']}" for u, r in zip(uni, rows) if r.get("_err")][:8]
     for s in sample_errs:
