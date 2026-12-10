@@ -606,7 +606,7 @@
 
     const kpis = [
       kpi('資產規模 (AUM)', fmtAum(p.aum, ccy), isNum(p.aum) ? esc(p.family || '') : '數據源未提供，請參閱發行商月報'),
-      kpi('總開支比率', isNum(er) ? `${er.toFixed(2)}%` : '--', isNum(p.turnover) ? `組合周轉率 ${p.turnover.toFixed(0)}%` : '每年，已反映於資產淨值'),
+      kpi('總開支比率', isNum(er) ? `${er.toFixed(2)}%` : '--', !isNum(er) ? '數據源未提供，請參閱產品資料概要 (KFS)' : isNum(p.turnover) ? `組合周轉率 ${p.turnover.toFixed(0)}%` : '每年，已反映於資產淨值'),
       kpi('成立日期', incep || '--', isNum(yrs) ? `已成立 ${yrs.toFixed(1)} 年` : ''),
       kpi(longLabel, `<span class="${cls(longVal)}">${pct(longVal, 2, true)}</span>`, under10 ? `成立未滿 10 年 · 成立於 ${incep || '--'}` : `成立至今年化 ${pct(p.ann_si, 2, true)}`),
       kpi('TTM 派息率', pct(e.yld, 2), `${esc(e.freq || '')}${isNum(p.yld_official) ? ` · 數據源年息 ${p.yld_official.toFixed(2)}%` : ''}`),
