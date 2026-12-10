@@ -1,0 +1,358 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+ETF 詳細資料（客戶說明用）— 每日更新
+================================================================
+輸出：public/data/etf_profiles.json（網頁點擊 ETF 時才載入）
+
+每隻 ETF：
+1. Yahoo Finance quoteSummary（需 cookie + crumb）：
+   資產規模、總開支比率/管理費、基金公司、類別、成立日期、資產淨值、Beta、
+   官方策略簡介、十大持倉、行業分佈、資產分佈（股/債/現金）、
+   債券存續期與信貸評級分佈、股票估值（市盈率/市賬率）、
+   官方 3/5/10 年風險統計（標準差、夏普、Alpha、Beta）。
+2. Yahoo chart（上市至今月線，含除息）自行計算：
+   10 年年化總回報（成立不足 10 年則用成立至今並標注成立日期）、
+   成立至今年化、近 10 個曆年回報、逐年派息、10 年／成立至今最大回撤、
+   年化波幅與夏普比率（無風險利率假設為 0%，網頁標明）。
+
+零第三方依賴。任何 ETF 抓取失敗時保留上一版資料。
+"""
+from __future__ import annotations
+
+import json
+import math
+import os
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.parse
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timedelta, timezone
+from typing import Any, Dict, List, Optional
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+UNIVERSE_PATH = os.path.join(ROOT, "scripts", "etf_universe.json")
+OUT_PATH = os.path.join(ROOT, "public", "data", "etf_profiles.json")
+UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/124.0 Safari/537.36")
+HKT = timezone(timedelta(hours=8))
+MODULES = ",".join([
+    "price", "summaryDetail", "defaultKeyStatistics", "fundProfile",
+    "topHoldings", "fundPerformance", "assetProfile", "quoteType",
+])
+
+COOKIE_JAR = os.path.join(tempfile.gettempdir(), "yahoo_cookies.txt")
+CRUMB: Optional[str] = None
+
+
+def curl(url: str, cookies: bool = False, timeout: int = 30, retries: int = 3) -> str:
+    cmd = ["curl", "-sSL", "--compressed", "--max-time", str(timeout), "-A", UA]
+    if cookies:
+        cmd += ["-b", COOKIE_JAR, "-c", COOKIE_JAR]
+    cmd.append(url)
+    last = ""
+    for i in range(retries):
+        try:
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 10)
+            if r.returncode == 0 and r.stdout.strip():
+                if '"code":"Too Many Requests"' in r.stdout or r.stdout.startswith("Too Many"):
+                    last = "429"
+                    time.sleep(3 * (i + 1))
+                    continue
+                return r.stdout
+            last = r.stderr.strip() or f"exit {r.returncode}"
+        except Exception as e:  # noqa: BLE001
+            last = str(e)
+        time.sleep(1.5 * (i + 1))
+    raise RuntimeError(f"{url} :: {last}")
+
+
+def init_crumb() -> Optional[str]:
+    """取得 Yahoo cookie 及 crumb（quoteSummary 必需）。"""
+    try:
+        if os.path.exists(COOKIE_JAR):
+            os.remove(COOKIE_JAR)
+        subprocess.run(["curl", "-sSL", "--max-time", "20", "-A", UA, "-c", COOKIE_JAR, "-o", os.devnull,
+                        "https://fc.yahoo.com"], capture_output=True, timeout=30)
+        subprocess.run(["curl", "-sSL", "--max-time", "20", "-A", UA, "-b", COOKIE_JAR, "-c", COOKIE_JAR,
+                        "-o", os.devnull, "https://finance.yahoo.com/quote/SPY"], capture_output=True, timeout=30)
+        c = curl("https://query2.finance.yahoo.com/v1/test/getcrumb", cookies=True, retries=2).strip()
+        if c and len(c) < 40 and "<" not in c and "{" not in c:
+            return c
+        print(f"[CRUMB] unexpected response: {c[:80]!r}", file=sys.stderr)
+    except Exception as e:  # noqa: BLE001
+        print(f"[CRUMB] failed: {e}", file=sys.stderr)
+    return None
+
+
+def raw(o: Any) -> Any:
+    if isinstance(o, dict):
+        if "raw" in o:
+            return o["raw"]
+        if not o:
+            return None
+    return o
+
+
+def r2(x: Any, n: int = 2) -> Optional[float]:
+    try:
+        x = float(x)
+    except (TypeError, ValueError):
+        return None
+    if math.isnan(x) or math.isinf(x):
+        return None
+    return round(x, n)
+
+
+def pct(x: Any) -> Optional[float]:
+    """Yahoo 以小數表示的百分比 → 百分數。"""
+    v = r2(raw(x), 6)
+    return r2(v * 100, 2) if v is not None else None
+
+
+# --------------------------------------------------------------------------
+# quoteSummary
+# --------------------------------------------------------------------------
+def quote_summary(sym: str) -> Dict[str, Any]:
+    if not CRUMB:
+        return {}
+    enc = urllib.parse.quote(sym, safe="")
+    url = (f"https://query2.finance.yahoo.com/v10/finance/quoteSummary/{enc}"
+           f"?modules={MODULES}&crumb={urllib.parse.quote(CRUMB)}")
+    data = json.loads(curl(url, cookies=True))
+    res = ((data.get("quoteSummary") or {}).get("result") or [None])[0]
+    if not res:
+        err = (data.get("quoteSummary") or {}).get("error")
+        raise RuntimeError(f"no quoteSummary: {err}")
+    sd = res.get("summaryDetail") or {}
+    ks = res.get("defaultKeyStatistics") or {}
+    fp = res.get("fundProfile") or {}
+    th = res.get("topHoldings") or {}
+    perf = res.get("fundPerformance") or {}
+    ap = res.get("assetProfile") or {}
+    pr = res.get("price") or {}
+    fees = fp.get("feesExpensesInvestment") or {}
+
+    out: Dict[str, Any] = {
+        "aum": raw(sd.get("totalAssets")) or raw(ks.get("totalAssets")),
+        "nav": r2(raw(sd.get("navPrice")), 4),
+        "beta3y": r2(raw(ks.get("beta3Year")) or raw(sd.get("beta")), 2),
+        "family": fp.get("family") or ks.get("fundFamily") or pr.get("exchangeName"),
+        "category": fp.get("categoryName") or ks.get("category"),
+        "legal_type": fp.get("legalType") or ks.get("legalType"),
+        "exchange": pr.get("exchangeName"),
+        "inception_ts": raw(ks.get("fundInceptionDate")),
+        "er": pct(fees.get("annualReportExpenseRatio")) or pct(sd.get("expenseRatio")) or pct(ks.get("annualReportExpenseRatio")),
+        "net_er": pct(fees.get("netExpRatio")) or pct(sd.get("netExpenseRatio")),
+        "turnover": pct(fees.get("annualHoldingsTurnover")) or pct(ks.get("annualHoldingsTurnover")),
+        "summary": (ap.get("longBusinessSummary") or ks.get("longBusinessSummary") or "").strip()[:1200] or None,
+        "yld_official": pct(sd.get("yield")) or pct(ks.get("yield")),
+    }
+    # 持倉
+    holds = []
+    for h in (th.get("holdings") or [])[:10]:
+        holds.append({"s": h.get("symbol"), "n": h.get("holdingName"), "w": pct(h.get("holdingPercent"))})
+    out["holdings"] = holds or None
+    sectors = []
+    for item in th.get("sectorWeightings") or []:
+        for k, v in item.items():
+            w = pct(v)
+            if w and w > 0.05:
+                sectors.append({"k": k, "w": w})
+    out["sectors"] = sorted(sectors, key=lambda x: -x["w"]) or None
+    out["alloc"] = {k: pct(th.get(f)) for k, f in
+                    [("stock", "stockPosition"), ("bond", "bondPosition"), ("cash", "cashPosition"),
+                     ("preferred", "preferredPosition"), ("convertible", "convertiblePosition"), ("other", "otherPosition")]
+                    if pct(th.get(f)) not in (None, 0.0)} or None
+    eq = th.get("equityHoldings") or {}
+    out["equity_stats"] = {k: r2(raw(eq.get(f)), 2) for k, f in
+                           [("pe", "priceToEarnings"), ("pb", "priceToBook"), ("ps", "priceToSales"), ("g3y", "threeYearEarningsGrowth")]
+                           if r2(raw(eq.get(f)), 2) is not None} or None
+    bh = th.get("bondHoldings") or {}
+    out["bond_stats"] = {k: r2(raw(bh.get(f)), 2) for k, f in
+                         [("duration", "duration"), ("maturity", "maturity"), ("credit_quality", "creditQuality")]
+                         if r2(raw(bh.get(f)), 2) is not None} or None
+    ratings = []
+    for item in th.get("bondRatings") or []:
+        for k, v in item.items():
+            w = pct(v)
+            if w and w > 0.05:
+                ratings.append({"k": k, "w": w})
+    out["bond_ratings"] = ratings or None
+    # 官方期間回報 & 風險統計
+    tr = perf.get("trailingReturns") or {}
+    out["trailing_official"] = {k: pct(tr.get(k)) for k in ["ytd", "oneYear", "threeYear", "fiveYear", "tenYear"] if pct(tr.get(k)) is not None} or None
+    rs = []
+    for x in ((perf.get("riskOverviewStatistics") or {}).get("riskStatistics") or []):
+        rs.append({"p": x.get("year"), "sd": r2(raw(x.get("stdDev")), 2), "sharpe": r2(raw(x.get("sharpeRatio")), 2),
+                   "alpha": r2(raw(x.get("alpha")), 2), "beta": r2(raw(x.get("beta")), 2), "r2": r2(raw(x.get("rSquared")), 1)})
+    out["risk_official"] = rs or None
+    return {k: v for k, v in out.items() if v not in (None, "", [], {})}
+
+
+# --------------------------------------------------------------------------
+# 長期歷史（自行計算）
+# --------------------------------------------------------------------------
+def long_history(sym: str) -> Dict[str, Any]:
+    enc = urllib.parse.quote(sym, safe="")
+    url = (f"https://query1.finance.yahoo.com/v8/finance/chart/{enc}"
+           f"?range=max&interval=1mo&events=div%7Csplit&includeAdjustedClose=true")
+    data = json.loads(curl(url))
+    res = ((data.get("chart") or {}).get("result") or [None])[0]
+    if not res:
+        raise RuntimeError("no chart")
+    meta = res.get("meta") or {}
+    ts = res.get("timestamp") or []
+    q = (res.get("indicators", {}).get("quote") or [{}])[0]
+    adj = ((res.get("indicators", {}).get("adjclose") or [{}])[0]).get("adjclose") or q.get("close") or []
+    close = q.get("close") or []
+    pts = [(t, float(a), float(c)) for t, a, c in zip(ts, adj, close) if a and c and a > 0]
+    # 未調整拆股（月線跳變 >3.3 倍且持續）
+    adjv = [p[1] for p in pts]
+    for i in range(1, len(adjv)):
+        ratio = adjv[i] / adjv[i - 1]
+        if (ratio < 0.3 or ratio > 3.3) and all(abs(x / adjv[i] - 1) < 0.25 for x in adjv[i + 1:i + 4]):
+            for j in range(i):
+                adjv[j] *= ratio
+    if len(adjv) < 3:
+        raise RuntimeError("short history")
+    tsv = [p[0] for p in pts]
+    first_trade = meta.get("firstTradeDate") or tsv[0]
+    now = tsv[-1]
+    years_listed = (now - tsv[0]) / (365.25 * 86400)
+
+    def ann(months_back: int) -> Optional[float]:
+        if len(adjv) <= months_back:
+            return None
+        r = adjv[-1] / adjv[-1 - months_back]
+        return r2((r ** (12 / months_back) - 1) * 100)
+
+    out: Dict[str, Any] = {
+        "first_trade": datetime.fromtimestamp(first_trade, HKT).strftime("%Y-%m-%d"),
+        "years_listed": r2(years_listed, 1),
+        "ann_10y": ann(120),
+        "ann_5y": ann(60),
+        "ann_3y": ann(36),
+        "ann_si": r2(((adjv[-1] / adjv[0]) ** (1 / years_listed) - 1) * 100) if years_listed >= 1 else None,
+        "cum_si": r2((adjv[-1] / adjv[0] - 1) * 100),
+    }
+    # 年化波幅、夏普（0% 無風險利率）、最大回撤：10 年或成立至今
+    win = adjv[-121:] if len(adjv) > 121 else adjv
+    rets = [win[i] / win[i - 1] - 1 for i in range(1, len(win))]
+    if len(rets) >= 12:
+        mu = sum(rets) / len(rets)
+        sd = math.sqrt(sum((x - mu) ** 2 for x in rets) / (len(rets) - 1))
+        out["vol_win"] = r2(sd * math.sqrt(12) * 100)
+        yrs = len(rets) / 12
+        cagr = (win[-1] / win[0]) ** (1 / yrs) - 1
+        out["sharpe_win"] = r2(cagr / (sd * math.sqrt(12)), 2) if sd > 0 else None
+        peak, mdd, mdd_at = win[0], 0.0, None
+        for i, v in enumerate(win):
+            peak = max(peak, v)
+            dd = v / peak - 1
+            if dd < mdd:
+                mdd, mdd_at = dd, i
+        out["mdd_win"] = r2(mdd * 100)
+        out["win_years"] = r2(yrs, 1)
+        base = len(adjv) - len(win)
+        if mdd_at is not None:
+            out["mdd_date"] = datetime.fromtimestamp(tsv[base + mdd_at], HKT).strftime("%Y-%m")
+        out["best_month"] = r2(max(rets) * 100)
+        out["worst_month"] = r2(min(rets) * 100)
+        out["pos_months"] = r2(sum(1 for x in rets if x > 0) / len(rets) * 100, 0)
+    # 曆年回報
+    ye: Dict[int, float] = {}
+    for t, v in zip(tsv, adjv):
+        ye[datetime.fromtimestamp(t, HKT).year] = v
+    yrs_sorted = sorted(ye)
+    cal = []
+    for i in range(1, len(yrs_sorted)):
+        y0, y1 = yrs_sorted[i - 1], yrs_sorted[i]
+        cal.append({"y": y1, "r": r2((ye[y1] / ye[y0] - 1) * 100), "ytd": y1 == datetime.fromtimestamp(now, HKT).year})
+    out["calendar"] = cal[-11:]
+    # 逐年派息
+    divs = ((res.get("events") or {}).get("dividends") or {}).values()
+    per_year: Dict[int, float] = {}
+    cnt: Dict[int, int] = {}
+    for d in divs:
+        if not d.get("amount"):
+            continue
+        y = datetime.fromtimestamp(int(d["date"]), HKT).year
+        per_year[y] = per_year.get(y, 0) + float(d["amount"])
+        cnt[y] = cnt.get(y, 0) + 1
+    out["div_years"] = [{"y": y, "amt": r2(per_year[y], 4), "n": cnt[y]} for y in sorted(per_year)][-10:] or None
+    out["ccy"] = meta.get("currency")
+    return out
+
+
+def profile(u: Dict[str, Any]) -> Dict[str, Any]:
+    sym = u["t"]
+    row: Dict[str, Any] = {}
+    errs = []
+    try:
+        row.update(long_history(sym))
+    except Exception as e:  # noqa: BLE001
+        errs.append(f"hist: {e}")
+    try:
+        row.update(quote_summary(sym))
+    except Exception as e:  # noqa: BLE001
+        errs.append(f"qs: {e}")
+    if row.get("inception_ts"):
+        row["inception"] = datetime.fromtimestamp(int(row.pop("inception_ts")), HKT).strftime("%Y-%m-%d")
+    else:
+        row.pop("inception_ts", None)
+        row["inception"] = row.get("first_trade")
+    if errs:
+        row["_err"] = "; ".join(errs)[:300]
+    return row
+
+
+def main() -> int:
+    global CRUMB
+    uni = json.load(open(UNIVERSE_PATH, encoding="utf-8"))["etfs"]
+    prev: Dict[str, Any] = {}
+    if os.path.exists(OUT_PATH):
+        try:
+            prev = json.load(open(OUT_PATH, encoding="utf-8")).get("profiles", {})
+        except Exception:  # noqa: BLE001
+            prev = {}
+    CRUMB = init_crumb()
+    print(f"[CRUMB] {'ok' if CRUMB else 'unavailable — quoteSummary fields will be kept from previous run'}")
+    t0 = time.time()
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        rows = list(ex.map(profile, uni))
+    out: Dict[str, Any] = {}
+    n_qs = n_hist = 0
+    for u, r in zip(uni, rows):
+        old = prev.get(u["t"], {})
+        merged = dict(old)
+        merged.update({k: v for k, v in r.items() if v is not None})
+        if "_err" not in r:
+            merged.pop("_err", None)
+        out[u["t"]] = merged
+        n_qs += 1 if (r.get("aum") or r.get("er") or r.get("summary")) else 0
+        n_hist += 1 if r.get("calendar") else 0
+    sample_errs = [f"{u['t']}: {r['_err']}" for u, r in zip(uni, rows) if r.get("_err")][:8]
+    for s in sample_errs:
+        print("  [ERR]", s, file=sys.stderr)
+    now = datetime.now(timezone.utc)
+    payload = {
+        "metadata": {
+            "updated_utc": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "updated_hkt": now.astimezone(HKT).strftime("%Y-%m-%d %H:%M HKT"),
+            "count": len(out), "with_fund_profile": n_qs, "with_history": n_hist,
+            "sources": ["Yahoo Finance quoteSummary (fundProfile/topHoldings/fundPerformance)", "Yahoo Finance chart (max, monthly, adjusted)"],
+        },
+        "profiles": out,
+    }
+    with open(OUT_PATH, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"[PROFILES] {n_qs}/{len(uni)} with fund profile, {n_hist}/{len(uni)} with history; "
+          f"{os.path.getsize(OUT_PATH)/1024:.0f} KB in {time.time()-t0:.0f}s")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

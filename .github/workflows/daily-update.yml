@@ -41,13 +41,17 @@ jobs:
         continue-on-error: true
         run: python3 scripts/update_etf_global.py
 
+      - name: Fetch ETF fund profiles (AUM, fees, holdings, long-term returns)
+        continue-on-error: true
+        run: python3 scripts/update_etf_profiles.py
+
       - name: Commit refreshed market_macro_data.json (if changed)
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || github.event_name == 'push'
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet public/data/market_macro_data.json public/data/etf_global_data.json; then
-            git add public/data/market_macro_data.json public/data/etf_global_data.json
+          if ! git diff --quiet public/data/market_macro_data.json public/data/etf_global_data.json public/data/etf_profiles.json; then
+            git add public/data/market_macro_data.json public/data/etf_global_data.json public/data/etf_profiles.json
             git commit -m "chore(data): daily automated FRED/Yahoo/FOMC/ETF/IMF update ($(date -u +'%Y-%m-%d %H:%M UTC')) [skip ci]"
             git push
           else
