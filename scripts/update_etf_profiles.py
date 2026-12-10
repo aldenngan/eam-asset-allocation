@@ -191,9 +191,11 @@ def quote_summary(sym: str) -> Dict[str, Any]:
     out["bond_ratings"] = ratings or None
     # 官方期間回報 & 風險統計
     tr = perf.get("trailingReturns") or {}
-    out["trailing_official"] = {k: pct(tr.get(k)) for k in ["ytd", "oneYear", "threeYear", "fiveYear", "tenYear"] if pct(tr.get(k)) is not None} or None
+    out["trailing_official"] = {k: pct(tr.get(k)) for k in ["ytd", "oneYear", "threeYear", "fiveYear", "tenYear"] if pct(tr.get(k)) not in (None, 0.0)} or None
     rs = []
     for x in ((perf.get("riskOverviewStatistics") or {}).get("riskStatistics") or []):
+        if not any(raw(x.get(f)) for f in ("stdDev", "sharpeRatio", "alpha", "beta")):
+            continue
         rs.append({"p": x.get("year"), "sd": r2(raw(x.get("stdDev")), 2), "sharpe": r2(raw(x.get("sharpeRatio")), 2),
                    "alpha": r2(raw(x.get("alpha")), 2), "beta": r2(raw(x.get("beta")), 2), "r2": r2(raw(x.get("rSquared")), 1)})
     out["risk_official"] = rs or None
@@ -327,6 +329,14 @@ def profile(u: Dict[str, Any]) -> Dict[str, Any]:
     return row
 
 
+HIST_KEYS = {"first_trade", "hist_start", "years_listed", "ann_10y", "ann_5y", "ann_3y", "ann_si", "cum_si", "vol_win",
+             "sharpe_win", "mdd_win", "win_years", "mdd_date", "best_month", "worst_month", "pos_months", "calendar",
+             "div_years", "ccy"}
+QS_KEYS = {"aum", "nav", "beta3y", "family", "category", "legal_type", "exchange", "inception", "er", "net_er", "turnover",
+           "summary", "yld_official", "holdings", "sectors", "alloc", "equity_stats", "bond_ratings", "trailing_official",
+           "risk_official"}
+
+
 def main() -> int:
     global CRUMB
     uni = json.load(open(UNIVERSE_PATH, encoding="utf-8"))["etfs"]
@@ -345,10 +355,17 @@ def main() -> int:
     n_qs = n_hist = 0
     for u, r in zip(uni, rows):
         old = prev.get(u["t"], {})
-        merged = dict(old)
-        merged.update({k: v for k, v in r.items() if v is not None})
-        if "_err" not in r:
-            merged.pop("_err", None)
+        err = r.get("_err", "")
+        merged = {k: v for k, v in r.items() if v is not None}
+        # 只在相應來源失敗時沿用上一版欄位，避免保留過時或錯誤數值
+        keep = set()
+        if "hist:" in err:
+            keep |= HIST_KEYS
+        if "qs:" in err or not CRUMB:
+            keep |= QS_KEYS
+        for k in keep:
+            if k in old and k not in merged:
+                merged[k] = old[k]
         out[u["t"]] = merged
         n_qs += 1 if (r.get("aum") or r.get("er") or r.get("summary")) else 0
         n_hist += 1 if r.get("calendar") else 0

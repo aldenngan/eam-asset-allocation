@@ -1056,3 +1056,55 @@ table.data-table tfoot td {
 .econ-alloc { margin-top: 10px; font-size: 0.8rem; background: var(--bg-jade-tint); border-left: 3px solid var(--accent-jade); padding: 8px 10px; border-radius: 4px; }
 .econ-src { margin-top: 8px; font-size: 0.7rem; color: var(--ink-muted); }
 .econ-src a { color: var(--accent-blue); text-decoration: none; margin-right: 2px; }
+
+/* ---------------- ETF 詳細資料 Modal ---------------- */
+body.modal-open { overflow: hidden; }
+.etf-modal { position: fixed; inset: 0; z-index: 1000; display: flex; align-items: flex-start; justify-content: center; padding: 28px 16px; }
+.etf-modal[hidden] { display: none; }
+.etf-modal-backdrop { position: absolute; inset: 0; background: rgba(15, 30, 50, 0.55); }
+.etf-modal-dialog { position: relative; background: var(--bg-canvas); width: min(1180px, 100%); max-height: calc(100vh - 56px); overflow: auto; border-radius: var(--radius-lg); box-shadow: var(--shadow-md); }
+.etf-modal-head { position: sticky; top: 0; z-index: 2; display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; padding: 16px 20px; background: var(--bg-navy); color: var(--ink-inverse); }
+.etf-modal-head h3 { margin: 0; font-family: var(--font-serif); font-size: 1.25rem; }
+.etf-modal-head .etf-sub { color: #CBD5E1; }
+.etf-modal-head .btn-outline { color: #F8FAFC; border-color: #64748B; background: transparent; }
+.etf-modal-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.etf-modal-body { padding: 18px 20px 24px; }
+.detail-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 14px; }
+@media (max-width: 900px) { .detail-grid { grid-template-columns: 1fr; } }
+.detail-sec { background: var(--bg-surface); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 14px 16px; }
+.detail-wide { grid-column: 1 / -1; }
+.detail-sec h4 { margin: 0 0 8px; font-family: var(--font-serif); font-size: 0.98rem; color: var(--ink-primary); border-left: 3px solid var(--accent-gold); padding-left: 8px; }
+.detail-sec h5 { margin: 10px 0 6px; font-size: 0.78rem; color: var(--ink-secondary); }
+.detail-sec p { font-size: 0.82rem; line-height: 1.6; color: var(--ink-secondary); margin: 0 0 6px; }
+.detail-sec details summary { cursor: pointer; font-size: 0.76rem; color: var(--accent-blue); }
+.detail-list { margin: 0; padding-left: 18px; font-size: 0.8rem; line-height: 1.6; color: var(--ink-secondary); }
+.info-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+.info-table th { text-align: left; font-weight: 500; color: var(--ink-muted); padding: 5px 8px 5px 0; width: 44%; vertical-align: top; border-bottom: 1px dashed var(--border-hairline); }
+.info-table td { padding: 5px 0; color: var(--ink-primary); border-bottom: 1px dashed var(--border-hairline); }
+.mini-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+.mini-table th, .mini-table td { padding: 5px 6px; border-bottom: 1px solid var(--border-hairline); text-align: left; }
+.mini-table thead th { color: var(--ink-muted); font-weight: 600; background: var(--bg-subtle); }
+.mini-table tbody th { font-weight: 500; color: var(--ink-secondary); }
+.mini-table .num { text-align: right; font-family: var(--font-mono); }
+.detail-two { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media (max-width: 620px) { .detail-two { grid-template-columns: 1fr; } }
+.hbar-list { display: flex; flex-direction: column; gap: 4px; }
+.hbar-row { display: grid; grid-template-columns: 84px 1fr 48px; gap: 6px; align-items: center; font-size: 0.74rem; }
+.hbar-label { color: var(--ink-secondary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hbar-track { height: 8px; background: #EEF2F6; border-radius: 4px; overflow: hidden; }
+.hbar-fill { display: block; height: 100%; border-radius: 4px; }
+.hbar-val { text-align: right; font-family: var(--font-mono); color: var(--ink-primary); }
+.detail-link { color: var(--accent-blue); text-decoration: none; margin-left: 4px; font-weight: 600; white-space: nowrap; }
+#ust-body tr.clickable { cursor: pointer; }
+@media print {
+  body.print-etf > *:not(.main-wrap) { display: none !important; }
+  body.print-etf .main-wrap > *:not(#panel-etf) { display: none !important; }
+  body.print-etf #panel-etf > *:not(.card:last-child) { display: none !important; }
+  body.print-etf #panel-etf .card:last-child > *:not(#etf-modal) { display: none !important; }
+  body.print-etf #panel-etf { display: block !important; }
+  body.print-etf .etf-modal { position: static; padding: 0; display: block; }
+  body.print-etf .etf-modal-backdrop, body.print-etf .etf-modal-actions { display: none !important; }
+  body.print-etf .etf-modal-dialog { max-height: none; overflow: visible; box-shadow: none; width: 100%; }
+  body.print-etf .etf-modal-head { position: static; }
+  body.print-etf .detail-sec { break-inside: avoid; }
+}

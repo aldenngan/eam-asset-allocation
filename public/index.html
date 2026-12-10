@@ -709,10 +709,18 @@
             <tbody id="etf-body"></tbody>
           </table>
         </div>
-        <div id="etf-detail" class="etf-detail" hidden>
-          <div class="card-title-row"><h3 class="card-title" id="etf-detail-title">--</h3><button class="btn btn-sm btn-outline" type="button" id="etf-detail-close">關閉</button></div>
-          <div class="chart-box" style="height:240px;"><canvas id="etf-detail-chart"></canvas></div>
-          <div class="kpi-grid" id="etf-detail-kpis" style="margin-top:10px;"></div>
+        <div id="etf-modal" class="etf-modal" hidden>
+          <div class="etf-modal-backdrop" data-close="1"></div>
+          <div class="etf-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="etf-modal-title">
+            <div class="etf-modal-head">
+              <div><h3 id="etf-modal-title">--</h3><div class="etf-sub" id="etf-modal-sub"></div></div>
+              <div class="etf-modal-actions">
+                <button class="btn btn-sm btn-outline" type="button" id="etf-modal-print">列印此 ETF 資料</button>
+                <button class="btn btn-sm btn-outline" type="button" data-close="1">關閉 ✕</button>
+              </div>
+            </div>
+            <div class="etf-modal-body" id="etf-modal-body"></div>
+          </div>
         </div>
       </div>
     </section>

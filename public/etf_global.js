@@ -246,7 +246,7 @@
       const inc = cap * r.w * (r.e.yld || 0) / 100;
       return `<tr>
         <td><span class="dot-swatch" style="background:${CAT_COLORS[r.e.cat] || '#999'}"></span>${esc(sleeveZh(r.sleeve))}${r.note ? `<div class="etf-note">${esc(r.note)}</div>` : ''}</td>
-        <td><select class="etf-swap" data-key="${r.sleeve}|${r.idx}">${opts}</select><div class="etf-sub">${esc(r.e.name || '')} ${etfFlags(r.e)}</div></td>
+        <td><select class="etf-swap" data-key="${r.sleeve}|${r.idx}">${opts}</select><div class="etf-sub">${esc(r.e.name || '')} ${etfFlags(r.e)} <a href="#" class="detail-link" data-detail="${esc(r.t)}">詳細資料 ›</a></div></td>
         <td>${r.e.m === 'HK' ? '港股' : '美股'}</td>
         <td class="num">${(r.w * 100).toFixed(1)}%</td>
         <td class="num">${money(cap * r.w)}</td>
@@ -318,7 +318,7 @@
       const d = isNum(e.dur) ? e.dur : (isNum(e.mat) ? Math.max(0.1, e.mat - yr + 0.95) : null);
       return { ...e, _d: d };
     }).sort((a, b) => (a._d ?? 99) - (b._d ?? 99));
-    $('ust-body').innerHTML = list.map(e => `<tr>
+    $('ust-body').innerHTML = list.map(e => `<tr data-t="${esc(e.t)}" class="clickable">
       <td class="isin-code">${esc(tkr(e.t))}</td><td>${esc(e.zh)}${etfFlags(e)}</td><td>${e.m === 'HK' ? '港股' : '美股'}</td><td>${esc(e.sub)}</td>
       <td class="num">${isNum(e.mat) ? `${e.mat}年12月到期` : isNum(e.dur) ? `${e.dur.toFixed(1)} 年` : '--'}</td>
       <td class="num"><strong>${pct(e.yld, 2)}</strong></td><td class="num ${cls(e.ytd)}">${pct(e.ytd, 1, true)}</td>
@@ -452,34 +452,293 @@
     $('etf-body').querySelectorAll('tr[data-t]').forEach(tr => tr.addEventListener('click', () => showDetail(tr.dataset.t)));
   }
 
-  function showDetail(t) {
+  // =========================================================================
+  // ETF 詳細資料（客戶說明頁）
+  // =========================================================================
+  let PROFILES = null;
+  let profilesLoading = null;
+  function loadProfiles() {
+    if (PROFILES) return Promise.resolve(PROFILES);
+    if (!profilesLoading) {
+      profilesLoading = fetch('data/etf_profiles.json', { cache: 'no-cache' })
+        .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+        .then(j => { PROFILES = j; return j; })
+        .catch(err => { console.warn('etf_profiles.json', err); PROFILES = { profiles: {}, metadata: {} }; return PROFILES; });
+    }
+    return profilesLoading;
+  }
+
+  const SECTOR_ZH = {
+    technology: '資訊科技', financial_services: '金融', healthcare: '醫療保健', consumer_cyclical: '非必需消費',
+    consumer_defensive: '必需消費', communication_services: '通訊服務', industrials: '工業', energy: '能源',
+    utilities: '公用事業', realestate: '房地產', basic_materials: '原材料',
+  };
+  const RATING_ZH = { us_government: '美國政府', aaa: 'AAA', aa: 'AA', a: 'A', bbb: 'BBB', bb: 'BB', b: 'B', below_b: 'B 以下', other: '其他/未評級' };
+  const ALLOC_ZH = { stock: '股票', bond: '債券', cash: '現金', preferred: '優先股', convertible: '可換股/掛鈎票據', other: '其他' };
+  const CC_UNDERLYING = { '標普500類': '標普500 成份股', '納指100類': '納指100 成份股', '港股類': '港股指數成份股', '美股類': '美國大型股', '其他': '相關指數/債券' };
+
+  function strategyZh(e) {
+    const sub = e.sub || '';
+    switch (e.cat) {
+      case 'broad':
+        return '指數型被動投資：按指數規則（多為市值加權）持有成份股，目標貼近指數回報。費用低、持股分散，適合作為組合核心長線持倉。';
+      case 'region':
+        return `單一國家／地區股票（${sub}）：回報主要受當地經濟周期、企業盈利、政策及匯率變動影響。適合用作區域戰術配置，宜控制單一市場比重。`;
+      case 'theme':
+        if (sub === '虛擬資產') return '虛擬資產現貨 ETF：直接持有加密貨幣並由託管人保管，價格波動極大，24 小時交易市場與港股交易時段存在差異。屬複雜產品，只適合能承受極高風險的投資者。';
+        if (sub === '板塊') return '單一行業板塊 ETF：持有指定行業的大型公司，用作行業輪動或增減特定板塊曝險。表現與行業景氣周期高度相關。';
+        return `主題／行業 ETF（${sub}）：集中投資於相關產業鏈公司，增長潛力較高，但估值、集中度及波動風險亦較大。宜作衛星配置，比重一般不超過組合 5%–10%。`;
+      case 'covered_call':
+        return `指數備兌（Covered Call）策略：持有${CC_UNDERLYING[sub] || '相關資產'}，同時沽出認購期權收取期權金，以提供較高且穩定的派息。代價是升市時回報被封頂；跌市時期權金只能抵銷部分跌幅。派息率高不代表總回報高，部分派息可能來自資本。`;
+      case 'dividend_income':
+        if (sub === 'REITs') return '房地產投資信託：主要收入為租金，大部分可分派收入用作派息。對利率變化敏感，加息周期估值受壓。';
+        if (sub === '優先股/信貸') return '高收益信貸／優先股／浮息貸款：票息較高，但信貸及違約風險較高，經濟放緩時價格可能明顯下跌。浮息貸款的票息隨短期利率上調。';
+        if (sub === '投資級債' || sub === '債券') return '投資級債券：以票息收入為主，信貸質素較高。價格與利率反向變動，存續期越長，利率敏感度越高。';
+        if (sub === '股息增長') return '股息增長策略：持有連續多年提高派息的公司，重視盈利質素及派息可持續性，而非單純追求高息率。';
+        return '高股息策略：篩選股息率較高或派息穩定的公司，偏重金融、能源、公用、電訊等價值及防守板塊，提供較穩定的現金流，但科技成長股比重較低。';
+      case 'commodity':
+        if (e.fut) return '期貨型商品 ETF：透過期貨合約追蹤商品價格，需定期展期換月。期貨升水（contango）時會產生展期損耗，長期回報可明顯偏離現貨價格。屬複雜產品。';
+        if (sub === '黃金' || sub === '貴金屬') return '實物貴金屬 ETF：基金持有實物金屬並存放於金庫，價格貼近現貨。用作對沖通脹、美元及地緣政治風險，本身不產生利息或股息。';
+        return '商品相關 ETF：回報與商品價格掛鈎，波動較大。';
+      case 'ust_cash':
+        if (sub === '現金/T-Bill') return '短期美國國庫券／浮息票據：存續期極短、利率風險極低，收益基本跟隨聯儲局政策利率。適合作現金管理及流動性儲備。';
+        if (sub === '貨幣市場') return '貨幣市場 ETF：投資短期存款及貨幣市場工具，波動極低，收益隨短期利率浮動。多為累積型（不派息，回報反映於價格）。';
+        if (sub === '短債 1-3年') return '短年期美國國債（1–3 年）：利率風險低，收益高於現金但低於長債，適合保守收息。';
+        if (sub === '中債 3-10年') return '中年期美國國債：平衡收益與利率風險，常用作股票組合的防守部分。';
+        if (sub === '長債 10年+') return `長年期美國國債：存續期約 ${isNum(e.dur) ? e.dur.toFixed(0) : '15+'} 年，即利率每變動 1%，價格大約反向變動 ${isNum(e.dur) ? e.dur.toFixed(0) : '15+'}%。減息或經濟衰退時升值潛力大，但加息周期跌幅亦大。`;
+        if (sub === '通脹掛鈎 TIPS') return '通脹掛鈎國債（TIPS）：本金隨美國 CPI 調整，可對沖通脹上升風險；實質利率上升時價格仍會下跌。';
+        if (sub === '目標到期 iBonds') return `目標到期國債 ETF：只持有 ${e.mat || ''} 年到期的美國國債，基金於 ${e.mat || ''} 年 12 月清盤並派回現金。持有至到期的回報接近買入時的到期收益率，性質類似直接持有一隻國債，但更分散、入場門檻更低。`;
+        return '美國國債 ETF。';
+      default:
+        return '';
+    }
+  }
+
+  function risksZh(e) {
+    const r = [];
+    const add = s => r.push(s);
+    if (['broad', 'region', 'theme', 'covered_call'].includes(e.cat) || ['股息股', '股息增長', '港股高息', '亞太高息', '港美高息', 'REITs'].includes(e.sub)) add('市場風險：股票價格可大幅波動，可能損失本金。');
+    if (e.cat === 'region') add('國家／集中風險：單一市場的政治、政策及監管變化影響較大。');
+    if (e.cat === 'theme') add('主題集中風險：持股集中於少數行業，估值偏高時回調幅度可能遠大於大盤。');
+    if (e.cat === 'covered_call') { add('上行受限：升市時期權被行使，回報明顯落後於相關指數。'); add('派息可能來自資本：高派息或令資產淨值逐步下降。'); }
+    if (e.cat === 'ust_cash' || ['投資級債', '債券', '優先股/信貸'].includes(e.sub)) add('利率風險：利率上升時債券價格下跌，存續期越長跌幅越大。');
+    if (e.sub === '優先股/信貸') add('信貸／違約風險：經濟下行時違約率上升，價格及派息可能下調。');
+    if (e.fut) add('期貨展期風險：展期成本可令回報偏離現貨價格，屬 SFC 複雜產品。');
+    if (e.va) add('虛擬資產風險：價格波動極大，監管、託管及網絡安全風險高，屬複雜產品。');
+    if (e.cat === 'commodity' && !e.fut) add('商品價格風險：不產生收益，價格受美元、實質利率及供求影響。');
+    const ccy = e.ccy || (e.m === 'HK' ? 'HKD' : 'USD');
+    if (e.m === 'US' || ['region', 'theme'].includes(e.cat) || /美股|納指|標普|美國/.test(e.zh)) add(`匯率風險：相關資產以非港元計價；以 ${ccy} 交易，客戶以其他貨幣計算回報時需考慮匯率變動。`);
+    const adv = advUsd(e);
+    if (isNum(adv) && adv < 1e6) add('流動性風險：日均成交額偏低，買賣差價可能較闊，大額交易宜用限價盤或透過莊家報價。');
+    add('追蹤誤差：基金表現可能因費用、現金拖累及抽樣複製而偏離指數。');
+    return r;
+  }
+
+  function suggestedPrr(e) {
+    if (e.va || (e.cat === 'commodity' && e.fut)) return 'R5';
+    if (e.cat === 'theme' || e.cat === 'region') return (e.vol1y || 0) > 30 ? 'R5' : 'R4';
+    if (e.cat === 'covered_call' || e.cat === 'broad') return 'R4';
+    if (e.cat === 'commodity') return 'R4';
+    if (e.sub === '優先股/信貸' || e.sub === 'REITs' || /股息|高息/.test(e.sub)) return e.sub === '優先股/信貸' ? 'R3' : 'R4';
+    if (e.cat === 'ust_cash') {
+      if (['現金/T-Bill', '貨幣市場'].includes(e.sub)) return 'R1';
+      if (['短債 1-3年', '目標到期 iBonds'].includes(e.sub)) return 'R2';
+      return 'R3';
+    }
+    return 'R2';
+  }
+
+  function taxCompliance(e) {
+    const out = [];
+    if (e.m === 'US') {
+      out.push('美國上市及註冊基金：非美國人士身故時，所持美國資產超過 US$60,000 部分或須繳交美國遺產稅（最高 40%）。');
+      out.push('股息預扣稅：一般為 30%（香港居民無稅務協定優惠）；國債利息部分可按「利息相關股息」豁免，視乎基金申報。');
+      out.push('需填寫 W-8BEN 表格；非證監會認可基金，一般只適合專業投資者或經適當性評估後透過私人銀行／券商購買。');
+    } else {
+      out.push('香港上市，一般為證監會認可基金，可向零售投資者銷售（仍須進行適當性評估）。');
+      out.push('香港買賣 ETF 豁免印花稅；香港本地不徵收股息及資本增值稅，但基金層面或已被投資市場預扣稅項（如美股股息 30%）。');
+      out.push('留意交易櫃台（港元／美元／人民幣）及莊家提供的流通量。');
+    }
+    if (e.cat === 'covered_call' || e.sub === 'REITs') out.push('派息政策：基金可酌情從資本中派息，須向客戶披露此舉可能令每單位資產淨值即時減少。');
+    if (e.fut || e.va) out.push('屬證監會定義的「複雜產品」，銷售時須額外解釋產品特性及風險，並確保客戶具備相關知識。');
+    return out;
+  }
+
+  function fmtAum(v, ccy) {
+    if (!isNum(v)) return '--';
+    const sym = ccy === 'HKD' ? 'HK$' : ccy === 'USD' ? 'US$' : `${ccy || ''} `;
+    const usd = ccy === 'HKD' ? v / peg() : v;
+    const s = v >= 1e9 ? `${sym}${(v / 1e9).toFixed(2)}B` : `${sym}${(v / 1e6).toFixed(1)}M`;
+    return ccy === 'HKD' ? `${s}（≈US$${usd >= 1e9 ? (usd / 1e9).toFixed(2) + 'B' : (usd / 1e6).toFixed(0) + 'M'}）` : s;
+  }
+
+  function bars(list, labelMap, color) {
+    if (!list || !list.length) return '<p class="etf-sub">數據源未提供</p>';
+    const max = Math.max(...list.map(x => x.w || 0), 1);
+    return `<div class="hbar-list">${list.map(x => `<div class="hbar-row"><span class="hbar-label">${esc((labelMap && labelMap[x.k]) || x.k)}</span>
+      <span class="hbar-track"><span class="hbar-fill" style="width:${(x.w / max) * 100}%;background:${color}"></span></span><span class="hbar-val">${x.w.toFixed(1)}%</span></div>`).join('')}</div>`;
+  }
+
+  function infoRow(k, v) { return `<tr><th>${k}</th><td>${v}</td></tr>`; }
+
+  async function showDetail(t) {
     const e = S.byT[t];
     if (!e) return;
-    const box = $('etf-detail');
-    box.hidden = false;
-    $('etf-detail-title').textContent = `${tkr(e.t)} · ${e.zh} · ${e.name || ''}`;
-    const months = S.d.etf.months;
-    const lab = [], val = [];
-    let v = 100, started = false;
-    (e.mr || []).forEach((r, i) => {
-      if (!isNum(r) && !started) return;
-      if (!started) { started = true; lab.push(months[i - 1] || '起點'); val.push(100); }
-      if (isNum(r)) v *= 1 + r / 100;
-      lab.push(months[i]); val.push(+v.toFixed(2));
-    });
-    makeChart('etf-detail-chart', {
-      type: 'line',
-      data: { labels: lab, datasets: [{ label: `${tkr(e.t)} 累計總回報（起點=100）`, data: val, borderColor: CAT_COLORS[e.cat], backgroundColor: 'rgba(15,30,50,0.05)', fill: true, pointRadius: 0, borderWidth: 2 }] },
-      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: baseFont } } }, scales: { x: { ticks: { font: baseFont, maxTicksLimit: 8 } }, y: { ticks: { font: baseFont } } } },
-    });
-    $('etf-detail-kpis').innerHTML = [
-      kpi('現價', `${isNum(e.price) ? e.price : '--'} ${e.ccy || ''}`, `數據日期 ${e.date || '--'}`),
-      kpi('5 年年化總回報', pct(e.r5y, 1, true), `3 年 ${pct(e.r3y, 1, true)} · 1 年 ${pct(e.r1y, 1, true)}`),
-      kpi('TTM 派息率', pct(e.yld, 2), `${e.freq || ''}${e.last_div ? ` · 最近 ${e.last_div.date} 派 ${e.last_div.amt}` : ''}`),
-      kpi('風險', `波幅 ${pct(e.vol1y, 1)}`, `1年回撤 ${pct(e.mdd1y, 1)} · 3年回撤 ${pct(e.mdd3y, 1)}`),
-      kpi('52 週區間', `${e.lo52 ?? '--'} – ${e.hi52 ?? '--'}`, `距高位 ${pct(e.from_hi, 1)} · 上市 ${e.inception || '--'}`),
+    const modal = $('etf-modal');
+    modal.hidden = false;
+    document.body.classList.add('modal-open');
+    $('etf-modal-title').textContent = `${tkr(e.t)} · ${e.zh}`;
+    $('etf-modal-sub').innerHTML = `${esc(e.name || '')} · ${e.m === 'HK' ? '香港交易所' : '美國交易所'} · ${esc(S.d.etf.categories[e.cat] || '')}／${esc(e.sub)} ${etfFlags(e)}`;
+    $('etf-modal-body').innerHTML = '<p class="etf-sub">載入基金資料中…</p>';
+    const P = await loadProfiles();
+    const p = (P.profiles || {})[t] || {};
+    const ccy = p.ccy || e.ccy;
+    const now = new Date();
+    const incep = p.inception || p.first_trade || e.inception;
+    const incepD = incep ? new Date(incep) : null;
+    const yrs = incepD ? (now - incepD) / (365.25 * 864e5) : p.years_listed;
+    const under10 = !(yrs >= 9.95);
+    const histNote = p.hist_start && incep && p.hist_start > incep.slice(0, 7) ? `（價格數據由 ${p.hist_start} 起）` : '';
+    const longLabel = under10 ? `成立至今年化${histNote}` : '10 年年化總回報';
+    const longVal = under10 ? p.ann_si : p.ann_10y;
+    const prem = isNum(p.nav) && isNum(e.price) && p.nav > 0 ? (e.price / p.nav - 1) * 100 : null;
+    const er = isNum(p.net_er) ? p.net_er : p.er;
+
+    const kpis = [
+      kpi('資產規模 (AUM)', fmtAum(p.aum, ccy), isNum(p.aum) ? esc(p.family || '') : '數據源未提供，請參閱發行商月報'),
+      kpi('總開支比率', isNum(er) ? `${er.toFixed(2)}%` : '--', isNum(p.turnover) ? `組合周轉率 ${p.turnover.toFixed(0)}%` : '每年，已反映於資產淨值'),
+      kpi('成立日期', incep || '--', isNum(yrs) ? `已成立 ${yrs.toFixed(1)} 年` : ''),
+      kpi(longLabel, `<span class="${cls(longVal)}">${pct(longVal, 2, true)}</span>`, under10 ? `成立未滿 10 年 · 成立於 ${incep || '--'}` : `成立至今年化 ${pct(p.ann_si, 2, true)}`),
+      kpi('TTM 派息率', pct(e.yld, 2), `${esc(e.freq || '')}${isNum(p.yld_official) ? ` · 數據源年息 ${p.yld_official.toFixed(2)}%` : ''}`),
+      kpi('建議產品風險評級', suggestedPrr(e), '參考用，以分銷商／私銀評級為準'),
     ].join('');
-    box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    // 回報表
+    const off = p.trailing_official || {};
+    const retRows = [
+      ['年初至今', e.ytd_tr ?? e.ytd, off.ytd],
+      ['1 年', e.r1y, off.oneYear],
+      ['3 年年化', p.ann_3y ?? e.r3y, off.threeYear],
+      ['5 年年化', p.ann_5y ?? e.r5y, off.fiveYear],
+      ['10 年年化', p.ann_10y, off.tenYear],
+      [`成立至今年化${histNote}`, p.ann_si, null],
+      ['成立至今累計', p.cum_si, null],
+    ].map(([k, a, b]) => `<tr><th>${k}</th><td class="num ${cls(a)}">${pct(a, 2, true)}</td><td class="num ${cls(b)}">${pct(b, 2, true)}</td></tr>`).join('');
+
+    // 風險
+    const ro = (p.risk_official || []).filter(x => x.sd || x.sharpe || x.alpha || x.beta).map(x => `<tr><th>${esc(x.p)}</th><td class="num">${isNum(x.sd) ? x.sd.toFixed(2) + '%' : '--'}</td><td class="num">${x.sharpe ?? '--'}</td><td class="num">${x.alpha ?? '--'}</td><td class="num">${x.beta ?? '--'}</td></tr>`).join('');
+    const winLbl = isNum(p.win_years) ? (p.win_years >= 9.9 ? '近 10 年' : `成立至今（${p.win_years} 年）`) : '';
+
+    const holds = p.holdings && p.holdings.length
+      ? `<table class="mini-table"><thead><tr><th>#</th><th>持倉</th><th class="num">比重</th></tr></thead><tbody>${p.holdings.map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.n || h.s)} <span class="etf-sub">${esc(h.s || '')}</span></td><td class="num">${isNum(h.w) ? h.w.toFixed(2) + '%' : '--'}</td></tr>`).join('')}</tbody></table>
+         <div class="etf-sub">十大持倉合計 ${p.holdings.reduce((a, h) => a + (h.w || 0), 0).toFixed(1)}%</div>`
+      : '<p class="etf-sub">數據源未提供持倉明細，請參閱發行商最新月報。</p>';
+    const allocList = p.alloc ? Object.entries(p.alloc).map(([k, w]) => ({ k, w })).sort((a, b) => b.w - a.w) : null;
+    const es = p.equity_stats || {};
+
+    const links = [];
+    links.push(`<a href="https://finance.yahoo.com/quote/${encodeURIComponent(e.t)}/profile" target="_blank" rel="noopener">Yahoo Finance 基金資料</a>`);
+    if (e.m === 'HK') links.push(`<a href="https://www.hkex.com.hk/Market-Data/Securities-Prices/Exchange-Traded-Products/Exchange-Traded-Products-Quote?sym=${encodeURIComponent(tkr(e.t))}&sc_lang=zh-HK" target="_blank" rel="noopener">港交所產品頁</a>`);
+    else links.push(`<a href="https://www.etf.com/${encodeURIComponent(e.t)}" target="_blank" rel="noopener">ETF.com</a>`);
+    links.push(`<a href="https://www.google.com/search?q=${encodeURIComponent((e.name || e.t) + ' factsheet KFS')}" target="_blank" rel="noopener">搜尋發行商產品資料概要 / Factsheet</a>`);
+
+    $('etf-modal-body').innerHTML = `
+      <div class="kpi-grid">${kpis}</div>
+      <div class="detail-grid">
+        <section class="detail-sec">
+          <h4>基本資料</h4>
+          <table class="info-table">
+            ${infoRow('基金公司／發行商', esc(p.family || '--'))}
+            ${infoRow('上市地／交易所', `${e.m === 'HK' ? '香港' : '美國'}${p.exchange ? `（${esc(p.exchange)}）` : ''}`)}
+            ${infoRow('交易貨幣', esc(ccy || '--'))}
+            ${infoRow('基金類別（數據源）', esc(p.category || '--'))}
+            ${infoRow('本平台分類', `${esc(S.d.etf.categories[e.cat] || '')}／${esc(e.sub)} → ${esc(sleeveZh(e.sleeve))}`)}
+            ${infoRow('現價／資產淨值', `${isNum(e.price) ? e.price : '--'} / ${isNum(p.nav) ? p.nav : '--'}${isNum(prem) ? ` <span class="etf-sub">（${prem >= 0 ? '溢價' : '折讓'} ${Math.abs(prem).toFixed(2)}%，NAV 與收市價日期或不同，僅供參考）</span>` : ''}`)}
+            ${infoRow('20 日平均成交額', fmtAdv(e))}
+            ${infoRow('52 週區間', `${e.lo52 ?? '--'} – ${e.hi52 ?? '--'}（距高位 ${pct(e.from_hi, 1)}）`)}
+            ${infoRow('3 年 Beta', p.beta3y ?? '--')}
+            ${isNum(e.dur) ? infoRow('約存續期', `${e.dur} 年`) : ''}${e.mat ? infoRow('到期年份', `${e.mat} 年 12 月`) : ''}
+          </table>
+        </section>
+        <section class="detail-sec">
+          <h4>投資策略</h4>
+          <p>${esc(strategyZh(e))}</p>
+          ${p.summary ? `<details><summary>基金官方投資目標（英文）</summary><p class="etf-sub" style="font-size:.76rem">${esc(p.summary)}</p></details>` : ''}
+          <h4 style="margin-top:14px">主要風險</h4>
+          <ul class="detail-list">${risksZh({ ...e, ccy }).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+        </section>
+        <section class="detail-sec">
+          <h4>回報表現</h4>
+          <table class="mini-table"><thead><tr><th>期間</th><th class="num">本平台計算</th><th class="num">數據源公佈</th></tr></thead><tbody>${retRows}</tbody></table>
+          <div class="etf-sub">總回報已計入派息再投資；${under10 ? `<strong>成立未滿 10 年，以成立至今（${incep || '--'}）年化代替 10 年年化。</strong>` : ''}</div>
+          <h4 style="margin-top:14px">曆年回報</h4>
+          <div class="chart-box" style="height:200px"><canvas id="etf-cal-chart"></canvas></div>
+        </section>
+        <section class="detail-sec">
+          <h4>風險指標</h4>
+          <table class="info-table">
+            ${infoRow(`年化波幅（${winLbl}，月度）`, pct(p.vol_win, 2))}
+            ${infoRow(`最大回撤（${winLbl}）`, `<span class="neg">${pct(p.mdd_win, 2)}</span>${p.mdd_date ? `（谷底 ${p.mdd_date}）` : ''}`)}
+            ${infoRow('夏普比率（無風險利率假設 0%）', p.sharpe_win ?? '--')}
+            ${infoRow('最佳／最差單月', `<span class="pos">${pct(p.best_month, 2, true)}</span> / <span class="neg">${pct(p.worst_month, 2)}</span>`)}
+            ${infoRow('正回報月份比例', isNum(p.pos_months) ? `${p.pos_months}%` : '--')}
+            ${infoRow('1 年波幅／1 年最大回撤（日線）', `${pct(e.vol1y, 1)} / ${pct(e.mdd1y, 1)}`)}
+          </table>
+          ${ro ? `<table class="mini-table" style="margin-top:8px"><thead><tr><th>數據源風險統計</th><th class="num">標準差</th><th class="num">夏普</th><th class="num">Alpha</th><th class="num">Beta</th></tr></thead><tbody>${ro}</tbody></table>` : ''}
+        </section>
+        <section class="detail-sec">
+          <h4>派息紀錄</h4>
+          <table class="info-table">
+            ${infoRow('過去 12 個月派息率', `${pct(e.yld, 2)}${e.yld_note ? ` <span class="etf-sub">（${esc(e.yld_note)}）</span>` : ''}`)}
+            ${infoRow('派息頻率', esc(e.freq || '--'))}
+            ${infoRow('最近一次派息', e.last_div ? `${e.last_div.date}：${e.last_div.amt} ${esc(ccy || '')}` : '--')}
+          </table>
+          <div class="chart-box" style="height:170px;margin-top:8px"><canvas id="etf-div-chart"></canvas></div>
+        </section>
+        <section class="detail-sec">
+          <h4>持倉與分佈</h4>
+          ${holds}
+          <div class="detail-two">
+            <div><h5>行業分佈</h5>${bars(p.sectors, SECTOR_ZH, '#0F1E32')}</div>
+            <div><h5>資產分佈</h5>${bars(allocList, ALLOC_ZH, '#9A7432')}
+              ${p.bond_ratings ? `<h5 style="margin-top:10px">債券信貸評級</h5>${bars(p.bond_ratings, RATING_ZH, '#64748B')}` : ''}
+              ${es.pe ? `<h5 style="margin-top:10px">估值（持股加權）</h5><div class="etf-sub">市盈率 ${es.pe} 倍 · 市賬率 ${es.pb ?? '--'} 倍 · 市銷率 ${es.ps ?? '--'} 倍</div>` : ''}
+            </div>
+          </div>
+        </section>
+        <section class="detail-sec detail-wide">
+          <h4>稅務、合規與銷售須知</h4>
+          <ul class="detail-list">${taxCompliance(e).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          <div class="etf-sub" style="margin-top:8px">資料來源：${links.join(' · ')}。基金數據更新：${esc((P.metadata || {}).updated_hkt || '--')}。
+          本頁資料僅供參考，不構成要約或投資建議；買賣前請參閱基金銷售文件及產品資料概要（KFS）。</div>
+        </section>
+      </div>`;
+
+    // 曆年回報圖
+    const cal = (p.calendar || []).slice(-10);
+    if (cal.length) {
+      makeChart('etf-cal-chart', {
+        type: 'bar',
+        data: { labels: cal.map(c => (c.ytd ? `${c.y} YTD` : String(c.y))), datasets: [{ data: cal.map(c => c.r), backgroundColor: cal.map(c => (c.r >= 0 ? '#0F766E' : '#B42318')) }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => `${c.parsed.y.toFixed(2)}%` } } },
+          scales: { x: { ticks: { font: baseFont } }, y: { ticks: { font: baseFont, callback: v => `${v}%` } } } },
+      });
+    } else { $('etf-cal-chart').parentElement.innerHTML = '<p class="etf-sub">上市未滿一個完整年度。</p>'; }
+    const dv = p.div_years || [];
+    if (dv.length) {
+      makeChart('etf-div-chart', {
+        type: 'bar',
+        data: { labels: dv.map(d => String(d.y)), datasets: [{ label: `每單位派息（${ccy || ''}）`, data: dv.map(d => d.amt), backgroundColor: '#C9A55C' }] },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { font: baseFont, boxWidth: 10 } },
+          tooltip: { callbacks: { afterLabel: c => `派息 ${dv[c.dataIndex].n} 次` } } }, scales: { x: { ticks: { font: baseFont } }, y: { ticks: { font: baseFont } } } },
+      });
+    } else { $('etf-div-chart').parentElement.innerHTML = '<p class="etf-sub">此 ETF 不派息（累積型或不分派）。</p>'; }
+  }
+
+  function closeDetail() {
+    $('etf-modal').hidden = true;
+    document.body.classList.remove('modal-open');
+    destroyChart('etf-cal-chart'); destroyChart('etf-div-chart');
   }
 
   function bindEtfControls() {
@@ -495,7 +754,11 @@
     $('etf-sub-filter').addEventListener('change', e => { S.sub = e.target.value; renderScreener(); });
     $('etf-search').addEventListener('input', e => { S.q = e.target.value; renderScreener(); });
     $('etf-liquid-only').addEventListener('change', e => { S.liquid = e.target.checked; renderScreener(); });
-    $('etf-detail-close').addEventListener('click', () => { $('etf-detail').hidden = true; });
+    $('etf-modal').querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeDetail));
+    document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !$('etf-modal').hidden) closeDetail(); });
+    $('etf-modal-print').addEventListener('click', () => { document.body.classList.add('print-etf'); window.print(); setTimeout(() => document.body.classList.remove('print-etf'), 500); });
+    $('etf-plan-body').addEventListener('click', ev => { const a = ev.target.closest('[data-detail]'); if (a) { ev.preventDefault(); showDetail(a.dataset.detail); } });
+    $('ust-body').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-t]'); if (tr) showDetail(tr.dataset.t); });
   }
 
   function renderEtfTab() {
