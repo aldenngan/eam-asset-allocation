@@ -1,4 +1,4 @@
-# 香港證監會第4/9類 EAM 智能資產配置與宏觀決策平台
+# ETF配置與宏觀決策平台
 
 > 永久線上網址：**https://aldenngan.github.io/eam-asset-allocation/**
 
