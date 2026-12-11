@@ -650,6 +650,19 @@
             <input id="ef-cf" class="text-input ef-big" type="text" inputmode="numeric" value="30,000" autocomplete="off" />
             <div class="etf-sub" id="ef-cf-hint"></div>
           </div>
+          <div class="form-group">
+            <label for="ef-tax">稅務居民身份</label>
+            <select id="ef-tax" class="text-input">
+              <option value="HK" selected>香港稅務居民</option>
+              <option value="CN">中國內地稅務居民</option>
+              <option value="SG">新加坡稅務居民</option>
+              <option value="MO">澳門稅務居民</option>
+              <option value="TW">台灣稅務居民</option>
+              <option value="US">美國人士（公民／綠卡／稅務居民）</option>
+              <option value="OT">其他地區（與美國無股息稅協定）</option>
+            </select>
+            <div class="etf-sub" id="ef-tax-hint"></div>
+          </div>
           <div class="form-group ef-span2">
             <label>對應風險評級（按目標回報及可承受回撤自動判斷）</label>
             <div class="risk-derived" id="ef-risk-box"></div>
@@ -696,6 +709,7 @@
           </div>
           <div class="rec-tools">
             <select class="text-input" id="etf-add-select" style="max-width:260px;"></select>
+            <button class="btn btn-sm btn-outline" type="button" id="etf-tax-optimize">採用全部稅後較佳 ETF</button>
             <button class="btn btn-sm btn-outline" type="button" id="etf-normalize">權重正規化至 100%</button>
             <button class="btn btn-sm btn-outline" type="button" id="etf-reset">重設為最大夏普</button>
           </div>
@@ -709,7 +723,7 @@
           <table class="data-table" id="etf-plan-table">
             <thead><tr>
               <th>配置部分</th><th>12 個月觀點</th><th class="num">權重</th><th class="num">金額</th><th>ETF（可替換）</th>
-              <th class="num">預期 12M 回報</th><th class="num">派息率</th><th class="num">預估年派息</th><th>配置理由</th>
+              <th class="num">預期 12M 回報</th><th class="num">稅後派息率</th><th class="num">稅後年派息</th><th>配置理由</th>
             </tr></thead>
             <tbody id="etf-plan-body"></tbody>
             <tfoot id="etf-plan-foot"></tfoot>
@@ -731,6 +745,28 @@
         </div>
         <div id="etf-client-notes"></div>
         <div class="callout callout-navy" id="etf-plan-notes"></div>
+      </div>
+
+      <!-- Compare Existing Portfolio -->
+      <div class="card" style="margin-bottom:18px;" id="etf-compare-card">
+        <div class="card-title-row">
+          <div>
+            <h3 class="card-title">比較客戶現有組合 vs 建議組合</h3>
+            <div class="card-subtitle">每行輸入一項持倉：代號／類別 + 金額（或百分比）。支援 ETF 代號（如 VOO、2800、3466.HK），以及「現金」「美股個股」「科技股」「港股個股」「債券」「高息債」「股票基金」「債券基金」「黃金」「結構性產品」等類別（以代表性 ETF 近似）。</div>
+          </div>
+        </div>
+        <div class="cmp-input">
+          <textarea id="cmp-text" class="text-input" rows="7" spellcheck="false">現金 2,000,000
+美股個股 3,000,000
+港股個股 2,500,000
+股票基金 1,500,000
+債券 1,000,000</textarea>
+          <div class="cmp-side">
+            <button class="btn btn-gold" type="button" id="cmp-run">分析並比較</button>
+            <div class="etf-sub" id="cmp-parse-msg"></div>
+          </div>
+        </div>
+        <div id="cmp-out"></div>
       </div>
 
       <!-- UST Ladder -->

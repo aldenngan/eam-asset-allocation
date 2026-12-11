@@ -126,6 +126,7 @@
       cf: Math.max(0, num('ef-cf', 0)),
       risk: rk.risk,
       needRisk: rk.need,
+      residency: ($('ef-tax') && $('ef-tax').value) || 'HK',
       horizon: num('ef-horizon', 4),
     };
   }
@@ -138,6 +139,40 @@
     return { risk: byDd, need: byRet };
   }
 
+  // ---- 稅務：按稅務居民身份估算 ETF 派息預扣稅／股息稅 ----
+  const TREASURY_IRD = new Set(['BIL', 'SGOV', 'SHV', 'TBIL', 'USFR', 'TFLO', 'SHY', 'VGSH', 'SCHO', 'IEI', 'VGIT', 'IEF', 'GOVT', 'TLH', 'TLT', 'VGLT', 'EDV', 'ZROZ', 'TIP', 'SCHP', 'STIP', 'VTIP', 'IBTH', 'IBTI', 'IBTJ', 'IBTK', 'IBTL', 'IBTM', 'IBTO']);
+  const IRD_SHARE = { MBB: 0.98, AGG: 0.92, BND: 0.92, VCIT: 0.9, LQD: 0.9, VCLT: 0.9, HYG: 0.75, JNK: 0.75 };
+  const RES = {
+    HK: { zh: '香港稅務居民', usDiv: 30, local: 0, note: '香港不徵收股息稅；美國與香港沒有全面性稅務協定，美國上市 ETF 的股息一般預扣 30%。' },
+    CN: { zh: '中國內地稅務居民', usDiv: 10, local: 20, note: '中美稅務協定股息預扣 10%（需 W-8BEN 申報協定優惠）；境外股息屬「利息、股息、紅利所得」，按 20% 繳納個人所得稅，可抵免已在境外繳納的稅款。' },
+    SG: { zh: '新加坡稅務居民', usDiv: 30, local: 0, note: '新加坡個人不就境外股息徵稅；美國上市 ETF 股息預扣 30%。' },
+    MO: { zh: '澳門稅務居民', usDiv: 30, local: 0, note: '澳門不就個人股息徵稅；美國上市 ETF 股息預扣 30%。' },
+    TW: { zh: '台灣稅務居民', usDiv: 30, local: 0, note: '美國上市 ETF 股息預扣 30%；台灣個人海外所得每年超過新台幣 100 萬元須計入最低稅負制（未計入本頁估算）。' },
+    US: { zh: '美國人士', usDiv: 0, local: null, note: '美國上市 ETF 不預扣，但須按美國個人稅率申報（合資格股息 0–20% 加 3.8% NIIT）。香港上市 ETF 屬 PFIC（被動外國投資公司），稅務處理極不利，一般應避免持有。' },
+    OT: { zh: '其他地區', usDiv: 30, local: 0, note: '假設與美國沒有股息稅協定：美國上市 ETF 股息預扣 30%；本地稅項請自行核實。' },
+  };
+  function taxInfo(e, res) {
+    const R = RES[res] || RES.HK;
+    if (!e) return { rate: 0, exempt: 0, note: '' };
+    if (res === 'US') {
+      return e.m === 'HK'
+        ? { rate: 0, exempt: 0, pfic: true, label: 'PFIC', note: '香港上市基金對美國人士屬 PFIC，須按 PFIC 規則申報，稅務成本可遠高於美國上市同類 ETF' }
+        : { rate: 0, exempt: 0, label: '申報', note: '不預扣，須按美國個人稅率申報' };
+    }
+    if (e.m === 'US') {
+      const ex = TREASURY_IRD.has(e.t) ? 0.98 : (IRD_SHARE[e.t] || 0);
+      const us = R.usDiv * (1 - ex);
+      const total = R.local ? Math.max(R.local, us) : us; // 內地：境外已繳稅可抵免，總稅負約為兩者較高者
+      return { rate: total, exempt: ex, us, label: ex > 0.5 ? '大部分豁免' : total > 0 ? `${total.toFixed(0)}%` : '0%',
+        note: ex > 0 ? `約 ${(ex * 100).toFixed(0)}% 派息屬「利息相關股息」，非美國人士可豁免美國預扣稅（以發行商每年公佈比例及託管行實際處理為準）` : '股息按美國非居民預扣稅率扣稅' };
+    }
+    // 香港上市
+    const total = R.local || 0;
+    return { rate: total, exempt: 0, label: total ? `${total}%` : '0%',
+      note: total ? '境外股息按當地個人所得稅繳納' : '香港不徵收股息稅（基金層面如持有美股，相關預扣稅已反映於派息）' };
+  }
+  const atYld = (e, res) => (e && isNum(e.yld) ? e.yld * (1 - taxInfo(e, res).rate / 100) : null);
+
   function fmtInput(id) {
     const el = $(id);
     const v = parseFloat(String(el.value).replace(/[,\s]/g, ''));
@@ -149,6 +184,8 @@
     const sym = c.ccy === 'USD' ? 'US$' : 'HK$';
     const alt = c.ccy === 'USD' ? `約 HK$${(c.capital * peg() / 1e6).toFixed(2)} 百萬` : `約 US$${(c.capital / peg() / 1e6).toFixed(2)} 百萬`;
     $('ef-capital-hint').textContent = c.capital > 0 ? `${sym}${Math.round(c.capital).toLocaleString('en-US')}（${alt}）` : '';
+    const R = RES[c.residency] || RES.HK;
+    $('ef-tax-hint').textContent = R.note;
     $('ef-cf-hint').textContent = c.capital > 0 && c.cf > 0 ? `每年 ${sym}${Math.round(c.cf * 12).toLocaleString('en-US')}，約本金 ${(c.cf * 12 / c.capital * 100).toFixed(2)}%` : '';
     const gap = c.needRisk - c.risk;
     const msg = gap > 0
@@ -161,7 +198,7 @@
   }
 
   function blockEtfs(b, client) {
-    let mkt = S.mktPref === 'mixed' ? (MIXED_HK_BLOCKS.has(b.key) ? 'HK' : 'US') : S.mktPref;
+    let mkt = client.residency === 'US' ? 'US' : S.mktPref === 'mixed' ? (MIXED_HK_BLOCKS.has(b.key) ? 'HK' : 'US') : S.mktPref;
     let list = mkt === 'HK' ? b.etf_hk : b.etf_us;
     let note = '';
     if (!list || !list.length) { list = b.etf_us; mkt = 'US'; note = '港股暫無合適同類 ETF，改用美股上市產品'; }
@@ -252,7 +289,7 @@
   function solve(model, client, mode) {
     const blocks = model.blocks.map(b => {
       const { list, note } = blockEtfs(b, client);
-      const ys = list.map(t => S.byT[t].yld).filter(isNum);
+      const ys = list.map(t => atYld(S.byT[t], client.residency)).filter(isNum);
       const yld = ys.length ? ys.reduce((a, c) => a + c, 0) / ys.length : 0;
       return { ...b, list, note, yld, ok: !b.manual_only && b.min_risk <= client.risk && list.length > 0 };
     });
@@ -414,7 +451,9 @@
     const tot = rows.reduce((a, r) => a + r.w, 0) || 1;
     const W = rows.map(r => r.w / tot);
     const er = rows.reduce((a, r, i) => a + W[i] * B[r.block].er12m, 0);
-    const yld = rows.reduce((a, r, i) => a + W[i] * (S.byT[r.t].yld || 0), 0);
+    const res = (client && client.residency) || 'HK';
+    const yldGross = rows.reduce((a, r, i) => a + W[i] * (S.byT[r.t].yld || 0), 0);
+    const yld = rows.reduce((a, r, i) => a + W[i] * (atYld(S.byT[r.t], res) || 0), 0);
     const ser = rows.map(r => etfSeries(r.t, r.block));
     const C = covOf(ser.map(x => x.s));
     const vol = Math.sqrt(Math.max(1e-12, quad(W, C))) * 100;
@@ -432,7 +471,7 @@
     const filledW = rows.reduce((a, r, i) => a + W[i] * ser[i].filled, 0) / n;
     const filled5 = rows.reduce((a, r, i) => a + W[i] * ser[i].s.slice(n - 60).filter((_, j) => !isNum(S.byT[r.t].mr[n - 60 + j])).length, 0) / 60;
     const satW = rows.reduce((a, r, i) => a + (SAT_BLOCKS.has(r.block) ? W[i] : 0), 0);
-    return { W, er, yld, vol, sharpe: (er - rf) / vol, rf, scenLoss, binding, loss, port, h10, h5, h3, filledW, filled5, long: longProxyStats(rows), satW };
+    return { W, er, yld, yldGross, vol, sharpe: (er - rf) / vol, rf, scenLoss, binding, loss, port, h10, h5, h3, filledW, filled5, long: longProxyStats(rows), satW };
   }
 
   function backtestSeries(port) {
@@ -466,6 +505,41 @@
       S.solve = solve(S.model, client, 'sharpe');
     }
     renderPlan();
+  }
+
+  function taxTag(e, res) {
+    const ti = taxInfo(e, res);
+    const cls_ = ti.pfic ? 'tax-bad' : ti.rate >= 20 ? 'tax-bad' : ti.rate > 0 ? 'tax-mid' : 'tax-ok';
+    const txt = ti.pfic ? '⚠ PFIC：美國人士不宜持有' : res === 'US' ? '美國稅：按個人稅率申報' : ti.rate > 0 ? `股息稅 ${ti.rate.toFixed(ti.rate % 1 ? 1 : 0)}%` : (e.yld > 0 ? '股息免稅' : '不派息');
+    return `<span class="tax-tag ${cls_}" title="${esc(ti.note)}">${txt}${ti.exempt > 0 && !ti.pfic && res !== 'US' ? `（${(ti.exempt * 100).toFixed(0)}% 利息豁免）` : ''}</span>`;
+  }
+
+  // 稅務較佳替代：同一配置部分、同類資產、相近風險（派息率及存續期相若），但稅率明顯較低
+  function taxAlternative(t, blockKey, res) {
+    const e = S.byT[t];
+    if (!e || res === 'US') return null;
+    const tiCur = taxInfo(e, res);
+    if (tiCur.rate < 10 || !isNum(e.yld) || e.yld <= 0) return null;
+    const cur = atYld(e, res) || 0;
+    let best = null;
+    S.d.etf.etfs.forEach(c => {
+      if (c.ok === false || c.t === t || c.cat !== e.cat || guessBlock(c) !== blockKey) return;
+      if ((advUsd(c) || 0) < 2e6 || !isNum(c.yld) || c.yld_note || /0DTE/.test(c.zh)) return;
+      if (e.cat === 'ust_cash' && c.sub !== e.sub) return;
+      if (isNum(e.dur) && isNum(c.dur) && Math.abs(e.dur - c.dur) > 2) return;
+      if (c.yld > e.yld + 1.5 || c.yld < e.yld * 0.6) return;
+      const ti = taxInfo(c, res);
+      if (ti.rate > tiCur.rate - 10) return;
+      const v = atYld(c, res);
+      if (v > cur + 0.3 && (!best || v > best.v)) best = { c, v, saving: tiCur.rate - ti.rate };
+    });
+    return best;
+  }
+  function taxSuggestion(r, k, client) {
+    const alt = taxAlternative(r.t, k, client.residency);
+    if (!alt) return '';
+    return `<div class="tax-alt">💡 稅務較佳同類：<strong>${esc(tkr(alt.c.t))}</strong> ${esc(alt.c.zh)}（稅率低 ${alt.saving.toFixed(0)} 個百分點，稅後派息 ${pct(alt.v, 2)} vs ${pct(atYld(S.byT[r.t], client.residency), 2)}）
+      <button type="button" class="btn-link tax-swap" data-key="${esc(r.key)}" data-to="${esc(alt.c.t)}">採用</button></div>`;
   }
 
   function renderPlan() {
@@ -521,7 +595,7 @@
       <div class="rec-checks">
         <span class="${okRet ? 'chk-ok' : 'chk-bad'}">${okRet ? '✓' : '✗'} 預期 12 個月回報 ${m.er.toFixed(1)}%（目標 ${client.target}%）</span>
         <span class="${okDd ? 'chk-ok' : 'chk-bad'}">${okDd ? '✓' : '✗'} 最差壓力情景 -${m.loss.toFixed(1)}%（上限 -${client.maxDd}%）</span>
-        <span class="${okCf ? 'chk-ok' : 'chk-warn'}">${okCf ? '✓' : '!'} 預估月派息 ${M(annualInc / 12)}（需要 ${M(client.cf)}）</span>
+        <span class="${okCf ? 'chk-ok' : 'chk-warn'}">${okCf ? '✓' : '!'} 稅後預估月派息 ${M(annualInc / 12)}（需要 ${M(client.cf)}）</span>
         <span class="chk-ok">預期夏普比率 ${m.sharpe.toFixed(2)}${S.optMode !== 'sharpe' ? `（最大夏普組合 ${res.maxSharpe.toFixed(2)}）` : ''}</span>
       </div>
       ${advice.map(a => `<div class="rec-advice">${a}</div>`).join('')}`;
@@ -530,7 +604,7 @@
       kpi('預期 12 個月回報', pct(m.er, 1), `預期波幅 ${pct(m.vol, 1)} · 無風險利率 ${pct(m.rf, 1)}`),
       kpi('預期夏普比率', m.sharpe.toFixed(2), `(預期回報 − 現金) ÷ 波幅`),
       kpi('最差壓力情景損失', `<span class="neg">-${m.loss.toFixed(1)}%</span>`, `約 ${M(cap * m.loss / 100)}`),
-      kpi('加權派息率', pct(m.yld, 2), `預估年派息 ${M(annualInc)}`),
+      kpi('稅後派息率', pct(m.yld, 2), `稅前 ${pct(m.yldGross, 2)} · 稅後年派息 ${M(annualInc)} · 稅務損耗每年約 ${M(cap * (m.yldGross - m.yld) / 100)}`),
       kpi('加權總開支比率', isNum(fee) ? `${fee.toFixed(2)}%` : '--', isNum(fee) ? `每年約 ${M(cap * fee / 100)}${erCov < 0.98 ? `（覆蓋 ${(erCov * 100).toFixed(0)}%）` : ''}` : '載入基金資料後顯示'),
       kpi('美股上市 / 備兌佔比', `${pct(usW * 100, 0)} / ${pct(ccW * 100, 0)}`, `衛星倉位 ${(m.satW * 100).toFixed(1)}%（建議上限 ${(res.satTotal * 100).toFixed(0)}%）`),
     ].join('');
@@ -561,9 +635,10 @@
         const opts = candidatesForBlock(k, r.t).map(c => `<option value="${esc(c.t)}" ${c.t === r.t ? 'selected' : ''}>${esc(tkr(c.t))} ${esc(c.zh)}${c.m === 'HK' ? '（港）' : ''}</option>`).join('');
         return `<div class="etf-pick"><div class="pick-row"><select class="etf-swap" data-key="${esc(r.key)}">${opts}</select>
           ${editable ? `<input class="w-input" type="number" min="0" max="100" step="0.5" value="${(r.w * 100).toFixed(1)}" data-key="${esc(r.key)}" aria-label="權重 %"/><span class="w-unit">%</span><button type="button" class="w-del" data-key="${esc(r.key)}" title="移除">✕</button>` : ''}</div>
-          <span class="etf-sub">${M(cap * r.w)} · 派息 ${pct(e.yld, 2)} · 1年 ${pct(e.r1y, 1, true)} ${etfFlags(e)} <a href="#" class="detail-link" data-detail="${esc(r.t)}">詳細 ›</a></span></div>`;
+          <span class="etf-sub">${M(cap * r.w)} · 派息 ${pct(e.yld, 2)} → 稅後 ${pct(atYld(e, client.residency), 2)} · 1年 ${pct(e.r1y, 1, true)} ${etfFlags(e)} <a href="#" class="detail-link" data-detail="${esc(r.t)}">詳細 ›</a></span>
+          ${taxTag(e, client.residency)}${taxSuggestion(r, k, client)}</div>`;
       }).join('');
-      const yb = rs.reduce((a, r) => a + r.w * (S.byT[r.t].yld || 0), 0) / Math.max(1e-9, bw);
+      const yb = rs.reduce((a, r) => a + r.w * (atYld(S.byT[r.t], client.residency) || 0), 0) / Math.max(1e-9, bw);
       return `<tr>
         <td><span class="dot-swatch" style="background:${GROUP_COLORS[b.group]}"></span><strong>${esc(b.zh)}</strong><div class="etf-sub">${esc(b.group)} · ${esc(b.theme)}${b.min_risk > client.risk ? ` · <span class="neg">需 R${b.min_risk}</span>` : ''}</div></td>
         <td><span class="badge ${STANCE_CLASS[b.stance] || 'badge-gold'}">${esc(b.stance)}</span></td>
@@ -617,10 +692,12 @@
     if (ccW > 0) notes.push(`備兌策略佔 ${pct(ccW * 100, 0)}：高派息來自期權金，升市時上行受限，部分派息或從資本中支付。`);
     const missing = rows.filter(r => S.byT[r.t].yld == null);
     if (missing.length) notes.push(`${missing.map(r => tkr(r.t)).join('、')} 派息數據待核實，未計入預估派息。`);
+    notes.push(`稅務估算按「${esc((RES[client.residency] || RES.HK).zh)}」：${esc((RES[client.residency] || RES.HK).note)} 美國債券 ETF 的利息豁免比例為估算，以發行商每年公佈的 QII／利息相關股息比例及託管行實際處理為準；本頁不構成稅務意見。`);
     notes.push('以上為投資建議參考，須配合客戶適當性評估、產品風險評級及銷售文件；過往表現不代表將來回報。');
     $('etf-plan-notes').innerHTML = notes.map((x, i) => (i === 0 ? x : `<div>• ${x}</div>`)).join('');
 
     renderClientNotes(rows, m, client, M);
+    if (S.cmpActive) renderCompare();
     window.EAM_ETF_SUMMARY = { mode: MODE_NAME[S.optMode], n: rows.length, er: m.er, sharpe: m.sharpe, yld: m.yld, monthlyInc: annualInc / 12,
       mdd10: m.h10 ? m.h10.mdd : null, sharpe10: m.h10 ? m.h10.sharpe : null };
     pushToBacktest(rows, client);
@@ -686,6 +763,13 @@
     // 美國遺產稅
     const usVal = toUsd(rows.reduce((a, r, i) => a + (S.byT[r.t].m === 'US' ? cap * W[i] : 0), 0));
     const taxable = Math.max(0, usVal - 60000);
+    // 股息稅
+    const taxRows = rows.map((r, i) => { const e = S.byT[r.t]; const ti = taxInfo(e, client.residency); const g = e.yld || 0; const n = atYld(e, client.residency) || 0;
+      return { t: r.t, rate: ti.rate, pfic: ti.pfic, g, n, tax: cap * W[i] * (g - n) / 100 }; }).sort((a, b) => b.tax - a.tax);
+    const taxTotal = taxRows.reduce((a, x) => a + x.tax, 0);
+    const grossInc = rows.reduce((a, r, i) => a + cap * W[i] * (S.byT[r.t].yld || 0) / 100, 0);
+    const taxShare = grossInc > 0 ? taxTotal / grossInc * 100 : 0;
+    const nAlt = rows.filter(r => taxAlternative(r.t, r.block, client.residency)).length;
     // 分段建倉
     const immediate = rows.reduce((a, r, i) => a + (['cash', 'ust_short', 'ig_credit', 'ust_long', 'hy', 'gold'].includes(r.block) ? W[i] : 0), 0);
     const staged = 1 - immediate;
@@ -697,6 +781,7 @@
         <section class="detail-sec">
           <h4>適合性摘要</h4>
           <table class="info-table">
+            <tr><th>稅務居民身份</th><td>${esc((RES[client.residency] || RES.HK).zh)}</td></tr>
             <tr><th>對應風險評級</th><td><span class="risk-badge sm r${client.risk}">R${client.risk}</span> ${RISK_NAMES[client.risk]}</td></tr>
             <tr><th>組合內最高產品風險</th><td>${maxPrr > client.risk ? `<span class="neg">R${maxPrr}（高於客戶評級，需記錄理由）</span>` : `R${maxPrr}（不高於客戶評級）`}</td></tr>
             <tr><th>股票類資產比重</th><td>${pct(eqW * 100, 1)}</td></tr>
@@ -725,13 +810,21 @@
           <div class="etf-sub" style="margin-top:6px">${slow.length ? `${slow.map(x => tkr(x.t)).join('、')} 持倉相對成交額偏大，宜分批或以莊家報價／限價盤交易。` : '所有持倉均可於 1 個交易日內按正常成交量平倉（假設佔日均成交額 20%）。'}</div>
         </section>
         <section class="detail-sec">
-          <h4>美國遺產稅曝險</h4>
+          <h4>股息稅影響（${esc((RES[client.residency] || RES.HK).zh)}）</h4>
+          <table class="mini-table"><thead><tr><th>ETF</th><th class="num">稅率</th><th class="num">稅前→稅後派息</th><th class="num">每年稅款</th></tr></thead><tbody>
+          ${taxRows.slice(0, 6).map(x => `<tr><td>${esc(tkr(x.t))}</td><td class="num ${x.rate >= 20 ? 'neg' : ''}">${x.pfic ? 'PFIC' : client.residency === 'US' ? '申報' : `${x.rate.toFixed(0)}%`}</td><td class="num">${pct(x.g, 2)} → ${pct(x.n, 2)}</td><td class="num">${M(x.tax)}</td></tr>`).join('')}
+          </tbody></table>
+          <div class="etf-sub" style="margin-top:6px">${client.residency === 'US' ? '美國人士的派息不預扣，但須按個人稅率申報；香港上市 ETF 屬 PFIC，建議全部使用美國上市產品。' : `組合每年股息稅約 <strong>${M(taxTotal)}</strong>（佔派息 ${pct(taxShare, 0)}）。美國國債 ETF 的利息派息大部分可豁免美國預扣稅，收息部分宜優先使用；股票收息可考慮港股上市版本。${nAlt ? `目前有 ${nAlt} 隻持倉有稅後較佳的同類選擇，可按「採用全部稅後較佳 ETF」。` : ''}`}</div>
+        </section>
+        <section class="detail-sec">
+          <h4>${client.residency === 'US' ? 'PFIC 及美國稅務申報' : '美國遺產稅曝險'}</h4>
+          ${client.residency === 'US' ? `<ul class="detail-list"><li>美國人士全球資產本已受美國遺產稅管轄，毋須另計非居民 US$60,000 豁免。</li><li>持有香港上市 ETF 屬 PFIC，每年須提交 Form 8621，並可能按超額分派規則徵稅及計息；建議改用美國上市同類 ETF。</li><li>${rows.some(r => S.byT[r.t].m === 'HK') ? `<span class="neg">目前組合仍有港股上市 ETF：${rows.filter(r => S.byT[r.t].m === 'HK').map(r => tkr(r.t)).join('、')}</span>` : '目前組合全部為美國上市 ETF。'}</li></ul>` : `
           <table class="info-table">
             <tr><th>美股上市 ETF 市值</th><td>US$${Math.round(usVal).toLocaleString('en-US')}</td></tr>
             <tr><th>超出 US$60,000 豁免額</th><td>${taxable > 0 ? `<span class="neg">US$${Math.round(taxable).toLocaleString('en-US')}</span>` : '未超出'}</td></tr>
             <tr><th>潛在遺產稅（最高 40% 稅率粗略估算）</th><td>${taxable > 0 ? `最多約 US$${Math.round(taxable * 0.4).toLocaleString('en-US')}` : '--'}</td></tr>
           </table>
-          <div class="etf-sub" style="margin-top:6px">非美國人士直接持有美國註冊 ETF 屬美國境內資產。可考慮港股上市版本、愛爾蘭註冊 UCITS ETF，或透過公司／信託架構持有（請諮詢稅務顧問）。</div>
+          <div class="etf-sub" style="margin-top:6px">非美國人士直接持有美國註冊 ETF 屬美國境內資產。可考慮港股上市版本、愛爾蘭註冊 UCITS ETF，或透過公司／信託架構持有（請諮詢稅務顧問）。</div>`}
         </section>
         <section class="detail-sec">
           <h4>執行與監察建議</h4>
@@ -744,6 +837,149 @@
           </ul>
         </section>
       </div>`;
+  }
+
+  // =========================================================================
+  // 比較客戶現有組合
+  // =========================================================================
+  const CMP_KEYWORDS = [
+    [/^(現金|存款|定期|cash|deposit)/i, 'SGOV', 'cash', '現金／存款'],
+    [/^(科技股|美股科技|tech)/i, 'QQQ', 'us_ai', '美股科技個股'],
+    [/^(美股個股|美股|us ?stocks?)/i, 'SPY', 'us_core', '美股個股'],
+    [/^(港股個股|港股|hk ?stocks?|中概)/i, '2800.HK', 'hk_cn', '港股個股'],
+    [/^(高息債|高收益債|hy)/i, 'HYG', 'hy', '高收益債'],
+    [/^(債券基金|bond ?fund)/i, 'AGG', 'ig_credit', '債券基金'],
+    [/^(債券|直債|bonds?)/i, 'VCIT', 'ig_credit', '債券（直債）'],
+    [/^(股票基金|基金|equity ?fund|fund)/i, 'ACWI', 'other_eq', '股票基金'],
+    [/^(黃金|gold)/i, 'GLD', 'gold', '黃金'],
+    [/^(結構性產品|結構性|fcn|eln|structured)/i, 'JEPI', 'eq_income', '結構性產品（以備兌收益近似）'],
+    [/^(房地產|reits?)/i, 'VNQ', 'reits', 'REITs'],
+  ];
+
+  function parseHoldings(text) {
+    const items = [], errors = [];
+    text.split(/\n+/).map(l => l.trim()).filter(Boolean).forEach(line => {
+      const m = line.match(/^(.+?)[\s,:：=]+([\d,.]+)\s*(%|萬|m|M|百萬)?\s*$/);
+      if (!m) { errors.push(line); return; }
+      let key = m[1].trim();
+      let val = parseFloat(m[2].replace(/,/g, ''));
+      const unit = m[3] || '';
+      if (!isNum(val) || val <= 0) { errors.push(line); return; }
+      if (unit === '萬') val *= 1e4;
+      if (/^(m|M|百萬)$/.test(unit)) val *= 1e6;
+      const kw = CMP_KEYWORDS.find(([re]) => re.test(key));
+      if (kw) { items.push({ label: kw[3], t: kw[1], block: kw[2], v: val, pct: unit === '%', generic: true }); return; }
+      let t = key.toUpperCase().replace(/\s+/g, '');
+      if (/^\d{1,5}$/.test(t)) t = `${t.padStart(4, '0')}.HK`;
+      if (!S.byT[t] && S.byT[`${t}.HK`]) t = `${t}.HK`;
+      const e = S.byT[t];
+      if (!e) { errors.push(`${line}（不在 ETF 庫）`); return; }
+      items.push({ label: `${tkr(t)} ${e.zh}`, t, block: guessBlock(e), v: val, pct: unit === '%' });
+    });
+    return { items, errors };
+  }
+
+  function renderCompare() {
+    if (!S.d || !S.model || !S.rows) return;
+    const client = S.client || readClient();
+    const { items, errors } = parseHoldings($('cmp-text').value);
+    $('cmp-parse-msg').innerHTML = errors.length ? `<span class="neg">未能識別：${errors.map(esc).join('；')}</span>` : `已識別 ${items.length} 項持倉`;
+    if (!items.length) { $('cmp-out').innerHTML = ''; return; }
+    const allPct = items.every(x => x.pct);
+    const sumV = items.reduce((a, x) => a + x.v, 0);
+    const base = allPct ? client.capital : sumV;
+    const curRows = items.map((x, i) => ({ block: x.block, t: x.t, w: allPct ? x.v / 100 : x.v / sumV, key: `cur|${i}`, label: x.label, generic: x.generic }));
+    const propRows = S.rows.filter(r => r.w > 0);
+    const c2 = { ...client, capital: base };
+    const mc = metrics(curRows, c2), mp = metrics(propRows, c2);
+    const M = v => moneyC(v, client.ccy);
+    const B = Object.fromEntries(S.model.blocks.map(b => [b.key, b]));
+    const usShare = rows => { const tt = rows.reduce((a, r) => a + r.w, 0) || 1; return rows.reduce((a, r) => a + (S.byT[r.t].m === 'US' && !r.generic ? r.w : 0), 0) / tt; };
+    const eqShare = (rows, m) => rows.reduce((a, r, i) => a + (['us_core', 'us_ai', 'energy', 'reits', 'eq_income', 'hk_cn', 'in', 'jp', 'kr_tw', 'eu_def', 'other_eq'].includes(r.block) ? m.W[i] : 0), 0);
+    const maxW = m => Math.max(...m.W);
+    const feeOf = (rows, m) => { const P = (PROFILES && PROFILES.profiles) || {}; let a = 0, cov = 0; rows.forEach((r, i) => { if (r.generic) return; const p = P[r.t] || {}; const x = isNum(p.net_er) ? p.net_er : p.er; if (isNum(x)) { a += m.W[i] * x; cov += m.W[i]; } }); return cov > 0 ? a / cov : null; };
+    const ddRating = loss => (loss <= 6 ? 1 : loss <= 12 ? 2 : loss <= 20 ? 3 : loss <= 28 ? 4 : 5);
+    const line = (lbl, a, b, fmt, better, dfmt) => {
+      const fa = fmt(a), fb = fmt(b);
+      let win = '';
+      if (isNum(a) && isNum(b) && Math.abs(a - b) > 1e-6 && better) win = (better === 'high' ? b > a : b < a) ? 'b' : 'a';
+      return `<tr><th>${lbl}</th><td class="num ${win === 'a' ? 'cmp-win' : ''}">${fa}</td><td class="num ${win === 'b' ? 'cmp-win' : ''}">${fb}</td><td class="num">${isNum(a) && isNum(b) ? (dfmt ? dfmt(b - a) : `${b - a > 0 ? '+' : ''}${(b - a).toFixed(2)}`) : ''}</td></tr>`;
+    };
+    const P2 = v => pct(v, 2), P1 = v => pct(v, 1), N2 = v => (isNum(v) ? v.toFixed(2) : '--');
+    const rows = [
+      line('預期 12 個月回報', mc.er, mp.er, P2, 'high'),
+      line('預期波幅', mc.vol, mp.vol, P2, 'low'),
+      line('預期夏普比率', mc.sharpe, mp.sharpe, N2, 'high'),
+      line('最差壓力情景損失', -mc.loss, -mp.loss, P1, 'high'),
+      line('對應風險評級（按壓力損失）', ddRating(mc.loss), ddRating(mp.loss), v => `R${v}`, null, () => ''),
+      line('稅後派息率', mc.yld, mp.yld, P2, 'high'),
+      line(`稅後月派息（本金 ${M(base)}）`, base * mc.yld / 1200, base * mp.yld / 1200, v => M(v), 'high', d => `${d >= 0 ? '+' : '-'}${M(Math.abs(d))}`),
+      line('加權總開支比率（ETF 部分）', feeOf(curRows, mc), feeOf(propRows, mp), v => (isNum(v) ? `${v.toFixed(2)}%` : '--'), 'low'),
+      line('過去 5 年年化回報', mc.h5 && mc.h5.cagr, mp.h5 && mp.h5.cagr, P2, 'high'),
+      line('過去 5 年最大回撤', mc.h5 && mc.h5.mdd, mp.h5 && mp.h5.mdd, P1, 'high'),
+      line('過去 5 年夏普比率', mc.h5 && mc.h5.sharpe, mp.h5 && mp.h5.sharpe, N2, 'high'),
+      line('過去 10 年年化回報', mc.h10 && mc.h10.cagr, mp.h10 && mp.h10.cagr, P2, 'high'),
+      line('過去 10 年最大回撤', mc.h10 && mc.h10.mdd, mp.h10 && mp.h10.mdd, P1, 'high'),
+      line('過去 10 年夏普比率', mc.h10 && mc.h10.sharpe, mp.h10 && mp.h10.sharpe, N2, 'high'),
+      line('股票類比重', eqShare(curRows, mc) * 100, eqShare(propRows, mp) * 100, P1, null),
+      line('最大單一持倉', maxW(mc) * 100, maxW(mp) * 100, P1, 'low'),
+      line('美股上市 ETF 比重（遺產稅曝險）', usShare(curRows) * 100, usShare(propRows) * 100, P1, null),
+    ].join('');
+
+    // 診斷
+    const diag = [];
+    if (mc.loss > client.maxDd + 0.5) diag.push(`現有組合在壓力情景下估算損失 -${mc.loss.toFixed(1)}%，<strong>超出客戶可承受回撤 -${client.maxDd}%</strong>；建議組合為 -${mp.loss.toFixed(1)}%。`);
+    if (mp.sharpe > mc.sharpe + 0.05) diag.push(`建議組合的預期夏普比率較高（${mp.sharpe.toFixed(2)} vs ${mc.sharpe.toFixed(2)}），即每承擔一單位風險的預期回報較佳。`);
+    if (mp.er > mc.er + 0.2) diag.push(`預期 12 個月回報提升 ${(mp.er - mc.er).toFixed(1)} 個百分點，約每年 ${M(base * (mp.er - mc.er) / 100)}。`);
+    else if (mp.er < mc.er - 0.2) diag.push(`建議組合預期回報低 ${(mc.er - mp.er).toFixed(1)} 個百分點，換取較低風險（波幅 ${mp.vol.toFixed(1)}% vs ${mc.vol.toFixed(1)}%）。`);
+    if (maxW(mc) > 0.3) diag.push(`現有組合最大單一持倉佔 ${(maxW(mc) * 100).toFixed(0)}%，集中度偏高。`);
+    if ((mp.yld - mc.yld) * base / 1200 > 1000) diag.push(`稅後月派息增加約 ${M((mp.yld - mc.yld) * base / 1200)}。`);
+    const cashCur = curRows.reduce((a, r, i) => a + (r.block === 'cash' ? mc.W[i] : 0), 0);
+    if (cashCur > 0.25) diag.push(`現有組合現金佔 ${(cashCur * 100).toFixed(0)}%，超過現金流緩衝所需，存在閒置資金。`);
+    if (curRows.some(r => r.generic)) diag.push('現有組合中的個股、基金及結構性產品以代表性 ETF 近似，實際風險可能因個別持倉而更高或更低。');
+
+    // 交易清單
+    const map = {};
+    curRows.forEach(r => { const k = r.generic ? `G:${r.label}` : r.t; map[k] = map[k] || { label: r.generic ? r.label : `${tkr(r.t)} ${S.byT[r.t].zh}`, cur: 0, prop: 0 }; map[k].cur += r.w * base; });
+    const ptot = propRows.reduce((a, r) => a + r.w, 0) || 1;
+    propRows.forEach(r => { map[r.t] = map[r.t] || { label: `${tkr(r.t)} ${S.byT[r.t].zh}`, cur: 0, prop: 0 }; map[r.t].prop += r.w / ptot * base; });
+    const trades = Object.values(map).map(x => ({ ...x, d: x.prop - x.cur })).sort((a, b) => a.d - b.d);
+    const sells = trades.filter(x => x.d < -1), buys = trades.filter(x => x.d > 1).reverse();
+
+    $('cmp-out').innerHTML = `
+      <div class="grid-2" style="margin-top:14px;">
+        <div>
+          <table class="mini-table cmp-table"><thead><tr><th>指標</th><th class="num">現有組合</th><th class="num">建議組合</th><th class="num">差異</th></tr></thead><tbody>${rows}</tbody></table>
+          <div class="etf-sub" style="margin-top:6px">綠色底色為較佳一方。歷史指標以每月再平衡計，較新 ETF 及類別持倉以代表性 ETF 回填。</div>
+        </div>
+        <div>
+          <h4 class="sub-h">主要差異</h4>
+          <ul class="detail-list">${diag.map(d => `<li>${d}</li>`).join('') || '<li>兩個組合差異不大。</li>'}</ul>
+          <h4 class="sub-h" style="margin-top:12px">近 10 年走勢比較</h4>
+          <div class="chart-box" style="height:230px;"><canvas id="cmp-chart"></canvas></div>
+        </div>
+      </div>
+      <h4 class="sub-h" style="margin-top:16px">轉換交易清單（以本金 ${M(base)} 計）</h4>
+      <div class="grid-2">
+        <div><table class="mini-table"><thead><tr><th>賣出／減持</th><th class="num">現有</th><th class="num">建議</th><th class="num">交易金額</th></tr></thead><tbody>
+          ${sells.map(x => `<tr><td>${esc(x.label)}</td><td class="num">${M(x.cur)}</td><td class="num">${M(x.prop)}</td><td class="num neg">-${M(-x.d)}</td></tr>`).join('') || '<tr><td colspan="4">--</td></tr>'}
+        </tbody></table></div>
+        <div><table class="mini-table"><thead><tr><th>買入／增持</th><th class="num">現有</th><th class="num">建議</th><th class="num">交易金額</th></tr></thead><tbody>
+          ${buys.map(x => `<tr><td>${esc(x.label)}</td><td class="num">${M(x.cur)}</td><td class="num">${M(x.prop)}</td><td class="num pos">+${M(x.d)}</td></tr>`).join('') || '<tr><td colspan="4">--</td></tr>'}
+        </tbody></table></div>
+      </div>
+      <div class="etf-sub" style="margin-top:6px">轉換前請考慮：個股及基金的資本增值稅（如適用）、基金贖回費、結構性產品提前終止成本，以及分段執行以減低市場衝擊。</div>`;
+
+    const btc = backtestSeries(mc.port), btp = backtestSeries(mp.port);
+    makeChart('cmp-chart', {
+      type: 'line',
+      data: { labels: btp.lab, datasets: [
+        { label: '建議組合', data: btp.pc, borderColor: '#9A7432', pointRadius: 0, borderWidth: 2 },
+        { label: '現有組合', data: btc.pc, borderColor: '#0F1E32', pointRadius: 0, borderWidth: 1.5 },
+        { label: '60/40', data: btp.bc, borderColor: '#94A3B8', pointRadius: 0, borderWidth: 1, borderDash: [4, 3] },
+      ] },
+      options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { labels: { font: baseFont, boxWidth: 10 } } }, scales: { x: { ticks: { font: baseFont, maxTicksLimit: 6 } }, y: { ticks: { font: baseFont } } } },
+    });
   }
 
   let pushTimer = null;
@@ -784,6 +1020,12 @@
       }
     });
     body.addEventListener('click', ev => {
+      const sw = ev.target.closest('.tax-swap');
+      if (sw) {
+        const row = S.rows.find(r => r.key === sw.dataset.key);
+        if (row) { row.t = sw.dataset.to; S.overrides[row.key] = sw.dataset.to; renderPlan(); }
+        return;
+      }
       const del = ev.target.closest('.w-del');
       if (del) { toManual(); S.rows = S.rows.filter(r => r.key !== del.dataset.key); renderPlan(); }
     });
@@ -795,6 +1037,14 @@
       const blk = guessBlock(S.byT[t]);
       if (S.rows.some(r => r.t === t)) return;
       S.rows.push({ block: blk, t, w: 0.02, key: `add|${t}` });
+      renderPlan();
+    });
+    $('cmp-run').addEventListener('click', () => { S.cmpActive = true; renderCompare(); });
+    $('etf-tax-optimize').addEventListener('click', () => {
+      const res = (S.client || readClient()).residency;
+      let n = 0;
+      S.rows.forEach(r => { const alt = taxAlternative(r.t, r.block, res); if (alt) { r.t = alt.c.t; S.overrides[r.key] = alt.c.t; n++; } });
+      if (!n) { $('etf-tax-optimize').textContent = '已是稅後較佳選擇'; setTimeout(() => { $('etf-tax-optimize').textContent = '採用全部稅後較佳 ETF'; }, 1800); }
       renderPlan();
     });
     $('etf-normalize').addEventListener('click', () => {
@@ -1073,6 +1323,9 @@
 
   function taxCompliance(e) {
     const out = [];
+    const res = (S.client && S.client.residency) || 'HK';
+    const ti = taxInfo(e, res);
+    out.push(`<strong>按客戶身份（${(RES[res] || RES.HK).zh}）：</strong>${res === 'US' ? ti.note : `派息稅率約 ${ti.rate.toFixed(ti.rate % 1 ? 1 : 0)}%，稅後派息率約 ${pct(atYld(e, res), 2)}。${ti.note}`}`);
     if (e.m === 'US') {
       out.push('美國上市及註冊基金：非美國人士身故時，所持美國資產超過 US$60,000 部分或須繳交美國遺產稅（最高 40%）。');
       out.push('股息預扣稅：一般為 30%（香港居民無稅務協定優惠）；國債利息部分可按「利息相關股息」豁免，視乎基金申報。');
@@ -1231,7 +1484,7 @@
         </section>
         <section class="detail-sec detail-wide">
           <h4>稅務、合規與銷售須知</h4>
-          <ul class="detail-list">${taxCompliance(e).map(x => `<li>${esc(x)}</li>`).join('')}</ul>
+          <ul class="detail-list">${taxCompliance(e).map(x => `<li>${x.startsWith('<strong>') ? x : esc(x)}</li>`).join('')}</ul>
           <div class="etf-sub" style="margin-top:8px">資料來源：${links.join(' · ')}。基金數據更新：${esc((P.metadata || {}).updated_hkt || '--')}。
           本頁資料僅供參考，不構成要約或投資建議；買賣前請參閱基金銷售文件及產品資料概要（KFS）。</div>
         </section>
@@ -1281,6 +1534,7 @@
     });
     ['ef-capital', 'ef-cf'].forEach(id => $(id).addEventListener('blur', () => { fmtInput(id); updateFormHints(); }));
     ['ef-capital', 'ef-cf', 'ef-target', 'ef-maxdd'].forEach(id => $(id).addEventListener('input', updateFormHints));
+    $('ef-tax').addEventListener('change', () => { updateFormHints(); S.overrides = {}; if (S.optMode === 'manual') S.optMode = 'sharpe'; recompute(); });
     updateFormHints();
     $('ef-run').addEventListener('click', () => { S.overrides = {}; if (S.optMode === 'manual') S.optMode = 'sharpe'; recompute(); $('etf-plan-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     ['ef-capital', 'ef-target', 'ef-maxdd', 'ef-cf'].forEach(id => $(id).addEventListener('keydown', ev => { if (ev.key === 'Enter') $('ef-run').click(); }));

@@ -1173,3 +1173,14 @@ body.modal-open { overflow: hidden; }
 .etf-form .ef-cell-empty { display: none; }
 @media (max-width: 900px) { .etf-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .etf-form { grid-template-columns: 1fr; } .etf-form .ef-span2 { grid-column: auto; } }
+.tax-tag { display: inline-block; font-size: 0.68rem; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-top: 2px; }
+.tax-ok { background: var(--bg-jade-tint); color: var(--accent-jade); }
+.tax-mid { background: var(--bg-amber-tint); color: var(--accent-amber); }
+.tax-bad { background: var(--bg-crimson-tint); color: var(--accent-crimson); }
+.tax-alt { font-size: 0.72rem; color: var(--ink-secondary); background: var(--bg-gold-tint); border-radius: 4px; padding: 3px 6px; margin-top: 3px; }
+.btn-link { border: none; background: none; color: var(--accent-blue); font-weight: 700; cursor: pointer; padding: 0 2px; font-size: 0.72rem; }
+.cmp-input { display: grid; grid-template-columns: 1fr 240px; gap: 14px; margin-top: 10px; }
+@media (max-width: 700px) { .cmp-input { grid-template-columns: 1fr; } }
+.cmp-input textarea { font-family: var(--font-mono); font-size: 0.85rem; width: 100%; resize: vertical; }
+.cmp-side { display: flex; flex-direction: column; gap: 8px; }
+.cmp-table td.cmp-win { background: var(--bg-jade-tint); color: var(--accent-jade); font-weight: 700; }
