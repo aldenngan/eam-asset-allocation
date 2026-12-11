@@ -490,7 +490,8 @@ def fred_rows(sid: str) -> Optional[List[Tuple[str, float]]]:
         return _FRED_CACHE[sid]
     rows: Optional[List[Tuple[str, float]]] = None
     try:
-        raw = curl_fetch(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}", retries=2, timeout=25)
+        # FRED 會拒絕瀏覽器 User-Agent（HTTP/2 錯誤），須用 curl 預設 User-Agent
+        raw = curl_fetch(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}", user_agent=None, retries=2, timeout=25)
         out = []
         for line in raw.splitlines()[1:]:
             parts = line.split(",")
