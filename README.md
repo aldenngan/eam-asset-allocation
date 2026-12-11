@@ -1,6 +1,6 @@
 # ETF配置與宏觀決策平台
 
-> 永久線上網址：**https://aldenngan.github.io/eam-asset-allocation/**
+> 永久線上網址：**https://aldenngan.github.io/etf-macro-platform/**
 
 專為香港高淨值私銀及證監會第 4 類（就證券提供意見）/ 第 9 類（提供資產管理）持牌外部資產管理人 (EAM) 打造之純靜態智能投研與資產配置決策平台。
 
