@@ -1207,3 +1207,21 @@ body.modal-open { overflow: hidden; }
 .badge-sm { font-size: 0.62rem; padding: 1px 5px; }
 .badge-warn { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
 .etf-refresh-note { font-size: 0.76rem; margin: 8px 0 10px; padding: 8px 12px; }
+.na{color:#94A3B8;font-size:.78em;font-weight:400;white-space:nowrap}.econ-hf{font-size:.8rem;color:#475569;margin:4px 0}
+
+/* ---- 數據異常報告 ---- */
+.dq-badge { display:inline-block; padding:1px 8px; border-radius:999px; font-size:.72rem; font-weight:700; border:1px solid #CBD5E1; background:#F1F5F9; color:#334155; cursor:default; line-height:1.6; }
+button.dq-badge { cursor:pointer; }
+.dq-ok { background:#DCFCE7; border-color:#86EFAC; color:#166534; }
+.dq-warn { background:#FEF3C7; border-color:#FCD34D; color:#92400E; }
+.dq-err { background:#FEE2E2; border-color:#FCA5A5; color:#B42318; }
+.dq-info { background:#E0F2FE; border-color:#7DD3FC; color:#075985; }
+.dq-modal { position:fixed; inset:0; background:rgba(15,30,50,.55); z-index:9000; display:flex; align-items:center; justify-content:center; padding:20px; }
+.dq-modal[hidden] { display:none; }
+.dq-dialog { background:#fff; border-radius:14px; width:min(1100px,96vw); max-height:90vh; overflow:auto; padding:20px 24px; box-shadow:0 20px 50px rgba(0,0,0,.3); }
+.dq-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+.dq-head h3 { margin:0 0 4px; }
+.dq-close { border:0; background:#F1F5F9; border-radius:8px; width:32px; height:32px; cursor:pointer; font-size:1rem; }
+.dq-sum { display:flex; gap:8px; margin:10px 0 6px; }
+.dq-table td { vertical-align:top; font-size:.8rem; }
+.dq-table td:nth-child(-n+2) { white-space:nowrap; }

@@ -30,7 +30,7 @@ import time
 import urllib.parse
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from typing import Tuple, Any, Dict, List, Optional
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNIVERSE_PATH = os.path.join(ROOT, "scripts", "etf_universe.json")
@@ -277,15 +277,14 @@ def etf_stats(meta_u: Dict[str, Any]) -> Dict[str, Any]:
     ttm_sum = sum(d["amt"] for d in ttm)
     ttm_yield = ttm_sum / price * 100 if price and ttm_sum else 0.0
     n = len(ttm)
-    # 數據缺漏修正：若過去 24 個月派息次數顯示較高頻率，而 TTM 次數明顯偏少（Yahoo 漏記），按歷史頻率估算
+    # 數據缺漏檢查：若過去 24 個月派息次數顯示較高頻率，而 TTM 次數明顯偏少（數據源可能漏記），
+    # 不作任何估算，派息率標示為「沒有數據」並列入數據異常報告
     hist24 = [d for d in div_list if d["ts"] > now_ts - 730 * day]
     freq_hist = len(hist24) / 2.0
     yld_note = None
+    div_gap = False
     if freq_hist >= 2 and n < freq_hist * 0.75 and ttm:
-        recent = [d["amt"] for d in div_list[-3:]]
-        est = sum(recent) / len(recent) * round(freq_hist) / price * 100 if price else 0
-        if est > ttm_yield:
-            ttm_yield, yld_note, n = est, "按歷史派息頻率估算", int(round(freq_hist))
+        div_gap = True
     freq = "月派" if n >= 10 else "季派" if n >= 3 else "半年派" if n == 2 else "年派" if n == 1 else "不派息"
     if n >= 40:
         freq = "週派"
@@ -298,6 +297,9 @@ def etf_stats(meta_u: Dict[str, Any]) -> Dict[str, Any]:
             ttm_yield = None
     elif (ttm_yield > 15 and not is_cc and meta_u.get("cat") != "structured") or ttm_yield > 60:
         yld_note = f"數據源派息率 {ttm_yield:.1f}% 異常，待核實"
+        ttm_yield = None
+    if div_gap and ttm_yield is not None:
+        yld_note = f"數據源過去 12 個月只記錄 {n} 次派息（過去 24 個月平均每年 {freq_hist:.0f} 次），派息紀錄可能不完整，待核實"
         ttm_yield = None
     last_div = div_list[-1] if div_list else None
 
@@ -452,6 +454,91 @@ def quote_summary(sym: str) -> Optional[Dict[str, Any]]:
             "r1y": r2((last / m12 - 1) * 100) if m12 else None}
 
 
+# --------------------------------------------------------------------------
+# 各經濟體高頻數據（FRED，每日拉取）：政策利率、10 年期國債收益率、CPI 按年變幅、失業率
+# 每項按次序嘗試多個 FRED 序列，取最新而未過期的一個；全部失敗或過期 → None（網頁顯示「沒有數據」）
+# --------------------------------------------------------------------------
+HF_SERIES = {
+    "policy": {
+        "USA": ["DFEDTARU"], "EURO": ["ECBDFR"], "DEU": ["ECBDFR"], "FRA": ["ECBDFR"],
+        "JPN": ["IRSTCB01JPM156N"], "GBR": ["IRSTCB01GBM156N"], "CHN": ["IRSTCB01CNM156N"],
+        "IND": ["IRSTCB01INM156N"], "CAN": ["IRSTCB01CAM156N"], "AUS": ["IRSTCB01AUM156N"],
+        "KOR": ["IRSTCB01KRM156N"], "BRA": ["IRSTCB01BRM156N"],
+    },
+    "y10": {
+        "USA": ["DGS10"], "EURO": ["IRLTLT01EZM156N"], "DEU": ["IRLTLT01DEM156N"], "FRA": ["IRLTLT01FRM156N"],
+        "JPN": ["IRLTLT01JPM156N"], "GBR": ["IRLTLT01GBM156N"], "CAN": ["IRLTLT01CAM156N"],
+        "AUS": ["IRLTLT01AUM156N"], "KOR": ["IRLTLT01KRM156N"], "IND": ["INDIRLTLT01STM"],
+    },
+    "cpi": {  # 指數序列 → 計算按年變幅
+        "USA": ["CPIAUCSL"], "EURO": ["CP0000EZ19M086NEST"], "DEU": ["CP0000DEM086NEST"], "FRA": ["CP0000FRM086NEST"],
+        "GBR": ["GBRCPIALLMINMEI"], "JPN": ["JPNCPIALLMINMEI"], "CAN": ["CANCPIALLMINMEI"], "KOR": ["KORCPIALLMINMEI"],
+        "CHN": ["CHNCPIALLMINMEI"], "IND": ["INDCPIALLMINMEI"], "BRA": ["BRACPIALLMINMEI"], "AUS": ["AUSCPIALLQINMEI"],
+    },
+    "unemp": {
+        "USA": ["UNRATE"], "EURO": ["LRHUTTTTEZM156S"], "DEU": ["LRHUTTTTDEM156S"], "FRA": ["LRHUTTTTFRM156S"],
+        "JPN": ["LRHUTTTTJPM156S"], "GBR": ["LRHUTTTTGBM156S"], "CAN": ["LRHUTTTTCAM156S"], "AUS": ["LRHUTTTTAUM156S"],
+        "KOR": ["LRHUTTTTKRM156S"],
+    },
+}
+HF_MAX_AGE_DAYS = {"policy": 100, "y10": 100, "cpi": 150, "unemp": 150}  # 超過即視為過期
+_FRED_CACHE: Dict[str, Optional[List[Tuple[str, float]]]] = {}
+
+
+def fred_rows(sid: str) -> Optional[List[Tuple[str, float]]]:
+    if sid in _FRED_CACHE:
+        return _FRED_CACHE[sid]
+    rows: Optional[List[Tuple[str, float]]] = None
+    try:
+        raw = curl_fetch(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}", retries=2, timeout=25)
+        out = []
+        for line in raw.splitlines()[1:]:
+            parts = line.split(",")
+            if len(parts) >= 2:
+                try:
+                    out.append((parts[0][:10], float(parts[1])))
+                except ValueError:
+                    continue
+        rows = out or None
+    except Exception as e:  # noqa: BLE001
+        print(f"  [FRED] {sid} failed: {e}", file=sys.stderr)
+    _FRED_CACHE[sid] = rows
+    return rows
+
+
+def hf_indicator(kind: str, code: str) -> Optional[Dict[str, Any]]:
+    today = datetime.now(HKT).date()
+    for sid in HF_SERIES.get(kind, {}).get(code, []):
+        rows = fred_rows(sid)
+        if not rows:
+            continue
+        d, v = rows[-1]
+        if kind == "cpi":
+            # 與 12 個月前（季度序列為 4 期前）同期比較
+            step = 4 if sid.endswith("Q") or "QINMEI" in sid else 12
+            if len(rows) <= step:
+                continue
+            d0, v0 = rows[-1 - step]
+            if not v0:
+                continue
+            v = (v / v0 - 1) * 100
+        age = (today - datetime.strptime(d, "%Y-%m-%d").date()).days
+        if age > HF_MAX_AGE_DAYS[kind]:
+            print(f"  [FRED] {code} {kind}: {sid} latest {d} is stale ({age}d)", file=sys.stderr)
+            continue
+        return {"v": r2(v, 2), "date": d, "src": f"FRED {sid}"}
+    return None
+
+
+def build_hf(codes: List[str]) -> Dict[str, Dict[str, Any]]:
+    out: Dict[str, Dict[str, Any]] = {}
+    for c in codes:
+        out[c] = {k: hf_indicator(k, c) for k in HF_SERIES}
+    n_ok = sum(1 for c in out for k in out[c] if out[c][k])
+    print(f"[HF] economy indicators: {n_ok}/{len(codes) * len(HF_SERIES)} available")
+    return out
+
+
 def build_global(prev: Dict[str, Any]) -> Dict[str, Any]:
     prev_global = prev.get("global") or {}
     imf = fetch_imf(prev_global)
@@ -462,6 +549,7 @@ def build_global(prev: Dict[str, Any]) -> Dict[str, Any]:
     for s in syms:
         if quotes.get(s) is None and prev_mkts.get(s):
             quotes[s] = dict(prev_mkts[s], stale=True)
+    hf = build_hf([e["code"] for e in ECONOMIES])
     outlook = {}
     if os.path.exists(OUTLOOK_PATH):
         outlook = json.load(open(OUTLOOK_PATH, encoding="utf-8"))
@@ -473,7 +561,8 @@ def build_global(prev: Dict[str, Any]) -> Dict[str, Any]:
             # 本幣兌美元 YTD 變幅（正數 = 本幣升值）
             y = fx_q["ytd"] / 100
             fx_vs_usd = r2(((1 / (1 + y)) - 1) * 100) if e.get("fx_invert") else r2(y * 100)
-        econ_rows.append({**e, "idx_q": quotes.get(e["index"]), "fx_q": fx_q, "ccy_ytd_vs_usd": fx_vs_usd})
+        econ_rows.append({**e, "idx_q": quotes.get(e["index"]), "fx_q": fx_q, "ccy_ytd_vs_usd": fx_vs_usd,
+                          "hf": hf.get(e["code"], {})})
     return {"economies": econ_rows, "imf": imf, "markets": quotes, "dxy": quotes.get("DX-Y.NYB"),
             "outlook_meta": outlook.get("meta", {}), "outlook": outlook.get("economies", {}),
             "themes": outlook.get("global_themes", [])}
@@ -496,7 +585,7 @@ def main() -> int:
             "updated_hkt": now.astimezone(HKT).strftime("%Y-%m-%d %H:%M HKT"),
             "etf_count": len(etf["etfs"]),
             "etf_ok": sum(1 for r in etf["etfs"] if r.get("ok")),
-            "sources": ["Yahoo Finance chart API", "IMF WEO DataMapper API", "global_outlook.json (研究團隊)"],
+            "sources": ["Yahoo Finance chart API", "IMF WEO DataMapper API", "FRED (St. Louis Fed)", "global_outlook.json (研究團隊)"],
         },
         "etf": etf,
         "global": glob,

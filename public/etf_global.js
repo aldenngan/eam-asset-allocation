@@ -39,7 +39,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const isNum = v => typeof v === 'number' && Number.isFinite(v);
-  const pct = (v, d = 1, plus = false) => (isNum(v) ? `${plus && v > 0 ? '+' : ''}${v.toFixed(d)}%` : '--');
+  const pct = (v, d = 1, plus = false) => (isNum(v) ? `${plus && v > 0 ? '+' : ''}${v.toFixed(d)}%` : '沒有數據');
   const cls = v => (isNum(v) ? (v > 0 ? 'pos' : v < 0 ? 'neg' : '') : '');
   const median = arr => {
     const a = arr.filter(isNum).sort((x, y) => x - y);
@@ -51,7 +51,7 @@
   const advUsd = e => (isNum(e.adv) ? (e.ccy === 'HKD' ? e.adv / peg() : e.adv) : null);
   const fmtAdv = e => {
     const v = advUsd(e);
-    if (!isNum(v)) return '--';
+    if (!isNum(v)) return '沒有數據';
     if (v >= 1e9) return `$${(v / 1e9).toFixed(2)}B`;
     if (v >= 1e6) return `$${(v / 1e6).toFixed(1)}M`;
     return `$${(v / 1e3).toFixed(0)}K`;
@@ -62,7 +62,7 @@
     return (m && m[k] && m[k].name) || SLEEVE_ZH_FALLBACK[k] || k;
   };
   const money = (v) => {
-    if (!isNum(v)) return '--';
+    if (!isNum(v)) return '沒有數據';
     const ccy = (S.eng && S.eng.currency) || 'HKD';
     return `${ccy === 'HKD' ? 'HK$' : 'US$'}${Math.round(v).toLocaleString('en-US')}`;
   };
@@ -498,7 +498,7 @@
   }
 
   function moneyC(v, ccy) {
-    if (!isNum(v)) return '--';
+    if (!isNum(v)) return '沒有數據';
     return `${ccy === 'USD' ? 'US$' : 'HK$'}${Math.round(v).toLocaleString('en-US')}`;
   }
 
@@ -542,9 +542,9 @@
         const lowLiq = (advUsd(e) || 0) < 1e6;
         const young = e.inception && (Date.now() - new Date(e.inception + '-01')) / (365.25 * 864e5) < 1;
         return `<tr class="${lowLiq ? 'tp-low' : ''}"><td><button type="button" class="btn-link tp-detail" data-t="${esc(e.t)}"><strong>${esc(tkr(e.t))}</strong></button> ${esc(e.zh)}${e.m === 'HK' ? ' <span class="badge badge-sm">港</span>' : ''}${young ? ' <span class="badge badge-sm badge-warn">新上市</span>' : ''}${lowLiq ? ' <span class="badge badge-sm badge-warn">流動性低</span>' : ''}</td>
-          <td class="num ${cls(e.r1y ?? e.r_si)}">${isNum(e.r1y) ? pct(e.r1y, 1, true) : isNum(e.r_si) ? `${pct(e.r_si, 1, true)}<div class="etf-sub">上市至今</div>` : '--'}</td><td class="num ${cls(e.r3y)}">${pct(e.r3y, 1, true)}</td><td class="num">${pct(e.vol1y, 0)}</td><td class="num neg">${pct(e.mdd1y, 0)}</td>
-          <td class="num">${isNum(e.aum_usd) ? fmtUsdShort(e.aum_usd) : '--'}</td><td class="num">${isNum(er) ? er.toFixed(2) + '%' : '--'}</td>
-          <td class="num">${isNum(e.yld) ? pct(atYld(e, res), 2) : '--'}</td><td class="num">${fmtAdv(e)}</td>
+          <td class="num ${cls(e.r1y ?? e.r_si)}">${isNum(e.r1y) ? pct(e.r1y, 1, true) : isNum(e.r_si) ? `${pct(e.r_si, 1, true)}<div class="etf-sub">上市至今</div>` : '沒有數據'}</td><td class="num ${cls(e.r3y)}">${pct(e.r3y, 1, true)}</td><td class="num">${pct(e.vol1y, 0)}</td><td class="num neg">${pct(e.mdd1y, 0)}</td>
+          <td class="num">${isNum(e.aum_usd) ? fmtUsdShort(e.aum_usd) : '沒有數據'}</td><td class="num">${isNum(er) ? er.toFixed(2) + '%' : '沒有數據'}</td>
+          <td class="num">${isNum(e.yld) ? pct(atYld(e, res), 2) : '沒有數據'}</td><td class="num">${fmtAdv(e)}</td>
           <td>${held.has(e.t) ? '<span class="chk-ok">✓ 已持有</span>' : `<button type="button" class="btn-link tp-add" data-t="${esc(e.t)}">＋ 加入 2%</button>`}</td></tr>`;
       }).join('')}</tbody></table></div></div>`;
   }
@@ -646,15 +646,15 @@
       kpi('預期 12 個月回報', pct(m.er, 1), `預期波幅 ${pct(m.vol, 1)} · 無風險利率 ${pct(m.rf, 1)}`),
       kpi('預期夏普比率', m.sharpe.toFixed(2), `(預期回報 − 現金) ÷ 波幅`),
       kpi('最差壓力情景損失', `<span class="neg">-${m.loss.toFixed(1)}%</span>`, `約 ${M(cap * m.loss / 100)}`),
-      kpi('稅後派息率', pct(m.yld, 2), `稅前 ${pct(m.yldGross, 2)} · 稅後年派息 ${M(annualInc)} · 稅務損耗每年約 ${M(cap * (m.yldGross - m.yld) / 100)}`),
-      kpi('加權總開支比率', isNum(fee) ? `${fee.toFixed(2)}%` : '--', isNum(fee) ? `每年約 ${M(cap * fee / 100)}${erCov < 0.98 ? `（覆蓋 ${(erCov * 100).toFixed(0)}%）` : ''}` : '載入基金資料後顯示'),
+      kpi('稅後派息率', pct(m.yld, 2), `稅前 ${pct(m.yldGross, 2)} · 稅後年派息 ${M(annualInc)} · 稅務損耗每年約 ${M(cap * (m.yldGross - m.yld) / 100)}${(() => { const nd = rows.filter((r, i) => m.W[i] > 0 && !isNum((S.byT[r.t] || {}).yld) && (S.byT[r.t] || {}).freq !== '不派息'); return nd.length ? `<div class="chk-warn">⚠ ${nd.map(r => esc(tkr(r.t))).join('、')} 沒有可核實的派息數據，未計入派息及現金流</div>` : ''; })()}`),
+      kpi('加權總開支比率', isNum(fee) ? `${fee.toFixed(2)}%` : '沒有數據', isNum(fee) ? `每年約 ${M(cap * fee / 100)}${erCov < 0.98 ? `（覆蓋 ${(erCov * 100).toFixed(0)}%）` : ''}` : '載入基金資料後顯示'),
       kpi('美股上市 / 備兌佔比', `${pct(usW * 100, 0)} / ${pct(ccW * 100, 0)}`, `衛星倉位 ${(m.satW * 100).toFixed(1)}%（建議上限 ${(res.satTotal * 100).toFixed(0)}%）`),
     ].join('');
 
     // 歷史表現表
     const hRow = (lbl, s, note) => s ? `<tr><th>${lbl}</th><td class="num ${cls(s.cagr)}">${pct(s.cagr, 2, true)}</td><td class="num">${pct(s.vol, 2)}</td>
-      <td class="num neg">${pct(s.mdd, 1)}</td><td class="num">${s.mddFrom || ''} → ${s.mddTo || ''}</td><td class="num"><strong>${isNum(s.sharpe) ? s.sharpe.toFixed(2) : '--'}</strong></td>
-      <td class="num">${isNum(s.sortino) ? s.sortino.toFixed(2) : '--'}</td><td class="num">${isNum(s.calmar) ? s.calmar.toFixed(2) : '--'}</td><td class="num neg">${pct(s.worstM, 1)}</td><td class="etf-sub">${note}</td></tr>` : '';
+      <td class="num neg">${pct(s.mdd, 1)}</td><td class="num">${s.mddFrom || ''} → ${s.mddTo || ''}</td><td class="num"><strong>${isNum(s.sharpe) ? s.sharpe.toFixed(2) : '沒有數據'}</strong></td>
+      <td class="num">${isNum(s.sortino) ? s.sortino.toFixed(2) : '沒有數據'}</td><td class="num">${isNum(s.calmar) ? s.calmar.toFixed(2) : '沒有數據'}</td><td class="num neg">${pct(s.worstM, 1)}</td><td class="etf-sub">${note}</td></tr>` : '';
     $('etf-hist-table').innerHTML = `<thead><tr><th>期間（每月再平衡）</th><th class="num">年化回報</th><th class="num">年化波幅</th><th class="num">最大回撤</th><th class="num">回撤區間</th><th class="num">夏普比率</th><th class="num">Sortino</th><th class="num">Calmar</th><th class="num">最差單月</th><th>備註</th></tr></thead><tbody>
       ${hRow('過去 3 年', m.h3, '')}
       ${hRow('過去 5 年', m.h5, m.filled5 > 0.005 ? `${(m.filled5 * 100).toFixed(0)}% 數據以同類代理 ETF 回填` : '全部為實際 ETF 數據')}
@@ -830,7 +830,7 @@
             <tr><th>對應風險評級</th><td><span class="risk-badge sm r${client.risk}">R${client.risk}</span> ${RISK_NAMES[client.risk]}</td></tr>
             <tr><th>組合內最高產品風險</th><td>${maxPrr > client.risk ? `<span class="neg">R${maxPrr}（高於客戶評級，需記錄理由）</span>` : `R${maxPrr}（不高於客戶評級）`}</td></tr>
             <tr><th>股票類資產比重</th><td>${pct(eqW * 100, 1)}</td></tr>
-            <tr><th>最大單一持倉</th><td>${top1 ? `${esc(tkr(top1.r.t))} ${pct(top1.w * 100, 1)}` : '--'} · 前三大合計 ${pct(top3 * 100, 1)}</td></tr>
+            <tr><th>最大單一持倉</th><td>${top1 ? `${esc(tkr(top1.r.t))} ${pct(top1.w * 100, 1)}` : '沒有數據'} · 前三大合計 ${pct(top3 * 100, 1)}</td></tr>
             <tr><th>複雜產品</th><td>${complex.length ? `<span class="neg">${complex.map(r => tkr(r.t)).join('、')}（需額外解釋產品特性）</span>` : '沒有'}</td></tr>
             <tr><th>備兌認購期權策略</th><td>${cc.length ? `${cc.map(r => tkr(r.t)).join('、')}：派息或從資本中支付，升市時上行受限` : '沒有'}</td></tr>
           </table>
@@ -850,7 +850,7 @@
         <section class="detail-sec">
           <h4>流動性</h4>
           <table class="mini-table"><thead><tr><th>ETF</th><th class="num">持倉（US$）</th><th class="num">日均成交額</th><th class="num">平倉約需</th></tr></thead><tbody>
-          ${liq.slice(0, 5).map(x => `<tr><td>${esc(tkr(x.t))}</td><td class="num">${Math.round(x.posUsd).toLocaleString('en-US')}</td><td class="num">${fmtAdv(S.byT[x.t])}</td><td class="num ${x.days > 1 ? 'neg' : ''}">${isFinite(x.days) ? (x.days < 0.1 ? '< 0.1 日' : `${x.days.toFixed(1)} 日`) : '--'}</td></tr>`).join('')}
+          ${liq.slice(0, 5).map(x => `<tr><td>${esc(tkr(x.t))}</td><td class="num">${Math.round(x.posUsd).toLocaleString('en-US')}</td><td class="num">${fmtAdv(S.byT[x.t])}</td><td class="num ${x.days > 1 ? 'neg' : ''}">${isFinite(x.days) ? (x.days < 0.1 ? '< 0.1 日' : `${x.days.toFixed(1)} 日`) : '沒有數據'}</td></tr>`).join('')}
           </tbody></table>
           <div class="etf-sub" style="margin-top:6px">${slow.length ? `${slow.map(x => tkr(x.t)).join('、')} 持倉相對成交額偏大，宜分批或以莊家報價／限價盤交易。` : '所有持倉均可於 1 個交易日內按正常成交量平倉（假設佔日均成交額 20%）。'}</div>
         </section>
@@ -867,7 +867,7 @@
           <table class="info-table">
             <tr><th>美股上市 ETF 市值</th><td>US$${Math.round(usVal).toLocaleString('en-US')}</td></tr>
             <tr><th>超出 US$60,000 豁免額</th><td>${taxable > 0 ? `<span class="neg">US$${Math.round(taxable).toLocaleString('en-US')}</span>` : '未超出'}</td></tr>
-            <tr><th>潛在遺產稅（最高 40% 稅率粗略估算）</th><td>${taxable > 0 ? `最多約 US$${Math.round(taxable * 0.4).toLocaleString('en-US')}` : '--'}</td></tr>
+            <tr><th>潛在遺產稅（最高 40% 稅率粗略估算）</th><td>${taxable > 0 ? `最多約 US$${Math.round(taxable * 0.4).toLocaleString('en-US')}` : '沒有數據'}</td></tr>
           </table>
           <div class="etf-sub" style="margin-top:6px">非美國人士直接持有美國註冊 ETF 屬美國境內資產。可考慮港股上市版本、愛爾蘭註冊 UCITS ETF，或透過公司／信託架構持有（請諮詢稅務顧問）。</div>`}
         </section>
@@ -950,7 +950,7 @@
       if (isNum(a) && isNum(b) && Math.abs(a - b) > 1e-6 && better) win = (better === 'high' ? b > a : b < a) ? 'b' : 'a';
       return `<tr><th>${lbl}</th><td class="num ${win === 'a' ? 'cmp-win' : ''}">${fa}</td><td class="num ${win === 'b' ? 'cmp-win' : ''}">${fb}</td><td class="num">${isNum(a) && isNum(b) ? (dfmt ? dfmt(b - a) : `${b - a > 0 ? '+' : ''}${(b - a).toFixed(2)}`) : ''}</td></tr>`;
     };
-    const P2 = v => pct(v, 2), P1 = v => pct(v, 1), N2 = v => (isNum(v) ? v.toFixed(2) : '--');
+    const P2 = v => pct(v, 2), P1 = v => pct(v, 1), N2 = v => (isNum(v) ? v.toFixed(2) : '沒有數據');
     const rows = [
       line('預期 12 個月回報', mc.er, mp.er, P2, 'high'),
       line('預期波幅', mc.vol, mp.vol, P2, 'low'),
@@ -959,7 +959,7 @@
       line('對應風險評級（按壓力損失）', ddRating(mc.loss), ddRating(mp.loss), v => `R${v}`, null, () => ''),
       line('稅後派息率', mc.yld, mp.yld, P2, 'high'),
       line(`稅後月派息（本金 ${M(base)}）`, base * mc.yld / 1200, base * mp.yld / 1200, v => M(v), 'high', d => `${d >= 0 ? '+' : '-'}${M(Math.abs(d))}`),
-      line('加權總開支比率（ETF 部分）', feeOf(curRows, mc), feeOf(propRows, mp), v => (isNum(v) ? `${v.toFixed(2)}%` : '--'), 'low'),
+      line('加權總開支比率（ETF 部分）', feeOf(curRows, mc), feeOf(propRows, mp), v => (isNum(v) ? `${v.toFixed(2)}%` : '沒有數據'), 'low'),
       line('過去 5 年年化回報', mc.h5 && mc.h5.cagr, mp.h5 && mp.h5.cagr, P2, 'high'),
       line('過去 5 年最大回撤', mc.h5 && mc.h5.mdd, mp.h5 && mp.h5.mdd, P1, 'high'),
       line('過去 5 年夏普比率', mc.h5 && mc.h5.sharpe, mp.h5 && mp.h5.sharpe, N2, 'high'),
@@ -1156,7 +1156,7 @@
     }).sort((a, b) => (a._d ?? 99) - (b._d ?? 99));
     $('ust-body').innerHTML = list.map(e => `<tr data-t="${esc(e.t)}" class="clickable">
       <td class="isin-code">${esc(tkr(e.t))}</td><td>${esc(e.zh)}${etfFlags(e)}</td><td>${e.m === 'HK' ? '港股' : '美股'}</td><td>${esc(e.sub)}</td>
-      <td class="num">${isNum(e.mat) ? `${e.mat}年12月到期` : isNum(e.dur) ? `${e.dur.toFixed(1)} 年` : '--'}</td>
+      <td class="num">${isNum(e.mat) ? `${e.mat}年12月到期` : isNum(e.dur) ? `${e.dur.toFixed(1)} 年` : '沒有數據'}</td>
       <td class="num"><strong>${pct(e.yld, 2)}</strong></td><td class="num ${cls(e.ytd)}">${pct(e.ytd, 1, true)}</td>
       <td class="num ${cls(e.r1y)}">${pct(e.r1y, 1, true)}</td><td class="num neg">${pct(e.mdd1y, 1)}</td><td class="num">${fmtAdv(e)}</td></tr>`).join('');
     const pts = mkt => list.filter(e => e.m === mkt && isNum(e._d) && isNum(e.yld) && e.yld > 0 && !/TIPS/.test(e.sub) && e.t !== 'TLTW')
@@ -1291,7 +1291,7 @@
       <td>${e.m === 'HK' ? '港股' : '美股'}</td>
       <td><span class="dot-swatch" style="background:${CAT_COLORS[e.cat]}"></span>${esc(cats[e.cat] || e.cat)}</td>
       <td>${esc(e.sub)}</td>
-      <td class="num">${isNum(e.price) ? e.price.toLocaleString('en-US', { maximumFractionDigits: e.price < 10 ? 3 : 2 }) : '--'} <span class="etf-ccy">${esc(e.ccy || '')}</span></td>
+      <td class="num">${isNum(e.price) ? e.price.toLocaleString('en-US', { maximumFractionDigits: e.price < 10 ? 3 : 2 }) : '沒有數據'} <span class="etf-ccy">${esc(e.ccy || '')}</span></td>
       <td class="num ${cls(e.chg_1d)}">${pct(e.chg_1d, 2, true)}</td>
       <td class="num ${cls(e.ytd)}">${pct(e.ytd, 1, true)}</td>
       <td class="num ${cls(e.r1y)}"><strong>${pct(e.r1y, 1, true)}</strong></td>
@@ -1299,7 +1299,7 @@
       <td class="num">${pct(e.vol1y, 1)}</td>
       <td class="num neg">${pct(e.mdd1y, 1)}</td>
       <td class="num"><strong>${pct(e.yld, 2)}</strong></td>
-      <td>${esc(e.freq || '--')}</td>
+      <td>${esc(e.freq || '沒有數據')}</td>
       <td class="num">${fmtAdv(e)}</td>
       <td class="num">${isNum(e.aum_usd) ? fmtUsdShort(e.aum_usd) : '<span class="etf-sub">--</span>'}</td>
       <td class="num ${cls(e.from_hi)}">${pct(e.from_hi, 1)}</td>
@@ -1451,7 +1451,7 @@
   }
 
   function fmtAum(v, ccy, usd) {
-    if (!isNum(v)) return '--';
+    if (!isNum(v)) return '沒有數據';
     const sym = ccy === 'HKD' ? 'HK$' : ccy === 'USD' ? 'US$' : ccy === 'CNY' ? '人民幣 ' : `${ccy || ''} `;
     const s = v >= 1e12 ? `${sym}${(v / 1e12).toFixed(2)}T` : v >= 1e9 ? `${sym}${(v / 1e9).toFixed(2)}B` : `${sym}${(v / 1e6).toFixed(1)}M`;
     if (ccy === 'USD' || !isNum(usd)) return s;
@@ -1490,10 +1490,10 @@
     const er = isNum(p.net_er) ? p.net_er : p.er;
 
     const kpis = [
-      kpi('資產規模 (AUM)', isNum(p.aum_usd) ? fmtAum(p.aum, p.fund_ccy, p.aum_usd) : '--', isNum(p.aum_usd) ? `${esc(p.aum_note || p.family || '')}<div class="etf-sub" style="font-size:.66rem">數據源：Yahoo Finance，或較發行商最新月報滯後</div>` : esc(p.aum_note || '數據源未提供，請參閱發行商月報')),
-      kpi('總開支比率', isNum(er) ? `${er.toFixed(2)}%` : '--', !isNum(er) ? '數據源未提供，請參閱產品資料概要 (KFS)' : isNum(p.turnover) ? `組合周轉率 ${p.turnover.toFixed(0)}%` : '每年，已反映於資產淨值'),
-      kpi('成立日期', incep || '--', isNum(yrs) ? `已成立 ${yrs.toFixed(1)} 年` : ''),
-      kpi(longLabel, `<span class="${cls(longVal)}">${pct(longVal, 2, true)}</span>`, under10 ? `成立未滿 10 年 · 成立於 ${incep || '--'}` : `成立至今年化 ${pct(p.ann_si, 2, true)}`),
+      kpi('資產規模 (AUM)', isNum(p.aum_usd) ? fmtAum(p.aum, p.fund_ccy, p.aum_usd) : '沒有數據', isNum(p.aum_usd) ? `${esc(p.aum_note || p.family || '')}<div class="etf-sub" style="font-size:.66rem">數據源：Yahoo Finance，或較發行商最新月報滯後</div>` : esc(p.aum_note || '數據源未提供，請參閱發行商月報')),
+      kpi('總開支比率', isNum(er) ? `${er.toFixed(2)}%` : '沒有數據', !isNum(er) ? '數據源未提供，請參閱產品資料概要 (KFS)' : isNum(p.turnover) ? `組合周轉率 ${p.turnover.toFixed(0)}%` : '每年，已反映於資產淨值'),
+      kpi('成立日期', incep || '沒有數據', isNum(yrs) ? `已成立 ${yrs.toFixed(1)} 年` : ''),
+      kpi(longLabel, `<span class="${cls(longVal)}">${pct(longVal, 2, true)}</span>`, under10 ? `成立未滿 10 年 · 成立於 ${incep || '沒有數據'}` : `成立至今年化 ${pct(p.ann_si, 2, true)}`),
       kpi('TTM 派息率', pct(e.yld, 2), `${esc(e.freq || '')}${isNum(p.yld_official) ? ` · 數據源年息 ${p.yld_official.toFixed(2)}%` : ''}`),
       kpi('建議產品風險評級', suggestedPrr(e), '參考用，以分銷商／私銀評級為準'),
     ].join('');
@@ -1511,11 +1511,11 @@
     ].map(([k, a, b]) => `<tr><th>${k}</th><td class="num ${cls(a)}">${pct(a, 2, true)}</td><td class="num ${cls(b)}">${pct(b, 2, true)}</td></tr>`).join('');
 
     // 風險
-    const ro = (p.risk_official || []).filter(x => x.sd || x.sharpe || x.alpha || x.beta).map(x => `<tr><th>${esc(x.p)}</th><td class="num">${isNum(x.sd) ? x.sd.toFixed(2) + '%' : '--'}</td><td class="num">${x.sharpe ?? '--'}</td><td class="num">${x.alpha ?? '--'}</td><td class="num">${x.beta ?? '--'}</td></tr>`).join('');
+    const ro = (p.risk_official || []).filter(x => x.sd || x.sharpe || x.alpha || x.beta).map(x => `<tr><th>${esc(x.p)}</th><td class="num">${isNum(x.sd) ? x.sd.toFixed(2) + '%' : '沒有數據'}</td><td class="num">${x.sharpe ?? '沒有數據'}</td><td class="num">${x.alpha ?? '沒有數據'}</td><td class="num">${x.beta ?? '沒有數據'}</td></tr>`).join('');
     const winLbl = isNum(p.win_years) ? (p.win_years >= 9.9 ? '近 10 年' : `成立至今（${p.win_years} 年）`) : '';
 
     const holds = p.holdings && p.holdings.length
-      ? `<table class="mini-table"><thead><tr><th>#</th><th>持倉</th><th class="num">比重</th></tr></thead><tbody>${p.holdings.map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.n || h.s)} <span class="etf-sub">${esc(h.s || '')}</span></td><td class="num">${isNum(h.w) ? h.w.toFixed(2) + '%' : '--'}</td></tr>`).join('')}</tbody></table>
+      ? `<table class="mini-table"><thead><tr><th>#</th><th>持倉</th><th class="num">比重</th></tr></thead><tbody>${p.holdings.map((h, i) => `<tr><td>${i + 1}</td><td>${esc(h.n || h.s)} <span class="etf-sub">${esc(h.s || '')}</span></td><td class="num">${isNum(h.w) ? h.w.toFixed(2) + '%' : '沒有數據'}</td></tr>`).join('')}</tbody></table>
          <div class="etf-sub">十大持倉合計 ${p.holdings.reduce((a, h) => a + (h.w || 0), 0).toFixed(1)}%</div>`
       : '<p class="etf-sub">數據源未提供持倉明細，請參閱發行商最新月報。</p>';
     const allocList = p.alloc ? Object.entries(p.alloc).map(([k, w]) => ({ k, w })).sort((a, b) => b.w - a.w) : null;
@@ -1545,16 +1545,16 @@
         <section class="detail-sec">
           <h4>基本資料</h4>
           <table class="info-table">
-            ${infoRow('基金公司／發行商', esc(p.family || '--'))}
+            ${infoRow('基金公司／發行商', esc(p.family || '沒有數據'))}
             ${infoRow('上市地／交易所', `${e.m === 'HK' ? '香港' : '美國'}${p.exchange ? `（${esc(p.exchange)}）` : ''}`)}
-            ${infoRow('交易貨幣', esc(ccy || '--'))}
-            ${infoRow('基金類別（數據源）', esc(p.category || '--'))}
+            ${infoRow('交易貨幣', esc(ccy || '沒有數據'))}
+            ${infoRow('基金類別（數據源）', esc(p.category || '沒有數據'))}
             ${infoRow('本平台分類', `${esc(S.d.etf.categories[e.cat] || '')}／${esc(e.sub)} → ${esc(sleeveZh(e.sleeve))}`)}
-            ${infoRow('現價', `${isNum(e.price) ? e.price : '--'} ${esc(e.ccy || '')}`)}
-            ${infoRow('每單位資產淨值', isNum(p.nav) && p.fund_ccy ? `${p.nav} ${esc(p.fund_ccy)} <span class="etf-sub">（數據源 NAV，日期可能較收市價滯後${p.fund_ccy !== e.ccy ? '；以基金基礎貨幣計' : ''}）</span>` : '--')}
+            ${infoRow('現價', `${isNum(e.price) ? e.price : '沒有數據'} ${esc(e.ccy || '')}`)}
+            ${infoRow('每單位資產淨值', isNum(p.nav) && p.fund_ccy ? `${p.nav} ${esc(p.fund_ccy)} <span class="etf-sub">（數據源 NAV，日期可能較收市價滯後${p.fund_ccy !== e.ccy ? '；以基金基礎貨幣計' : ''}）</span>` : '沒有數據')}
             ${infoRow('20 日平均成交額', fmtAdv(e))}
-            ${infoRow('52 週區間', `${e.lo52 ?? '--'} – ${e.hi52 ?? '--'}（距高位 ${pct(e.from_hi, 1)}）`)}
-            ${infoRow('3 年 Beta', p.beta3y ?? '--')}
+            ${infoRow('52 週區間', `${e.lo52 ?? '沒有數據'} – ${e.hi52 ?? '沒有數據'}（距高位 ${pct(e.from_hi, 1)}）`)}
+            ${infoRow('3 年 Beta', p.beta3y ?? '沒有數據')}
             ${isNum(e.dur) ? infoRow('約存續期', `${e.dur} 年`) : ''}${e.mat ? infoRow('到期年份', `${e.mat} 年 12 月`) : ''}
           </table>
         </section>
@@ -1568,7 +1568,7 @@
         <section class="detail-sec">
           <h4>回報表現</h4>
           <table class="mini-table"><thead><tr><th>期間</th><th class="num">本平台計算</th><th class="num">數據源公佈</th></tr></thead><tbody>${retRows}</tbody></table>
-          <div class="etf-sub">總回報已計入派息再投資；${under10 ? `<strong>成立未滿 10 年，以成立至今（${incep || '--'}）年化代替 10 年年化。</strong>` : ''}</div>
+          <div class="etf-sub">總回報已計入派息再投資；${under10 ? `<strong>成立未滿 10 年，以成立至今（${incep || '沒有數據'}）年化代替 10 年年化。</strong>` : ''}</div>
           <h4 style="margin-top:14px">曆年回報</h4>
           <div class="chart-box" style="height:200px"><canvas id="etf-cal-chart"></canvas></div>
         </section>
@@ -1577,9 +1577,9 @@
           <table class="info-table">
             ${infoRow(`年化波幅（${winLbl}，月度）`, pct(p.vol_win, 2))}
             ${infoRow(`最大回撤（${winLbl}）`, `<span class="neg">${pct(p.mdd_win, 2)}</span>${p.mdd_date ? `（谷底 ${p.mdd_date}）` : ''}`)}
-            ${infoRow('夏普比率（無風險利率假設 0%）', p.sharpe_win ?? '--')}
+            ${infoRow('夏普比率（無風險利率假設 0%）', p.sharpe_win ?? '沒有數據')}
             ${infoRow('最佳／最差單月', `<span class="pos">${pct(p.best_month, 2, true)}</span> / <span class="neg">${pct(p.worst_month, 2)}</span>`)}
-            ${infoRow('正回報月份比例', isNum(p.pos_months) ? `${p.pos_months}%` : '--')}
+            ${infoRow('正回報月份比例', isNum(p.pos_months) ? `${p.pos_months}%` : '沒有數據')}
             ${infoRow('1 年波幅／1 年最大回撤（日線）', `${pct(e.vol1y, 1)} / ${pct(e.mdd1y, 1)}`)}
           </table>
           ${ro ? `<table class="mini-table" style="margin-top:8px"><thead><tr><th>數據源風險統計</th><th class="num">標準差</th><th class="num">夏普</th><th class="num">Alpha</th><th class="num">Beta</th></tr></thead><tbody>${ro}</tbody></table>` : ''}
@@ -1588,8 +1588,8 @@
           <h4>派息紀錄</h4>
           <table class="info-table">
             ${infoRow('過去 12 個月派息率', `${pct(e.yld, 2)}${e.yld_note ? ` <span class="etf-sub">（${esc(e.yld_note)}）</span>` : ''}`)}
-            ${infoRow('派息頻率', esc(e.freq || '--'))}
-            ${infoRow('最近一次派息', e.last_div ? `${e.last_div.date}：${e.last_div.amt} ${esc(ccy || '')}` : '--')}
+            ${infoRow('派息頻率', esc(e.freq || '沒有數據'))}
+            ${infoRow('最近一次派息', e.last_div ? `${e.last_div.date}：${e.last_div.amt} ${esc(ccy || '')}` : '沒有數據')}
           </table>
           <div class="chart-box" style="height:170px;margin-top:8px"><canvas id="etf-div-chart"></canvas></div>
         </section>
@@ -1600,14 +1600,14 @@
             <div><h5>行業分佈</h5>${bars(p.sectors, SECTOR_ZH, '#0F1E32')}</div>
             <div><h5>資產分佈</h5>${bars(allocList, ALLOC_ZH, '#9A7432')}
               ${p.bond_ratings ? `<h5 style="margin-top:10px">債券信貸評級</h5>${bars(p.bond_ratings, RATING_ZH, '#64748B')}` : ''}
-              ${es.pe ? `<h5 style="margin-top:10px">估值（持股加權）</h5><div class="etf-sub">市盈率 ${es.pe} 倍 · 市賬率 ${es.pb ?? '--'} 倍 · 市銷率 ${es.ps ?? '--'} 倍</div>` : ''}
+              ${es.pe ? `<h5 style="margin-top:10px">估值（持股加權）</h5><div class="etf-sub">市盈率 ${es.pe} 倍 · 市賬率 ${es.pb ?? '沒有數據'} 倍 · 市銷率 ${es.ps ?? '沒有數據'} 倍</div>` : ''}
             </div>
           </div>
         </section>
         <section class="detail-sec detail-wide">
           <h4>稅務、合規與銷售須知</h4>
           <ul class="detail-list">${taxCompliance(e).map(x => `<li>${x.startsWith('<strong>') ? x : esc(x)}</li>`).join('')}</ul>
-          <div class="etf-sub" style="margin-top:8px">資料來源：${links.join(' · ')}。基金數據更新：${esc((P.metadata || {}).updated_hkt || '--')}。
+          <div class="etf-sub" style="margin-top:8px">資料來源：${links.join(' · ')}。基金數據更新：${esc((P.metadata || {}).updated_hkt || '沒有數據')}。
           本頁資料僅供參考，不構成要約或投資建議；買賣前請參閱基金銷售文件及產品資料概要（KFS）。</div>
         </section>
       </div>`;
@@ -1775,7 +1775,7 @@
   function renderEtfTab() {
     if (!S.d) return;
     const md = S.d.metadata || {};
-    $('etf-updated-badge').textContent = `數據更新：${md.updated_hkt || '--'} · ${md.etf_ok || '--'}/${md.etf_count || '--'} 隻`;
+    $('etf-updated-badge').textContent = `數據更新：${md.updated_hkt || '沒有數據'} · ${md.etf_ok || '沒有數據'}/${md.etf_count || '沒有數據'} 隻`;
     if (!S.rendered.has('etf')) {
       renderScreenerSkeleton();
       bindEtfControls();
@@ -1800,13 +1800,29 @@
     return isNum(v) ? v : null;
   }
 
+  // 高頻官方數據（FRED，每日更新）；沒有或過期 → 沒有數據
+  function hfCell(e, k, inline) {
+    const h = (e.hf || {})[k];
+    if (!h || !isNum(h.v)) return '<span class="na">沒有數據</span>';
+    const d = esc(h.date.length > 7 ? h.date.slice(0, 7) : h.date);
+    return inline ? `${h.v.toFixed(2)}%<span class="etf-sub">（${d}）</span>` : `${h.v.toFixed(2)}%<div class="etf-sub" title="${esc(h.src)}">${d}</div>`;
+  }
+  function policyCell(e, pol, inline) {
+    const h = (e.hf || {}).policy;
+    if (h && isNum(h.v)) return hfCell(e, 'policy', inline);
+    // FRED 沒有該經濟體每日／每月政策利率：使用研究部記錄（須註明日期且不超過 35 日）
+    const age = pol.asof ? (Date.now() - new Date(pol.asof)) / 864e5 : Infinity;
+    if (pol.rate && /\d/.test(pol.rate) && age <= 35) return inline ? `${esc(pol.rate)}<span class="etf-sub">（研究部記錄 ${esc(pol.asof)}）</span>` : `${esc(pol.rate)}<div class="etf-sub">研究部 ${esc(pol.asof)}</div>`;
+    return '<span class="na">沒有數據</span>';
+  }
+
   function renderGlobalTab() {
     if (!S.d) return;
     const G = S.d.global;
     const imf = G.imf || {};
-    const years = imf.years || ['--', '--', '--'];
+    const years = imf.years || ['沒有數據', '沒有數據', '沒有數據'];
     const meta = G.outlook_meta || {};
-    $('global-asof-badge').textContent = `研究更新：${meta.as_of || '--'} · IMF：${imf.fetched || '待更新'}`;
+    $('global-asof-badge').textContent = `研究更新：${meta.as_of || '沒有數據'} · IMF：${imf.fetched || '待更新'}`;
     $('global-table-sub').textContent = `IMF WEO 預測年份：${years.join(' / ')}（${years[0]} 為實際/估算，其後為預測）`;
 
     const mk = G.markets || {};
@@ -1814,34 +1830,35 @@
     $('global-kpis').innerHTML = [
       kpi(`全球 GDP 增長 ${years[1]} → ${years[2]}`, `${pct(imfVal('WEOWORLD', 'gdp', 1), 1)} → ${pct(imfVal('WEOWORLD', 'gdp', 2), 1)}`, `已發展 ${pct(imfVal('ADVEC', 'gdp', 2), 1)} · 新興 ${pct(imfVal('OEMDC', 'gdp', 2), 1)}（${years[2]}）`),
       kpi(`全球通脹 ${years[1]} → ${years[2]}`, `${pct(imfVal('WEOWORLD', 'cpi', 1), 1)} → ${pct(imfVal('WEOWORLD', 'cpi', 2), 1)}`, 'IMF WEO'),
-      kpi('美元指數 DXY', isNum(q('DX-Y.NYB').last) ? q('DX-Y.NYB').last.toFixed(2) : '--', `YTD ${pct(q('DX-Y.NYB').ytd, 1, true)}`),
-      kpi('布蘭特原油', isNum(q('BZ=F').last) ? `US$${q('BZ=F').last.toFixed(2)}` : '--', `YTD ${pct(q('BZ=F').ytd, 1, true)} · 1年 ${pct(q('BZ=F').r1y, 1, true)}`),
-      kpi('黃金期貨', isNum(q('GC=F').last) ? `US$${Math.round(q('GC=F').last).toLocaleString('en-US')}` : '--', `YTD ${pct(q('GC=F').ytd, 1, true)}`),
-      kpi('美國 10 年期國債', isNum(q('^TNX').last) ? `${q('^TNX').last.toFixed(2)}%` : '--', `數據日期 ${q('^TNX').date || '--'}`),
+      kpi('美元指數 DXY', isNum(q('DX-Y.NYB').last) ? q('DX-Y.NYB').last.toFixed(2) : '沒有數據', `YTD ${pct(q('DX-Y.NYB').ytd, 1, true)}`),
+      kpi('布蘭特原油', isNum(q('BZ=F').last) ? `US$${q('BZ=F').last.toFixed(2)}` : '沒有數據', `YTD ${pct(q('BZ=F').ytd, 1, true)} · 1年 ${pct(q('BZ=F').r1y, 1, true)}`),
+      kpi('黃金期貨', isNum(q('GC=F').last) ? `US$${Math.round(q('GC=F').last).toLocaleString('en-US')}` : '沒有數據', `YTD ${pct(q('GC=F').ytd, 1, true)}`),
+      kpi('美國 10 年期國債', isNum(q('^TNX').last) ? `${q('^TNX').last.toFixed(2)}%` : '沒有數據', `數據日期 ${q('^TNX').date || '沒有數據'}`),
     ].join('');
 
     $('global-themes').innerHTML = (G.themes || []).map(t => `<div class="theme-card"><h4>${esc(t.title)}</h4><p>${esc(t.text)}</p></div>`).join('');
 
     // Table
     $('global-head').innerHTML = `<tr><th>經濟體</th><th>宏觀信號</th>
-      <th class="num">GDP ${years[0]}</th><th class="num">GDP ${years[1]}</th><th class="num">GDP ${years[2]}F</th>
-      <th class="num">CPI ${years[1]}</th><th class="num">CPI ${years[2]}F</th><th class="num">失業率 ${years[1]}</th>
-      <th class="num">政府債務/GDP</th><th>政策利率</th><th class="num">股指 YTD</th><th class="num">本幣兌美元 YTD</th></tr>`;
+      <th class="num">GDP ${years[1]}</th><th class="num">GDP ${years[2]}F</th>
+      <th class="num">CPI 最新</th><th class="num">CPI ${years[2]}F</th><th class="num">失業率 最新</th>
+      <th class="num">政策利率</th><th class="num">10 年期國債</th>
+      <th class="num">政府債務/GDP</th><th class="num">股指 YTD</th><th class="num">本幣兌美元 YTD</th></tr>`;
     const O = G.outlook || {};
     $('global-body').innerHTML = (G.economies || []).map(e => {
       const o = O[e.code] || {};
       const pol = o.policy || {};
       return `<tr data-code="${e.code}" class="clickable">
         <td><strong>${e.flag || ''} ${esc(e.zh)}</strong></td>
-        <td>${o.signal ? `<span class="badge ${SIGNAL_CLASS[o.signal] || 'badge-gold'}">${esc(o.signal)}</span>` : '--'}</td>
-        <td class="num">${pct(imfVal(e.code, 'gdp', 0), 1)}</td>
+        <td>${o.signal ? `<span class="badge ${SIGNAL_CLASS[o.signal] || 'badge-gold'}">${esc(o.signal)}</span>` : '沒有數據'}</td>
         <td class="num"><strong>${pct(imfVal(e.code, 'gdp', 1), 1)}</strong></td>
         <td class="num ${cls((imfVal(e.code, 'gdp', 2) ?? 0) - (imfVal(e.code, 'gdp', 1) ?? 0))}">${pct(imfVal(e.code, 'gdp', 2), 1)}</td>
-        <td class="num">${pct(imfVal(e.code, 'cpi', 1), 1)}</td>
+        <td class="num">${hfCell(e, 'cpi')}</td>
         <td class="num">${pct(imfVal(e.code, 'cpi', 2), 1)}</td>
-        <td class="num">${pct(imfVal(e.code, 'unemp', 1), 1)}</td>
+        <td class="num">${hfCell(e, 'unemp')}</td>
+        <td class="num">${policyCell(e, pol)}</td>
+        <td class="num">${hfCell(e, 'y10')}</td>
         <td class="num">${pct(imfVal(e.code, 'debt', 1), 0)}</td>
-        <td>${esc(pol.rate || '--')}<div class="etf-sub">${esc(pol.asof || '')}</div></td>
         <td class="num ${cls(e.idx_q && e.idx_q.ytd)}">${pct(e.idx_q && e.idx_q.ytd, 1, true)}<div class="etf-sub">${esc(e.index_name || '')}</div></td>
         <td class="num ${cls(e.ccy_ytd_vs_usd)}">${e.fx ? pct(e.ccy_ytd_vs_usd, 1, true) : '掛鈎/本幣'}</td>
       </tr>`;
@@ -1885,7 +1902,9 @@
             <div class="etf-sub">GDP ${years[1]} ${pct(imfVal(e.code, 'gdp', 1), 1)} → ${years[2]}F ${pct(imfVal(e.code, 'gdp', 2), 1)} · CPI ${years[2]}F ${pct(imfVal(e.code, 'cpi', 2), 1)}</div></div>
           ${o.signal ? `<span class="badge ${SIGNAL_CLASS[o.signal] || 'badge-gold'}">${esc(o.signal)}</span>` : ''}
         </div>
-        <div class="econ-policy"><strong>${esc(pol.name || '政策利率')}：${esc(pol.rate || '--')}</strong>（${esc(pol.asof || '--')}）<div>${esc(pol.note || '')}</div></div>
+        <div class="econ-policy"><strong>${esc(pol.name || '政策利率')}：${policyCell(e, pol, true)}</strong>
+          <div class="econ-hf">最新數據：CPI 按年 ${hfCell(e, 'cpi', true)} · 失業率 ${hfCell(e, 'unemp', true)} · 10 年期國債 ${hfCell(e, 'y10', true)}</div>
+          <div>${esc(pol.note || '')}</div></div>
         <div class="econ-cols">
           <div><h4 class="h-issue">目前面臨的問題</h4>${list(o.current)}</div>
           <div><h4 class="h-risk">未來 12 個月風險</h4>${list(o.risks)}</div>

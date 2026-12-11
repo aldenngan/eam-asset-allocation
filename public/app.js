@@ -156,13 +156,13 @@
   // Formatting Utilities
   // =========================================================================
   function fmtPct(v, digits = 2, showPlus = false) {
-    if (v === null || v === undefined || Number.isNaN(v)) return '--';
+    if (v === null || v === undefined || Number.isNaN(v)) return '沒有數據';
     const sign = showPlus && v > 0 ? '+' : '';
     return `${sign}${v.toFixed(digits)}%`;
   }
 
   function fmtMoney(v, ccy = state.currency) {
-    if (v === null || v === undefined || Number.isNaN(v)) return '--';
+    if (v === null || v === undefined || Number.isNaN(v)) return '沒有數據';
     const abs = Math.abs(v);
     const sign = v < 0 ? '-' : '';
     const prefix = ccy === 'HKD' ? 'HK$' : 'US$';
@@ -713,7 +713,7 @@
       } else if (it.extra) {
         chgHtml = `<span class="ticker-chg flat">${it.extra}</span>`;
       }
-      return `<div class="ticker-item"><span class="ticker-label">${it.label}</span><span class="ticker-val">${it.val ?? '--'}</span>${chgHtml}</div>`;
+      return `<div class="ticker-item"><span class="ticker-label">${it.label}</span><span class="ticker-val">${it.val ?? '沒有數據'}</span>${chgHtml}</div>`;
     }).join('');
   }
 
@@ -1186,7 +1186,7 @@
           <td><strong>${indicatorNameMap[r.indicator] || r.indicator}</strong></td>
           ${r.median.map((val, idx) => `
             <td class="num">
-              <strong>${val ? val + '%' : '--'}</strong>
+              <strong>${val ? val + '%' : '沒有數據'}</strong>
               ${r.central_tendency?.[idx] ? `<div style="font-size:0.68rem; color:var(--ink-muted);">${r.central_tendency[idx]}</div>` : ''}
             </td>
           `).join('')}
@@ -1204,7 +1204,7 @@
       document.getElementById('fomc-sep-tbody').innerHTML = fallbackRows.map(([lbl, arr]) => `
         <tr>
           <td><strong>${lbl}</strong></td>
-          ${arr.map(v => `<td class="num"><strong>${v !== null && v !== undefined ? v.toFixed(1) + '%' : '--'}</strong></td>`).join('')}
+          ${arr.map(v => `<td class="num"><strong>${v !== null && v !== undefined ? v.toFixed(1) + '%' : '沒有數據'}</strong></td>`).join('')}
         </tr>
       `).join('');
     }

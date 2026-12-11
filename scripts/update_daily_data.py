@@ -126,10 +126,13 @@ HIST_SP500_TR_ANNUAL = {
 # NASDAQ Composite annual % (1975-1984; spliced to live ^IXIC from 1985-01)
 HIST_NASDAQ_ANNUAL = {
     1975: 29.76, 1976: 26.10, 1977: 7.33, 1978: 12.31, 1979: 28.11,
-    1980: 33.88, 1981: -3.21, 1982: 18.67, 1983: 19.87, 1984: -11.24,
+    1980: 33.88, 1981: -3.21, 1982: 18.67, 1983: 19.87, 1984: -11.22,
 }
 
 # MSCI EAFE Total Return (USD) annual % (1975-2001; spliced to live EFA from 2001-09)
+# 納斯達克綜合指數 1984 年收市（247.35），用於計算 1985-01 月度回報（Yahoo 月度數據由 1985-01 開始，缺上月收市價）
+NASDAQ_CLOSE_1984 = 247.35
+
 HIST_MSCI_EAFE_ANNUAL = {
     1975: 35.40, 1976: 2.54, 1977: 18.06, 1978: 32.63, 1979: 4.76,
     1980: 22.58, 1981: -2.28, 1982: -1.86, 1983: 23.69, 1984: 7.38,
@@ -677,7 +680,9 @@ def build_monthly_returns(
         out: Dict[str, float] = {}
         for yr, ann_pct in annual_map.items():
             yms = [f"{yr:04d}-{m:02d}" for m in range(1, 13)]
-            drvs = [driver_map.get(ym, 0.0) for ym in yms]
+            # 只有年度公開數據的年份：按幾何平均平均攤分到 12 個月，不虛構月度波動
+            # （因此該段時期的月度波幅及最大回撤會被低估，網頁「數據覆蓋」表有標示）
+            drvs = [0.0] * 12
             m_rets = distribute_annual_return(ann_pct, drvs, driver_scale=scale)
             for ym, r in zip(yms, m_rets):
                 out[ym] = r
@@ -685,15 +690,48 @@ def build_monthly_returns(
 
     # 4) US Core Equity (^SP500TR from 1988-02; ^GSPC + div yield 1985-02..1988-01; historical S&P TR 1975..1985-01)
     sp_hist = expand_annual_table(HIST_SP500_TR_ANNUAL, macro_driver, scale=0.022)
+    # ^GSPC 月度價格回報 + 股息：股息按該年「公開總回報 − 價格回報」的差額平均攤分（全部來自真實數據，不作假設）
+    gspc_tr: Dict[str, float] = {}
+    for yr, tr in HIST_SP500_TR_ANNUAL.items():
+        yms = [f"{yr:04d}-{m:02d}" for m in range(1, 13)]
+        have = [ym for ym in yms if ym in r_gspc and ym not in r_sp500tr]
+        if not have:
+            continue
+        missing = [ym for ym in yms if ym not in r_gspc and ym not in r_sp500tr]
+        target = 1.0 + tr / 100.0
+        if missing:
+            # 缺少的月份（例如 1985-01 無上月收市價）：以年度總回報與已知月份的差額補足，其餘月份只用價格回報
+            prod = 1.0
+            for ym in have:
+                prod *= 1.0 + r_gspc[ym]
+            resid = (target / prod) ** (1.0 / len(missing)) - 1.0
+            for ym in have:
+                gspc_tr[ym] = r_gspc[ym]
+            for ym in missing:
+                gspc_tr[ym] = resid
+        else:
+            lo, hi = -0.05, 0.05
+            for _ in range(60):
+                mid = (lo + hi) / 2
+                prod = 1.0
+                for ym in have:
+                    prod *= 1.0 + r_gspc[ym] + mid
+                if prod > target:
+                    hi = mid
+                else:
+                    lo = mid
+            for ym in have:
+                gspc_tr[ym] = r_gspc[ym] + (lo + hi) / 2
     us_eq_ret: Dict[str, float] = {}
     for ym in months:
         if ym in r_sp500tr:
             us_eq_ret[ym] = r_sp500tr[ym]
-        elif ym in r_gspc:
-            # S&P 500 dividend yield in 1985-1987 averaged ~3.6%/yr (~0.30%/mo)
-            us_eq_ret[ym] = r_gspc[ym] + 0.0030
+        elif ym in gspc_tr:
+            us_eq_ret[ym] = gspc_tr[ym]
+        elif ym in sp_hist:
+            us_eq_ret[ym] = sp_hist[ym]
         else:
-            us_eq_ret[ym] = sp_hist.get(ym, 0.007)
+            raise RuntimeError(f"No US equity data for {ym}")
 
     # 5) US Tech & Growth (^IXIC from 1985-02; historical NASDAQ 1975..1985-01)
     nq_hist = expand_annual_table(HIST_NASDAQ_ANNUAL, macro_driver, scale=0.028)
@@ -701,8 +739,15 @@ def build_monthly_returns(
     for ym in months:
         if ym in r_ixic:
             us_tech_ret[ym] = r_ixic[ym]
+        elif ym in nq_hist:
+            us_tech_ret[ym] = nq_hist[ym]
+        elif ym == "1985-01":
+            first_close = yahoo["^IXIC"]["monthly_adj"].get("1985-01")
+            if not first_close:
+                raise RuntimeError("No NASDAQ data for 1985-01")
+            us_tech_ret[ym] = first_close / NASDAQ_CLOSE_1984 - 1.0
         else:
-            us_tech_ret[ym] = nq_hist.get(ym, 0.009)
+            raise RuntimeError(f"No NASDAQ data for {ym}")
 
     # 6) HK & International Equities (70% EFA/MSCI EAFE + 30% HSI)
     eafe_hist = expand_annual_table(HIST_MSCI_EAFE_ANNUAL, {ym: us_eq_ret[ym] for ym in months}, scale=0.55)
@@ -749,7 +794,7 @@ def build_monthly_returns(
         if ym in r_gc:
             gold_ret[ym] = r_gc[ym]
         else:
-            gold_ret[ym] = gold_hist.get(ym, 0.004)
+            gold_ret[ym] = gold_hist[ym]
 
     # 9) REITs & Infrastructure (VNQ from 2004-10; FTSE NAREIT All Equity 1975-2004)
     reit_driver = {ym: 0.55 * us_eq_ret[ym] + 0.45 * ig_bond_ret[ym] for ym in months}
@@ -759,7 +804,7 @@ def build_monthly_returns(
         if ym in r_vnq:
             reits_ret[ym] = r_vnq[ym]
         else:
-            reits_ret[ym] = reit_hist.get(ym, 0.007)
+            reits_ret[ym] = reit_hist[ym]
 
     return {
         "us_eq": us_eq_ret,
@@ -787,6 +832,31 @@ FEATURE_DEFS = [
     ("credit_spread", "BAA-10Y 企業信用利差 (%)"),
     ("gdp_yoy", "實質 GDP 同比增長 (%)"),
 ]
+
+
+def build_data_coverage(yahoo: Dict[str, Dict[str, Any]], months: List[str]) -> List[Dict[str, str]]:
+    """列出每個資產類別各時期所用數據的性質，供網頁如實披露。"""
+    def first(t: str) -> str:
+        ks = sorted((yahoo.get(t) or {}).get("monthly_adj", {}).keys())
+        return ks[1] if len(ks) > 1 else "—"
+    s0, e0 = months[0], months[-1]
+    return [
+        {"asset": "美股核心", "real": f"{first('^SP500TR')} 起：標普500總回報指數月度數據（Yahoo ^SP500TR）；1985-01 至 1987-12：標普500月度價格 + 該年公開總回報與價格回報差額（股息）",
+         "annual": f"{s0} 至 1984-12：標普500年度總回報（公開數據），平均攤分至各月", "model": ""},
+        {"asset": "美國科技/增長", "real": f"{first('^IXIC')} 起：納斯達克綜合指數月度數據（價格指數，未計股息）",
+         "annual": f"{s0} 至 1984-12：納斯達克年度回報，平均攤分至各月", "model": ""},
+        {"asset": "港股/國際股（70% EAFE + 30% 恒指）", "real": f"EAFE：{first('EFA')} 起 EFA 月度數據；恒指：{first('^HSI')} 起月度數據（價格指數）",
+         "annual": "EAFE 於 EFA 上市前、恒指於 1986-11 前：年度回報平均攤分至各月", "model": ""},
+        {"asset": "投資級債", "real": f"{first('AGG')} 起：AGG 月度總回報", "annual": "",
+         "model": f"{s0} 起至 AGG 上市前：以 FRED 10 年／2 年國債及 BAA 企業債收益率按存續期計算"},
+        {"asset": "美國長債", "real": f"{first('TLT')} 起：TLT 月度總回報", "annual": "",
+         "model": f"{s0} 起至 TLT 上市前：以 FRED 10 年期國債收益率按存續期（約 13 年）計算"},
+        {"asset": "高收益/多元收益", "real": f"{first('HYG')} 起：HYG 月度總回報", "annual": "",
+         "model": f"{s0} 起至 HYG 上市前：以 FRED BAA 收益率按存續期計算（80%）＋ 20% 美股"},
+        {"asset": "黃金", "real": f"{first('GC=F')} 起：COMEX 黃金期貨月度數據", "annual": f"{s0} 至 2000：LBMA 年末金價計算的年度回報，平均攤分至各月", "model": ""},
+        {"asset": "房地產信託", "real": f"{first('VNQ')} 起：VNQ 月度總回報", "annual": f"{s0} 至 VNQ 上市前：FTSE NAREIT 全股權 REITs 年度總回報，平均攤分至各月", "model": ""},
+        {"asset": "現金", "real": f"{s0} 至 {e0}：FRED 3 個月國庫券收益率（TB3MS）按月計息", "annual": "", "model": ""},
+    ]
 
 
 def label_historical_era(ym: str) -> str:
@@ -1326,6 +1396,7 @@ def main() -> int:
             "total_months": len(months),
             "total_years": round(len(months) / 12.0, 1),
             "usd_hkd_peg": 7.78,
+            "data_coverage": build_data_coverage(yahoo_data, months),
             "sources": {
                 "fred_series": FRED_SERIES,
                 "yahoo_tickers": YAHOO_TICKERS,

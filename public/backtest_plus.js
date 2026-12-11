@@ -6,7 +6,7 @@
   'use strict';
   const $ = id => document.getElementById(id);
   const isNum = v => typeof v === 'number' && Number.isFinite(v);
-  const pct = (v, d = 1, plus = false) => (isNum(v) ? `${plus && v > 0 ? '+' : ''}${v.toFixed(d)}%` : '--');
+  const pct = (v, d = 1, plus = false) => (isNum(v) ? `${plus && v > 0 ? '+' : ''}${v.toFixed(d)}%` : '沒有數據');
   const cls = v => (isNum(v) ? (v > 0 ? 'pos' : v < 0 ? 'neg' : '') : '');
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const font = { family: "'Inter','Noto Sans TC',sans-serif", size: 11 };
@@ -195,7 +195,15 @@
 
     const full = stats(rP), full64 = stats(r64), fullSp = stats(rSp);
 
-    host.innerHTML = `
+    const cov = ((st.data.metadata || {}).data_coverage) || [];
+    const covHtml = cov.length ? `
+      <div class="card" style="margin-top:18px;">
+        <div class="card-title-row"><div><h3 class="card-title">數據來源與覆蓋（如實披露）</h3>
+          <div class="card-subtitle">50 年回測並非所有時期都有真實月度數據。下表列出每類資產在各時期所用數據的性質：「年度數據平均攤分」的時期沒有真實月度波動，該段時間的月度波幅及最大回撤會被低估；「收益率計算」為按官方收益率及存續期推算的債券回報。</div></div></div>
+        <div class="table-scroll"><table class="data-table"><thead><tr><th>資產類別</th><th>真實月度數據</th><th>年度數據平均攤分</th><th>收益率計算</th></tr></thead>
+        <tbody>${cov.map(c => `<tr><td><strong>${esc(c.asset)}</strong></td><td>${esc(c.real || '—')}</td><td>${esc(c.annual || '—')}</td><td>${esc(c.model || '—')}</td></tr>`).join('')}</tbody></table></div>
+      </div>` : '';
+    host.innerHTML = covHtml + `
       <div class="card" style="margin-top:18px;">
         <div class="card-title-row"><div><h3 class="card-title">深度分析 ①：組合映射與 50 年總覽</h3>
           <div class="card-subtitle">分頁 01 的 ETF 組合按配置部分映射至 9 大資產類別（如高息／備兌股 = 65% 美股 + 35% 多元收益；短中期國債 = 40% 現金 + 60% 投資級債），以 ${months[0]} 至 ${months[months.length - 1]} 月度總回報回測（每月再平衡）。</div></div></div>
