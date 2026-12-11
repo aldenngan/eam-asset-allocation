@@ -305,8 +305,12 @@ def fetch_yahoo_ticker(ticker: str) -> Dict[str, Any]:
 
     monthly_adj: Dict[str, float] = {}
     monthly_close: Dict[str, float] = {}
+    # 以交易所本地時間判斷月份（例如恒指月度數據時間戳為香港時間午夜 = UTC 前一日 16:00，直接用 UTC 會錯配月份）
+    gmtoff = int(meta.get("gmtoffset") or 0)
     for idx, ts in enumerate(timestamps):
-        dt = datetime.fromtimestamp(ts, timezone.utc)
+        dt = datetime.fromtimestamp(ts + gmtoff, timezone.utc)
+        if dt.day > 20:  # 月度 K 線應在月初；落在上月月尾代表時區偏移，歸入下一個月
+            dt = dt + timedelta(days=12)
         ym = dt.strftime("%Y-%m")
         c = closes[idx] if idx < len(closes) else None
         a = adjcloses[idx] if idx < len(adjcloses) else None
@@ -315,6 +319,37 @@ def fetch_yahoo_ticker(ticker: str) -> Dict[str, Any]:
         val = a if (a is not None and not math.isnan(a) and a > 0) else c
         if val is not None and not math.isnan(val) and val > 0:
             monthly_adj[ym] = float(val)
+
+    # 數據源月度數據偶有缺月（例如 GC=F 2000–2004 年）：以日線每月最後一個交易日收市價補回缺月（真實數據）
+    try:
+        dd_raw = curl_fetch(f"https://query1.finance.yahoo.com/v8/finance/chart/{enc}?period1={p1}&period2={p2}&interval=1d",
+                            user_agent=BROWSER_UA, retries=2, timeout=60)
+        dd = json.loads(dd_raw)["chart"]["result"][0]
+        d_ts_all = dd.get("timestamp", []) or []
+        d_q = (dd.get("indicators", {}).get("quote") or [{}])[0].get("close", []) or []
+        d_a = ((dd.get("indicators", {}).get("adjclose") or [{}])[0] or {}).get("adjclose", []) or []
+        d_off = int((dd.get("meta") or {}).get("gmtoffset") or gmtoff)
+        last_in_month: Dict[str, Tuple[float, float]] = {}
+        for i, ts in enumerate(d_ts_all):
+            c = d_q[i] if i < len(d_q) else None
+            a = d_a[i] if i < len(d_a) else None
+            v = a if (a is not None and a > 0) else c
+            if v is None or c is None or v <= 0:
+                continue
+            ym = datetime.fromtimestamp(ts + d_off, timezone.utc).strftime("%Y-%m")
+            last_in_month[ym] = (float(c), float(v))
+        if monthly_adj:
+            first_ym, last_ym = min(monthly_adj), max(monthly_adj)
+            filled = 0
+            for ym, (c, v) in last_in_month.items():
+                if first_ym <= ym <= last_ym and ym not in monthly_adj:
+                    monthly_adj[ym] = v
+                    monthly_close[ym] = c
+                    filled += 1
+            if filled:
+                print(f"[YAHOO] {ticker}: filled {filled} missing months from daily closes")
+    except Exception as exc:  # noqa: BLE001
+        print(f"[WARN] {ticker} daily gap-fill failed: {exc}", file=sys.stderr)
 
     # Also grab 5d daily for accurate latest change % and exact trade date
     daily_url = f"https://query1.finance.yahoo.com/v8/finance/chart/{enc}?range=1mo&interval=1d"
@@ -603,6 +638,10 @@ def build_monthly_returns(
         keys = sorted(adj.keys())
         rets: Dict[str, float] = {}
         for i in range(1, len(keys)):
+            y0, m0 = map(int, keys[i - 1].split("-"))
+            y1, m1 = map(int, keys[i].split("-"))
+            if (y1 * 12 + m1) - (y0 * 12 + m0) != 1:
+                continue  # 非相連月份：不把兩個月的變幅當作一個月
             p0, p1 = adj[keys[i - 1]], adj[keys[i]]
             if p0 > 0 and p1 > 0:
                 rets[keys[i]] = p1 / p0 - 1.0
