@@ -291,7 +291,12 @@ def etf_stats(meta_u: Dict[str, Any]) -> Dict[str, Any]:
         freq = "週派"
     # 異常派息率（數據源單位錯誤等）：備兌策略以外 >15%、或任何 >40% 視為待核實
     is_cc = meta_u.get("cat") == "covered_call" or meta_u.get("sub") in ("美股類", "港股類")
-    if (ttm_yield > 15 and not is_cc) or ttm_yield > 60:
+    is_struct_inc = meta_u.get("cat") == "structured" and meta_u.get("sub") == "單一股票期權收益"
+    if is_struct_inc:
+        if ttm_yield > 250:
+            yld_note = f"數據源派息率 {ttm_yield:.1f}% 異常，待核實"
+            ttm_yield = None
+    elif (ttm_yield > 15 and not is_cc and meta_u.get("cat") != "structured") or ttm_yield > 60:
         yld_note = f"數據源派息率 {ttm_yield:.1f}% 異常，待核實"
         ttm_yield = None
     last_div = div_list[-1] if div_list else None

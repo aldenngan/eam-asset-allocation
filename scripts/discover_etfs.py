@@ -4,8 +4,8 @@
 
 1. 發掘新 ETF
    - 美股：Yahoo Finance lookup（按熱度排序的 ETF 清單 + 主題關鍵字），只取美國交易所、無後綴代號
-   - 港股：掃描港股 ETF 代號區間（2800-2849、3000-3199、3400-3499）
-2. 篩選：排除槓桿／反向、單一股票、緩衝／結構性、波動率產品；
+   - 港股：掃描港股 ETF 代號區間（2800-2849、3000-3199、3400-3599）及槓桿反向產品（7200-7799）
+2. 篩選：槓桿／反向、單一股票、期權收益、緩衝型及波動率產品歸入「槓桿/反向/結構性」類別（另設名額）；
    新上市（15 個月內）且流動性足夠（美股 20 日均成交額 ≥ US$3M；港股 ≥ US$0.2M），
    或已上市但成交額大（美股 ≥ US$25M、港股 ≥ US$2M）而 ETF 庫未收錄
 3. 按英文名稱關鍵字自動分類（類別／子類別／配置部分）；無法可靠分類的（如一般債券基金）只記錄、不加入
@@ -32,6 +32,8 @@ HKD_PER_USD = 7.8
 MAX_NEW_US = 20       # 每月最多納入新上市美股 ETF
 MAX_NEW_HK = 10       # 每月最多納入新上市港股 ETF
 MAX_ESTABLISHED = 10  # 每月最多補入已上市但未收錄的大型 ETF
+MAX_STRUCT_US = 15    # 每月最多納入美股槓桿/反向/結構性產品
+MAX_STRUCT_HK = 10    # 每月最多納入港股槓桿及反向產品
 
 KEYWORDS = [
     "ETF", "semiconductor", "memory", "artificial intelligence", "AI", "robotics", "humanoid", "data center",
@@ -42,14 +44,39 @@ KEYWORDS = [
     "emerging", "latin america", "vietnam", "saudi", "nasdaq 100", "S&P 500", "equal weight", "momentum", "small cap",
 ]
 
-EXCLUDE = re.compile(
-    r"\b(2x|3x|4x|1\.5x|1\.25x|1\.75x|2\.5x|-1x|-2x|-3x)\b|ultra|\bbull\b|\bbear\b|inverse|leverag|daily|\bshort\b|"
-    r"double|triple|\bvix\b|volatility|option income strategy|weeklypay|yieldmax|buffer|defined outcome|\bfloor\b|"
-    r"hedged equity|futures strategy|boosted|autocall|single stock|0dte|target outcome|accelerat|max(imum)? protection|structured|trust units|"
-    r"\b(nvda|tsla|aapl|msft|amzn|meta|goog|googl|amd|mstr|coin|pltr|avgo|smci|hood|nflx|mu|tsm|arm|crwv|rddt|ionq|"
-    r"rgti|oklo|hims|sofi|baba|uber|shop|net|snow|crcl|brk)\b",
-    re.I,
-)
+# 槓桿／反向、單一股票、期權收益、緩衝型等結構性產品：獨立歸入「槓桿/反向/結構性」類別
+STRUCT_LEV = re.compile(r"(\d(?:\.\d+)?)\s*x\b|ultrapro|ultrashort|\bultra\b|\bbull\b|\bbear\b|inverse|leverag|daily target|\bdaily\b.*\b(long|short)\b", re.I)
+STRUCT_INCOME = re.compile(r"option income strategy|weeklypay|yieldmax|\bincome blast\b", re.I)
+STRUCT_BUFFER = re.compile(r"buffer|defined (outcome|protection|wealth)|target outcome|\bfloor\b|hedged equity|autocall|max(imum)? protection|accelerat", re.I)
+STRUCT_VOL = re.compile(r"\bvix\b|volatility", re.I)
+INDEX_WORDS = re.compile(r"s&p|nasdaq|qqq|dow|russell|small cap|semiconductor|technology|financial|biotech|health|energy|oil|gas|gold|silver|miners|"
+                         r"real estate|treasury|bond|china|ftse|csi|hang seng|nikkei|kospi|bitcoin|ether|crypto|index|sector|msci|emerging|chinext|"
+                         r"natural gas|crude|copper|homebuild|regional bank|aerospace|retail|transport|utilities|industrial", re.I)
+SHORTISH = re.compile(r"\bbear\b|\bshort\b|inverse|-\d", re.I)
+
+
+def classify_structured(name: str):
+    n = re.sub(r"ultra[- ]short(-term)?(?! (s&p|qqq|dow|russell|20))", "", name.lower())
+    if STRUCT_VOL.search(n):
+        return "波動率", None
+    if STRUCT_INCOME.search(n):
+        return "單一股票期權收益", None
+    if STRUCT_BUFFER.search(n):
+        return "緩衝/界定回報", None
+    if STRUCT_LEV.search(n) or re.search(r"\bshort (s&p|qqq|dow|russell|msci|bitcoin|ether|20\+|7-10|high yield|ftse|financ|real estate)", n):
+        m = re.search(r"(\d(?:\.\d+)?)\s*x\b", n)
+        lev = float(m.group(1)) if m else (3.0 if "ultrapro" in n else 2.0 if ("ultra" in n or "ultrashort" in n) else 1.0)
+        if SHORTISH.search(n) or "ultrashort" in n:
+            lev = -abs(lev)
+        if re.search(r"treasury|bond|gold|silver|oil|crude|gas|bitcoin|ether|crypto|commodit", n) and not re.search(r"miners", n):
+            sub = "債券/商品/加密槓桿"
+        elif INDEX_WORDS.search(n):
+            sub = "指數槓桿/反向"
+        else:
+            sub = "單一股票槓桿/反向"
+        return sub, (int(lev) if lev == int(lev) else lev)
+    return None
+
 
 # (正則, 類別, 子類別, 配置部分)；由上而下，第一個符合即用
 RULES_US = [
@@ -212,13 +239,17 @@ def main():
             elif s.endswith(".HK"):
                 cands.setdefault(s, "HK")
         time.sleep(0.4)
-    for c in list(range(2800, 2850)) + list(range(3000, 3200)) + list(range(3400, 3500)):
+    for c in list(range(2800, 2850)) + list(range(3000, 3200)) + list(range(3400, 3600)) + list(range(7200, 7800)):
         cands.setdefault(f"{c:04d}.HK", "HK")
     new = [s for s in cands if s not in have]
     print(f"[DISCOVER] {len(cands)} candidates, {len(new)} not in universe")
 
     # ---- 2. 篩選及分類 ----
-    added, review = [], []
+    added, review, structs = [], [], []
+
+    def item_inc(m):
+        return datetime.fromtimestamp(m["first"], HKT).strftime("%Y-%m") if m["first"] else None
+
     for s in new:
         m = chart_meta(s)
         time.sleep(0.25)
@@ -226,8 +257,7 @@ def main():
             continue
         mkt = cands[s]
         name = m["name"]
-        if EXCLUDE.search(name):
-            continue
+        st = classify_structured(name)
         age_m = (now_ts - m["first"]) / (30.44 * 86400) if m["first"] else 999
         adv = m["adv_usd"]
         if mkt == "US":
@@ -235,6 +265,15 @@ def main():
         else:
             ok = (age_m <= 15 and adv >= 0.2e6) or adv >= 2e6
         if not ok:
+            continue
+        if st:
+            sub_s, lev = st
+            e = {"t": s, "m": mkt, "cat": "structured", "sub": sub_s, "zh": short_name(name),
+                 "sleeve": "us_tech" if re.search(r"nasdaq|qqq|semicon|tech", name, re.I) else ("intl_eq" if mkt == "HK" else "us_eq"),
+                 "auto": True, "added": now.strftime("%Y-%m-%d"), "inception": item_inc(m)}
+            if lev is not None:
+                e["lev"] = lev
+            structs.append((e, adv, age_m <= 15))
             continue
         cls = classify(name, RULES_US if mkt == "US" else RULES_HK, mkt)
         item = {"t": s, "name": name, "adv_usd": round(adv), "inception": datetime.fromtimestamp(m["first"], HKT).strftime("%Y-%m") if m["first"] else None}
@@ -251,7 +290,9 @@ def main():
     f_hk = [x for x in fresh if x[0]["m"] == "HK"]
     overflow = [{"t": e["t"], "name": e["zh"], "adv_usd": round(a)} for e, a, _ in f_us[MAX_NEW_US:] + f_hk[MAX_NEW_HK:] + estab[MAX_ESTABLISHED:]]
     print(f"[DISCOVER] new listings passing filters: {[(e['t'], e['zh'], round(a / 1e6, 1)) for e, a, _ in fresh]}")
-    added = [e for e, _, _ in f_us[:MAX_NEW_US] + f_hk[:MAX_NEW_HK] + estab[:MAX_ESTABLISHED]]
+    s_us = sorted([x for x in structs if x[0]["m"] == "US"], key=lambda x: (not x[2], -x[1]))
+    s_hk = sorted([x for x in structs if x[0]["m"] == "HK"], key=lambda x: (not x[2], -x[1]))
+    added = [e for e, _, _ in f_us[:MAX_NEW_US] + f_hk[:MAX_NEW_HK] + estab[:MAX_ESTABLISHED] + s_us[:MAX_STRUCT_US] + s_hk[:MAX_STRUCT_HK]]
     for e in added:
         e.pop("inception", None)
 

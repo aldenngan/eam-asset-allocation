@@ -7,7 +7,8 @@
 "covered_call": "指數備兌(Covered Call)",
 "dividend_income": "派息/收益",
 "commodity": "商品",
-"ust_cash": "美國國債/現金"
+"ust_cash": "美國國債/現金",
+"structured": "槓桿/反向/結構性"
 },
 "etfs": [
 {
@@ -3234,6 +3235,1125 @@
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
+},
+{
+"t": "TQQQ",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "納指100 3倍做多",
+"sleeve": "us_tech",
+"lev": 3
+},
+{
+"t": "SQQQ",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "納指100 3倍做空",
+"sleeve": "us_tech",
+"lev": -3
+},
+{
+"t": "QLD",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "納指100 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "QID",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "納指100 2倍做空",
+"sleeve": "us_tech",
+"lev": -2
+},
+{
+"t": "PSQ",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "納指100 1倍做空",
+"sleeve": "us_tech",
+"lev": -1
+},
+{
+"t": "SPXL",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "標普500 3倍做多（Direxion）",
+"sleeve": "us_eq",
+"lev": 3
+},
+{
+"t": "SPXS",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "標普500 3倍做空（Direxion）",
+"sleeve": "us_eq",
+"lev": -3
+},
+{
+"t": "UPRO",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "標普500 3倍做多（ProShares）",
+"sleeve": "us_eq",
+"lev": 3
+},
+{
+"t": "SPXU",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "標普500 3倍做空（ProShares）",
+"sleeve": "us_eq",
+"lev": -3
+},
+{
+"t": "SSO",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "標普500 2倍做多",
+"sleeve": "us_eq",
+"lev": 2
+},
+{
+"t": "SDS",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "標普500 2倍做空",
+"sleeve": "us_eq",
+"lev": -2
+},
+{
+"t": "SH",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "標普500 1倍做空",
+"sleeve": "us_eq",
+"lev": -1
+},
+{
+"t": "UDOW",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "道指 3倍做多",
+"sleeve": "us_eq",
+"lev": 3
+},
+{
+"t": "SDOW",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "道指 3倍做空",
+"sleeve": "us_eq",
+"lev": -3
+},
+{
+"t": "TNA",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "羅素2000 3倍做多",
+"sleeve": "us_eq",
+"lev": 3
+},
+{
+"t": "TZA",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "羅素2000 3倍做空",
+"sleeve": "us_eq",
+"lev": -3
+},
+{
+"t": "SOXL",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "半導體 3倍做多",
+"sleeve": "us_tech",
+"lev": 3
+},
+{
+"t": "SOXS",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "半導體 3倍做空",
+"sleeve": "us_tech",
+"lev": -3
+},
+{
+"t": "USD",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "半導體 2倍做多（ProShares）",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "TECL",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "科技板塊 3倍做多",
+"sleeve": "us_tech",
+"lev": 3
+},
+{
+"t": "TECS",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "科技板塊 3倍做空",
+"sleeve": "us_tech",
+"lev": -3
+},
+{
+"t": "FAS",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "金融板塊 3倍做多",
+"sleeve": "us_eq",
+"lev": 3
+},
+{
+"t": "FAZ",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "金融板塊 3倍做空",
+"sleeve": "us_eq",
+"lev": -3
+},
+{
+"t": "LABU",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "生物科技 3倍做多",
+"sleeve": "us_eq",
+"lev": 3
+},
+{
+"t": "LABD",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "生物科技 3倍做空",
+"sleeve": "us_eq",
+"lev": -3
+},
+{
+"t": "CURE",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "醫療板塊 3倍做多",
+"sleeve": "us_eq",
+"lev": 3
+},
+{
+"t": "ERX",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "能源板塊 2倍做多",
+"sleeve": "us_eq",
+"lev": 2
+},
+{
+"t": "GUSH",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "油氣勘探 2倍做多",
+"sleeve": "us_eq",
+"lev": 2
+},
+{
+"t": "DRN",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "房地產 3倍做多",
+"sleeve": "reits",
+"lev": 3
+},
+{
+"t": "NUGT",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "金礦股 2倍做多",
+"sleeve": "gold",
+"lev": 2
+},
+{
+"t": "DUST",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "金礦股 2倍做空",
+"sleeve": "gold",
+"lev": -2
+},
+{
+"t": "JNUG",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "初級金礦股 2倍做多",
+"sleeve": "gold",
+"lev": 2
+},
+{
+"t": "YINN",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "富時中國50 3倍做多",
+"sleeve": "intl_eq",
+"lev": 3
+},
+{
+"t": "YANG",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "富時中國50 3倍做空",
+"sleeve": "intl_eq",
+"lev": -3
+},
+{
+"t": "CWEB",
+"m": "US",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "中國互聯網 2倍做多",
+"sleeve": "intl_eq",
+"lev": 2
+},
+{
+"t": "TMF",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "美國20年+國債 3倍做多",
+"sleeve": "long_ust",
+"lev": 3
+},
+{
+"t": "TMV",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "美國20年+國債 3倍做空",
+"sleeve": "long_ust",
+"lev": -3
+},
+{
+"t": "TBT",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "美國20年+國債 2倍做空",
+"sleeve": "long_ust",
+"lev": -2
+},
+{
+"t": "UBT",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "美國20年+國債 2倍做多",
+"sleeve": "long_ust",
+"lev": 2
+},
+{
+"t": "AGQ",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "白銀 2倍做多",
+"sleeve": "gold",
+"lev": 2
+},
+{
+"t": "UCO",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "原油 2倍做多",
+"sleeve": "gold",
+"lev": 2
+},
+{
+"t": "SCO",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "原油 2倍做空",
+"sleeve": "gold",
+"lev": -2
+},
+{
+"t": "BOIL",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "天然氣 2倍做多",
+"sleeve": "gold",
+"lev": 2
+},
+{
+"t": "KOLD",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "天然氣 2倍做空",
+"sleeve": "gold",
+"lev": -2
+},
+{
+"t": "BITX",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "比特幣 2倍做多（期貨）",
+"sleeve": "gold",
+"lev": 2
+},
+{
+"t": "BITU",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "比特幣 2倍做多（ProShares）",
+"sleeve": "gold",
+"lev": 2
+},
+{
+"t": "SBIT",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "比特幣 2倍做空",
+"sleeve": "gold",
+"lev": -2
+},
+{
+"t": "ETHU",
+"m": "US",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "以太幣 2倍做多",
+"sleeve": "gold",
+"lev": 2
+},
+{
+"t": "UVXY",
+"m": "US",
+"cat": "structured",
+"sub": "波動率",
+"zh": "VIX 短期期貨 1.5倍做多",
+"sleeve": "us_eq",
+"lev": 1.5
+},
+{
+"t": "UVIX",
+"m": "US",
+"cat": "structured",
+"sub": "波動率",
+"zh": "VIX 短期期貨 2倍做多",
+"sleeve": "us_eq",
+"lev": 2
+},
+{
+"t": "VIXY",
+"m": "US",
+"cat": "structured",
+"sub": "波動率",
+"zh": "VIX 短期期貨 1倍",
+"sleeve": "us_eq",
+"lev": 1
+},
+{
+"t": "SVXY",
+"m": "US",
+"cat": "structured",
+"sub": "波動率",
+"zh": "VIX 短期期貨 0.5倍做空",
+"sleeve": "us_eq",
+"lev": -0.5
+},
+{
+"t": "SVIX",
+"m": "US",
+"cat": "structured",
+"sub": "波動率",
+"zh": "VIX 短期期貨 1倍做空",
+"sleeve": "us_eq",
+"lev": -1
+},
+{
+"t": "NVDL",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "NVIDIA 2倍做多（GraniteShares）",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "NVDU",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "NVIDIA 2倍做多（Direxion）",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "NVD",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "NVIDIA 2倍做空（GraniteShares）",
+"sleeve": "us_tech",
+"lev": -2
+},
+{
+"t": "NVDQ",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "NVIDIA 2倍做空（T-Rex）",
+"sleeve": "us_tech",
+"lev": -2
+},
+{
+"t": "TSLL",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Tesla 2倍做多（Direxion）",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "TSLR",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Tesla 2倍做多（GraniteShares）",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "TSLQ",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Tesla 2倍做空",
+"sleeve": "us_tech",
+"lev": -2
+},
+{
+"t": "MUU",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "美光 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "AMDL",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "AMD 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "TSMX",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "台積電 ADR 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "AVGX",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "博通 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "SMCX",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "超微電腦 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "MSTU",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "MicroStrategy 2倍做多（T-Rex）",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "MSTX",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "MicroStrategy 2倍做多（Defiance）",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "CONL",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Coinbase 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "GGLL",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Alphabet 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "MSFU",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "微軟 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "METU",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Meta 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "AMZU",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "亞馬遜 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "AAPU",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "蘋果 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "PLTU",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Palantir 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "NFXL",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "Netflix 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "NVDY",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票期權收益",
+"zh": "YieldMax NVIDIA 期權收益",
+"sleeve": "us_tech"
+},
+{
+"t": "TSLY",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票期權收益",
+"zh": "YieldMax Tesla 期權收益",
+"sleeve": "us_tech"
+},
+{
+"t": "MSTY",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票期權收益",
+"zh": "YieldMax MicroStrategy 期權收益",
+"sleeve": "us_tech"
+},
+{
+"t": "CONY",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票期權收益",
+"zh": "YieldMax Coinbase 期權收益",
+"sleeve": "us_tech"
+},
+{
+"t": "AMDY",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票期權收益",
+"zh": "YieldMax AMD 期權收益",
+"sleeve": "us_tech"
+},
+{
+"t": "GOOY",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票期權收益",
+"zh": "YieldMax Alphabet 期權收益",
+"sleeve": "us_tech"
+},
+{
+"t": "PLTY",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票期權收益",
+"zh": "YieldMax Palantir 期權收益",
+"sleeve": "us_tech"
+},
+{
+"t": "APLY",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票期權收益",
+"zh": "YieldMax 蘋果 期權收益",
+"sleeve": "us_tech"
+},
+{
+"t": "YMAG",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票期權收益",
+"zh": "YieldMax 七巨頭期權收益組合",
+"sleeve": "us_tech"
+},
+{
+"t": "YMAX",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票期權收益",
+"zh": "YieldMax 全系列期權收益組合",
+"sleeve": "us_tech"
+},
+{
+"t": "ULTY",
+"m": "US",
+"cat": "structured",
+"sub": "單一股票期權收益",
+"zh": "YieldMax 超高期權收益",
+"sleeve": "us_tech"
+},
+{
+"t": "BUFR",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "FT Vest 階梯式緩衝（標普500）",
+"sleeve": "us_eq"
+},
+{
+"t": "BUFD",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "FT Vest 階梯式深度緩衝（標普500）",
+"sleeve": "us_eq"
+},
+{
+"t": "BUFQ",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "FT Vest 階梯式緩衝（納指100）",
+"sleeve": "us_tech"
+},
+{
+"t": "BALT",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "Innovator 界定財富保護",
+"sleeve": "us_eq"
+},
+{
+"t": "BUFF",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "Innovator 階梯式強化緩衝",
+"sleeve": "us_eq"
+},
+{
+"t": "BUFB",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "Innovator 階梯式緩衝",
+"sleeve": "us_eq"
+},
+{
+"t": "PJAN",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "Innovator 標普500 強化緩衝（1月）",
+"sleeve": "us_eq"
+},
+{
+"t": "PJUL",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "Innovator 標普500 強化緩衝（7月）",
+"sleeve": "us_eq"
+},
+{
+"t": "BJAN",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "Innovator 標普500 緩衝（1月）",
+"sleeve": "us_eq"
+},
+{
+"t": "BJUL",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "Innovator 標普500 緩衝（7月）",
+"sleeve": "us_eq"
+},
+{
+"t": "QBUF",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "Innovator 納指100 10%緩衝（季度）",
+"sleeve": "us_tech"
+},
+{
+"t": "HELO",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "摩根大通 對沖股票階梯",
+"sleeve": "us_eq"
+},
+{
+"t": "PSFF",
+"m": "US",
+"cat": "structured",
+"sub": "緩衝/界定回報",
+"zh": "Pacer Swan SOS 緩衝組合",
+"sleeve": "us_eq"
+},
+{
+"t": "7226.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 恒生科技 2倍做多",
+"sleeve": "intl_eq",
+"lev": 2
+},
+{
+"t": "7552.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 恒生科技 2倍做空",
+"sleeve": "intl_eq",
+"lev": -2
+},
+{
+"t": "7200.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 恒生指數 2倍做多",
+"sleeve": "intl_eq",
+"lev": 2
+},
+{
+"t": "7500.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 恒生指數 2倍做空",
+"sleeve": "intl_eq",
+"lev": -2
+},
+{
+"t": "7300.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 恒生指數 1倍做空",
+"sleeve": "intl_eq",
+"lev": -1
+},
+{
+"t": "7288.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 國企指數 2倍做多",
+"sleeve": "intl_eq",
+"lev": 2
+},
+{
+"t": "7588.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 國企指數 2倍做空",
+"sleeve": "intl_eq",
+"lev": -2
+},
+{
+"t": "7233.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 滬深300 2倍做多",
+"sleeve": "intl_eq",
+"lev": 2
+},
+{
+"t": "7234.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "博時 創業板 2倍做多",
+"sleeve": "intl_eq",
+"lev": 2
+},
+{
+"t": "7266.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 納指100 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "7568.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 納指100 2倍做空",
+"sleeve": "us_tech",
+"lev": -2
+},
+{
+"t": "7261.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "華夏 納指100 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "7522.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "華夏 納指100 2倍做空",
+"sleeve": "us_tech",
+"lev": -2
+},
+{
+"t": "7262.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 日經225 2倍做多",
+"sleeve": "intl_eq",
+"lev": 2
+},
+{
+"t": "7515.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "指數槓桿/反向",
+"zh": "南方東英 日經225 2倍做空",
+"sleeve": "intl_eq",
+"lev": -2
+},
+{
+"t": "7299.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "南方東英 黃金期貨 2倍做多",
+"sleeve": "gold",
+"lev": 2
+},
+{
+"t": "7376.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "債券/商品/加密槓桿",
+"zh": "南方東英 比特幣期貨 1倍做空",
+"sleeve": "gold",
+"lev": -1
+},
+{
+"t": "7709.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "南方東英 SK海力士 2倍做多",
+"sleeve": "intl_eq",
+"lev": 2
+},
+{
+"t": "7747.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "南方東英 三星電子 2倍做多",
+"sleeve": "intl_eq",
+"lev": 2
+},
+{
+"t": "7347.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "南方東英 三星電子 2倍做空",
+"sleeve": "intl_eq",
+"lev": -2
+},
+{
+"t": "7788.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "南方東英 NVIDIA 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "7388.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "南方東英 NVIDIA 2倍做空",
+"sleeve": "us_tech",
+"lev": -2
+},
+{
+"t": "7766.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "南方東英 Tesla 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "7366.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "南方東英 Tesla 2倍做空",
+"sleeve": "us_tech",
+"lev": -2
+},
+{
+"t": "7799.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "南方東英 MicroStrategy 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "7399.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "南方東英 MicroStrategy 2倍做空",
+"sleeve": "us_tech",
+"lev": -2
+},
+{
+"t": "7711.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "南方東英 Coinbase 2倍做多",
+"sleeve": "us_tech",
+"lev": 2
+},
+{
+"t": "7311.HK",
+"m": "HK",
+"cat": "structured",
+"sub": "單一股票槓桿/反向",
+"zh": "南方東英 Coinbase 2倍做空",
+"sleeve": "us_tech",
+"lev": -2
 }
 ],
 "refresh": {

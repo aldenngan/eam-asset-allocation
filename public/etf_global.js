@@ -31,7 +31,7 @@
   };
   const CAT_COLORS = {
     broad: '#0F1E32', region: '#0D9488', theme: '#2563EB', covered_call: '#9A7432',
-    dividend_income: '#B45309', commodity: '#A67C37', ust_cash: '#64748B',
+    dividend_income: '#B45309', commodity: '#A67C37', ust_cash: '#64748B', structured: '#B42318',
   };
   const SIGNAL_CLASS = { '正面': 'badge-jade', '中性偏正': 'badge-navy', '中性': 'badge-gold', '中性偏負': 'badge-amber', '負面': 'badge-crimson' };
 
@@ -68,6 +68,10 @@
   };
   const etfFlags = e => {
     const f = [];
+    if (e.cat === 'structured') {
+      f.push('<span class="etf-flag flag-crimson" title="槓桿／反向／單一股票／期權收益／緩衝型等結構性產品，屬 SFC 定義的複雜產品，只適合短線或熟悉產品機制的投資者">複雜產品</span>');
+      if (isNum(e.lev)) f.push(`<span class="etf-flag flag-crimson" title="每日重設的目標倍數">${e.lev > 0 ? '' : '反向 '}${Math.abs(e.lev)}x</span>`);
+    }
     if (e.cat === 'covered_call') f.push('<span class="etf-flag flag-amber" title="備兌認購期權策略，上行潛力受限，派息可能包含資本">備兌</span>');
     if (e.fut) f.push('<span class="etf-flag flag-crimson" title="期貨基礎，存在展期成本，屬複雜產品">期貨</span>');
     if (e.va) f.push('<span class="etf-flag flag-crimson" title="虛擬資產 ETF，只限專業投資者/需符合SFC虛擬資產要求">虛擬資產</span>');
@@ -274,6 +278,7 @@
       if (e.sleeve === 'us_tech') return 'us_ai';
       return e.m === 'HK' ? 'hk_cn' : 'other_eq';
     }
+    if (e.cat === 'structured') return 'other_eq';
     // theme
     if (sub === '國防/基建') return 'eu_def';
     if (sub === '能源') return 'energy';
@@ -560,7 +565,7 @@
     const cur = atYld(e, res) || 0;
     let best = null;
     S.d.etf.etfs.forEach(c => {
-      if (c.ok === false || c.t === t || c.cat !== e.cat || guessBlock(c) !== blockKey) return;
+      if (c.ok === false || c.t === t || c.cat !== e.cat || c.cat === 'structured' || guessBlock(c) !== blockKey) return;
       if ((advUsd(c) || 0) < 2e6 || !isNum(c.yld) || c.yld_note || /0DTE/.test(c.zh)) return;
       if (e.cat === 'ust_cash' && c.sub !== e.sub) return;
       if (isNum(e.dur) && isNum(c.dur) && Math.abs(e.dur - c.dur) > 2) return;
@@ -1334,6 +1339,13 @@
 
   function strategyZh(e) {
     const sub = e.sub || '';
+    if (e.cat === 'structured') {
+      const L = isNum(e.lev) ? Math.abs(e.lev) : 2;
+      if (sub === '單一股票期權收益') return '單一股票期權收益策略：透過衍生工具持有單一股票（或一籃子同類基金）的合成倉位，並沽出認購期權收取期權金，以月派或週派形式派發。派息率極高，但大部分來自期權金及資本返還；股價大升時上行被封頂，大跌時則全數承受，資產淨值長期往往下降。';
+      if (sub === '緩衝/界定回報') return '緩衝／界定回報策略：以期權組合為相關指數提供預設的下跌緩衝（例如首 10%–15% 跌幅），代價是回報上限（cap）。緩衝及上限只適用於整個結果期（多為 1 年），中途買入或賣出的實際保障會不同；階梯式產品則把多個不同月份的結果期混合，減少入市時間的影響。';
+      if (sub === '波動率') return '波動率產品：追蹤 VIX 期貨指數而非 VIX 指數本身。市況恐慌時可短時間急升，但平時期貨展期成本令價格長期大幅下滑，只適合極短線對沖或交易。';
+      return `每日重設槓桿／反向策略：目標是每日回報為相關${sub.includes('單一股票') ? '股票' : '指數／資產'}單日回報的 ${e.lev > 0 ? '' : '負 '}${L} 倍，每日收市重設。持有超過一日，回報會因複利偏離「${L} 倍」。簡單例子：指數第一日升 10%、第二日跌 10%，兩日後指數跌 1%；${L} 倍產品則是先升 ${L * 10}%、再跌 ${L * 10}%，兩日後跌 ${((1 - (1 + L / 10) * (1 - L / 10)) * 100).toFixed(0)}%。波動越大、持有越久，損耗越明顯，只適合短線買賣並需每日監察。`;
+    }
     switch (e.cat) {
       case 'broad':
         return '指數型被動投資：按指數規則（多為市值加權）持有成份股，目標貼近指數回報。費用低、持股分散，適合作為組合核心長線持倉。';
@@ -1372,6 +1384,17 @@
   function risksZh(e) {
     const r = [];
     const add = s => r.push(s);
+    if (e.cat === 'structured') {
+      add(`複雜產品：屬證監會定義的複雜產品，分銷時須確保交易適合客戶，並提供有關產品重要資料及警告聲明${e.m === 'US' ? '；此產品在海外上市、未經證監會認可，分銷前須留意證監會對非認可複雜產品的相關規定' : ''}。`);
+      if (isNum(e.lev)) { add('複利損耗：每日重設，持有多於一日的回報可大幅偏離目標倍數，波動市況下即使相關指數回到原點，產品亦可能錄得虧損。'); add(`槓桿虧損放大：相關資產單日下跌 ${(100 / Math.abs(e.lev)).toFixed(0)}% 已足以令 ${Math.abs(e.lev)} 倍產品接近歸零。`); }
+      if (e.sub === '單一股票槓桿/反向' || e.sub === '單一股票期權收益') add('單一股票集中風險：只追蹤一隻股票，業績、監管或突發消息可令價格單日大幅波動。');
+      if (e.sub === '單一股票期權收益') add('派息侵蝕本金：高派息很大部分屬資本返還，資產淨值可長期下降；股價急升時上行被封頂。');
+      if (e.sub === '緩衝/界定回報') add('緩衝及上限只適用於完整結果期；中途買入的實際保障及上限可能與標示不同，跌幅超過緩衝部分仍會虧損。');
+      if (e.sub === '波動率' || e.sub === '債券/商品/加密槓桿') add('期貨展期成本：以期貨為基礎，期貨曲線正價差時長期持有會出現顯著損耗。');
+      add('交易對手及衍生工具風險：透過掉期或期貨達成目標倍數，市況極端時可能暫停增設、終止或提前清盤。');
+      if (e.ccy !== 'HKD') add(`匯率風險：以 ${e.ccy || '外幣'} 交易。`);
+      return r;
+    }
     if (['broad', 'region', 'theme', 'covered_call'].includes(e.cat) || ['股息股', '股息增長', '港股高息', '亞太高息', '港美高息', 'REITs'].includes(e.sub)) add('市場風險：股票價格可大幅波動，可能損失本金。');
     if (e.cat === 'region') add('國家／集中風險：單一市場的政治、政策及監管變化影響較大。');
     if (e.cat === 'theme') add('主題集中風險：持股集中於少數行業，估值偏高時回調幅度可能遠大於大盤。');
@@ -1390,6 +1413,7 @@
   }
 
   function suggestedPrr(e) {
+    if (e.cat === 'structured') return e.sub === '緩衝/界定回報' ? 'R4' : 'R5';
     if (e.va || (e.cat === 'commodity' && e.fut)) return 'R5';
     if (e.cat === 'theme' || e.cat === 'region') return (e.vol1y || 0) > 30 ? 'R5' : 'R4';
     if (e.cat === 'covered_call' || e.cat === 'broad') return 'R4';
@@ -1510,7 +1534,7 @@
           <h4>近 5 年走勢</h4>
           <div class="px-ctrls">
             <div class="segmented segmented-sm" id="px-range"><button type="button" data-v="1">1年</button><button type="button" data-v="3">3年</button><button type="button" data-v="5" class="active">5年</button></div>
-            <div class="segmented segmented-sm" id="px-mode"><button type="button" data-v="c" class="active">股價</button><button type="button" data-v="a">總回報（含派息）</button></div>
+            <div class="segmented segmented-sm" id="px-mode"><button type="button" data-v="a" class="active">股價（已調整派息）</button><button type="button" data-v="c">未調整股價</button></div>
           </div>
         </div>
         <div class="px-stats" id="px-stats"></div>
@@ -1645,8 +1669,8 @@
     const px = await loadPx(e);
     if ($('etf-modal').hidden || !$('etf-px-chart')) return;
     if (!px) { $('etf-px-chart').parentElement.innerHTML = '<p class="etf-sub">暫無價格走勢數據。</p>'; return; }
-    let yrs = 5, mode = px.c ? 'c' : 'a';
-    if (!px.c) { $('px-mode').querySelector('[data-v="c"]').disabled = true; $('px-mode').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === 'a')); }
+    let yrs = 5, mode = 'a';
+    if (!px.c) $('px-mode').querySelector('[data-v="c"]').disabled = true;
     const draw = () => {
       const lastD = new Date(px.d[px.d.length - 1]);
       const cut = new Date(lastD); cut.setFullYear(cut.getFullYear() - yrs);
@@ -1655,11 +1679,11 @@
       const lab = idx.map(i => px.d[i]);
       const v = idx.map(i => ser[i]);
       const base = v[0];
-      const vals = mode === 'a' ? v.map(x => +(x / base * 100).toFixed(2)) : v;
+      const vals = v.map(x => +x.toFixed(4));
       // 40 週移動平均（≈200 日）
       const win = px.weekly ? 40 : 10;
       const full = ser;
-      const ma = idx.map(i => { if (i < win - 1) return null; let s = 0; for (let k = i - win + 1; k <= i; k++) s += full[k]; const m = s / win; return mode === 'a' ? +(m / base * 100).toFixed(2) : +m.toFixed(4); });
+      const ma = idx.map(i => { if (i < win - 1) return null; let s = 0; for (let k = i - win + 1; k <= i; k++) s += full[k]; const m = s / win; return +m.toFixed(4); });
       const first = new Date(px.d[0]);
       const short = (lastD - first) / (365.25 * 864e5) < yrs - 0.1;
       const ret = (v[v.length - 1] / v[0] - 1) * 100;
@@ -1669,16 +1693,16 @@
       const tr = px.a ? (px.a[idx[idx.length - 1]] / px.a[idx[0]] - 1) * 100 : null;
       $('px-stats').innerHTML = [
         `<span>區間 <b>${esc(lab[0])} → ${esc(lab[lab.length - 1])}</b>${short ? '（上市至今）' : ''}</span>`,
-        `<span>${mode === 'c' ? '股價變幅' : '總回報'} <b class="${cls(ret)}">${pct(ret, 1, true)}</b></span>`,
+        `<span>${mode === 'c' ? '股價變幅（未計派息）' : '總回報（已調整派息）'} <b class="${cls(ret)}">${pct(ret, 1, true)}</b></span>`,
         mode === 'c' && isNum(tr) ? `<span>含派息總回報 <b class="${cls(tr)}">${pct(tr, 1, true)}</b></span>` : '',
         ann != null ? `<span>${mode === 'c' ? '股價年化' : '總回報年化'} <b class="${cls(ann)}">${pct(ann, 1, true)}</b></span>` : '',
         `<span>區間最大回撤 <b class="neg">${pct(dd.dd, 1)}</b>${dd.from != null ? `（${esc(lab[dd.from])} → ${esc(lab[dd.to])}）` : ''}</span>`,
       ].filter(Boolean).join('');
-      $('px-note').textContent = `${px.weekly ? '每週收市價' : '月末數據（由月度總回報重建）'}；虛線為 ${px.weekly ? '40 週（約 200 日）' : '10 個月'}移動平均。${short ? `此 ETF 於 ${incep || px.d[0]} 上市，未有完整 ${yrs} 年紀錄。` : ''}${mode === 'a' ? '總回報以區間起點 = 100 計算，已計入派息再投資。' : `價格單位：${ccy || ''}，未計派息。`}`;
+      $('px-note').textContent = `${px.weekly ? '每週收市價' : '月末數據（由月度總回報重建）'}；虛線為 ${px.weekly ? '40 週（約 200 日）' : '10 個月'}移動平均。${short ? `此 ETF 於 ${incep || px.d[0]} 上市，未有完整 ${yrs} 年紀錄。` : ''}${mode === 'a' ? `已調整派息股價（${ccy || ''}）：過往價格已按其後派息及拆合股向下調整，最新價等於實際市價，走勢反映派息再投資的總回報。` : `未調整股價（${ccy || ''}），未計派息。`}`;
       makeChart('etf-px-chart', {
         type: 'line',
         data: { labels: lab, datasets: [
-          { label: mode === 'c' ? `股價（${ccy || ''}）` : '總回報指數', data: vals, borderColor: '#0F1E32', backgroundColor: 'rgba(15,30,50,0.06)', fill: true, pointRadius: 0, borderWidth: 1.8, tension: 0.1 },
+          { label: mode === 'c' ? `未調整股價（${ccy || ''}）` : `已調整派息股價（${ccy || ''}）`, data: vals, borderColor: '#0F1E32', backgroundColor: 'rgba(15,30,50,0.06)', fill: true, pointRadius: 0, borderWidth: 1.8, tension: 0.1 },
           { label: px.weekly ? '40 週平均' : '10 個月平均', data: ma, borderColor: '#9A7432', pointRadius: 0, borderWidth: 1.3, borderDash: [5, 4], tension: 0.1, spanGaps: true },
         ] },
         options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
