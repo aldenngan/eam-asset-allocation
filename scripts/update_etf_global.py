@@ -528,7 +528,13 @@ def hf_indicator(kind: str, code: str) -> Optional[Dict[str, Any]]:
         if age > HF_MAX_AGE_DAYS[kind]:
             print(f"  [FRED] {code} {kind}: {sid} latest {d} is stale ({age}d)", file=sys.stderr)
             continue
-        return {"v": r2(v, 2), "date": d, "src": f"FRED {sid}"}
+        out = {"v": r2(v, 2), "date": d, "src": f"FRED {sid}"}
+        if sid == "DFEDTARU":  # 聯邦基金利率目標區間下限
+            lo = fred_rows("DFEDTARL")
+            if lo and lo[-1][0] == d:
+                out["v_lo"] = r2(lo[-1][1], 2)
+                out["src"] = "FRED DFEDTARL／DFEDTARU"
+        return out
     return None
 
 

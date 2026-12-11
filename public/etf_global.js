@@ -1804,7 +1804,8 @@
   function hfCell(e, k, inline) {
     const h = (e.hf || {})[k];
     if (!h || !isNum(h.v)) return '<span class="na">沒有數據</span>';
-    const d = esc(h.date.length > 7 ? h.date.slice(0, 7) : h.date);
+    const d = esc(k === 'policy' ? h.date : h.date.slice(0, 7));
+    if (k === 'policy' && isNum(h.v_lo)) return inline ? `${h.v_lo.toFixed(2)}%–${h.v.toFixed(2)}%<span class="etf-sub">（${d}）</span>` : `${h.v_lo.toFixed(2)}–${h.v.toFixed(2)}%<div class="etf-sub" title="${esc(h.src)}">${d}</div>`;
     return inline ? `${h.v.toFixed(2)}%<span class="etf-sub">（${d}）</span>` : `${h.v.toFixed(2)}%<div class="etf-sub" title="${esc(h.src)}">${d}</div>`;
   }
   function policyCell(e, pol, inline) {
