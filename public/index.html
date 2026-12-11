@@ -605,7 +605,7 @@
       <div class="section-header">
         <div>
           <h2>港美 ETF 庫與 ETF 配置方案</h2>
-          <p>覆蓋港股及美股上市 ETF：大盤指數、地域、主題/行業、指數備兌 (Covered Call)、派息/收益、商品及美國國債/現金七大類。價格、總回報、波幅、回撤與過去 12 個月派息率每個交易日自動更新。</p>
+          <p>覆蓋港股及美股上市 ETF：大盤指數、地域、主題/行業、指數備兌 (Covered Call)、派息/收益、商品及美國國債/現金七大類。價格、總回報、波幅、回撤與過去 12 個月派息率每日香港時間上午 9 時自動更新；ETF 庫每月 1 日自動納入新上市 ETF。</p>
         </div>
         <div><span class="badge badge-gold" id="etf-updated-badge">數據更新：--</span></div>
       </div>
@@ -815,6 +815,7 @@
           <input class="text-input" id="etf-search" placeholder="搜尋代號或名稱…" style="max-width:220px;" />
           <label class="etf-chk"><input type="checkbox" id="etf-liquid-only" checked /> 只顯示日均成交額 ≥ US$1M</label>
         </div>
+        <div class="callout etf-refresh-note" id="etf-refresh-note"></div>
         <div class="table-scroll" style="max-height:640px;">
           <table class="data-table etf-table" id="etf-table">
             <thead><tr id="etf-head-row"></tr></thead>

@@ -2,9 +2,14 @@ name: Daily Market Data Update & GitHub Pages Deploy
 
 on:
   schedule:
-    # 每個交易日 (週一至週五) 22:00 UTC = 香港時間翌日 06:00 HKT
-    - cron: '0 22 * * 1-5'
+    # 每日 01:00 UTC = 香港時間 09:00 HKT（GitHub 排程高峰時或會延遲數分鐘至半小時）
+    - cron: '0 1 * * *'
   workflow_dispatch:
+    inputs:
+      refresh_universe:
+        description: '立即執行每月 ETF 庫更新（發掘新上市 ETF）'
+        type: boolean
+        default: false
   push:
     branches:
       - main
@@ -37,6 +42,16 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || !hashFiles('public/data/market_macro_data.json')
         run: python3 scripts/update_daily_data.py
 
+      - name: Monthly ETF universe refresh (new listings, 1st of each month HKT)
+        continue-on-error: true
+        if: github.event_name == 'schedule' || inputs.refresh_universe
+        run: |
+          if [ "$(TZ=Asia/Hong_Kong date +%d)" = "01" ] || [ "${{ inputs.refresh_universe }}" = "true" ]; then
+            python3 scripts/discover_etfs.py
+          else
+            echo "Not the 1st of the month (HKT) - skip"
+          fi
+
       - name: Fetch ETF universe stats (Yahoo) & global macro (IMF WEO)
         continue-on-error: true
         run: python3 scripts/update_etf_global.py
@@ -50,7 +65,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add public/data/market_macro_data.json public/data/etf_global_data.json public/data/etf_profiles.json
+          git add public/data/market_macro_data.json public/data/etf_global_data.json public/data/etf_profiles.json scripts/etf_universe.json
           git add -A public/data/px 2>/dev/null || true
           if ! git diff --cached --quiet; then
             git commit -m "chore(data): daily automated FRED/Yahoo/FOMC/ETF/IMF update ($(date -u +'%Y-%m-%d %H:%M UTC')) [skip ci]"

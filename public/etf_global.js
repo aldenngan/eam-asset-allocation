@@ -1241,7 +1241,25 @@
     $('etf-sub-filter').value = S.sub;
   }
 
+  function isNewAdd(e) {
+    return e.added && (Date.now() - new Date(e.added)) / 864e5 <= 45;
+  }
+
+  function renderRefreshNote() {
+    const el = $('etf-refresh-note');
+    const r = S.d.etf.refresh;
+    if (!el) return;
+    if (!r) { el.innerHTML = 'ETF 庫每月 1 日自動更新：發掘新上市港美股 ETF（排除槓桿／反向、單一股票及結構性產品），按流動性篩選後納入。'; return; }
+    const lst = a => a.map(x => `<strong>${esc(tkr(x.t))}</strong> ${esc(x.name || '')}`).join('、');
+    el.innerHTML = `ETF 庫上次每月更新：<strong>${esc(r.date)}</strong>（共 ${r.total} 隻）。`
+      + (r.added && r.added.length ? `新納入 ${r.added.length} 隻：${lst(r.added)}。` : '本月沒有符合條件的新 ETF。')
+      + (r.removed && r.removed.length ? ` 已除牌移除：${lst(r.removed)}。` : '')
+      + (r.review && r.review.length ? ` <span class="etf-sub">另有 ${r.review.length} 隻流動性達標但未能自動分類（多為債券類），暫未納入。</span>` : '')
+      + ' <span class="etf-sub">自動納入的 ETF 以英文名稱顯示，分類按名稱關鍵字判斷，建議使用前查看詳情。</span>';
+  }
+
   function renderScreener() {
+    renderRefreshNote();
     const q = S.q.trim().toLowerCase();
     let list = S.d.etf.etfs.filter(e => e.ok !== false)
       .filter(e => S.mkt === 'all' || e.m === S.mkt)
@@ -1264,7 +1282,7 @@
     const cats = S.d.etf.categories;
     $('etf-body').innerHTML = list.map(e => `<tr data-t="${esc(e.t)}">
       <td class="isin-code">${esc(tkr(e.t))}</td>
-      <td><div>${esc(e.zh)} ${etfFlags(e)}</div><div class="etf-sub">${esc(e.name || '')}</div></td>
+      <td><div>${esc(e.zh)} ${etfFlags(e)}${isNewAdd(e) ? ' <span class="badge badge-sm badge-warn" title="每月 ETF 庫更新自動納入；分類按英文名稱自動判斷">新納入</span>' : ''}</div><div class="etf-sub">${esc(e.name || '')}</div></td>
       <td>${e.m === 'HK' ? '港股' : '美股'}</td>
       <td><span class="dot-swatch" style="background:${CAT_COLORS[e.cat]}"></span>${esc(cats[e.cat] || e.cat)}</td>
       <td>${esc(e.sub)}</td>

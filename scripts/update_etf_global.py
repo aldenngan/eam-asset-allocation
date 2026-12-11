@@ -377,7 +377,7 @@ def build_etfs(prev: Dict[str, Any]) -> Dict[str, Any]:
         rows = list(ex.map(work, uni["etfs"]))
     ok = sum(1 for r in rows if r.get("ok"))
     print(f"[ETF] {ok}/{len(rows)} ETFs updated")
-    return {"categories": uni["categories"], "months": MONTHS_60[1:], "etfs": rows}
+    return {"categories": uni["categories"], "months": MONTHS_60[1:], "etfs": rows, "refresh": uni.get("refresh")}
 
 
 # --------------------------------------------------------------------------

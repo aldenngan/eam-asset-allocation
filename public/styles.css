@@ -1206,3 +1206,4 @@ body.modal-open { overflow: hidden; }
 .tp-low td { opacity: .62; }
 .badge-sm { font-size: 0.62rem; padding: 1px 5px; }
 .badge-warn { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }
+.etf-refresh-note { font-size: 0.76rem; margin: 8px 0 10px; padding: 8px 12px; }
