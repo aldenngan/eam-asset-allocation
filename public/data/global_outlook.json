@@ -999,6 +999,28 @@
           "AUS"
         ],
         "theme": "長債等待見頂"
+      },
+      {
+        "key": "other_eq",
+        "zh": "其他地區／行業股票（手動加入）",
+        "group": "增長",
+        "min_risk": 4,
+        "er12m": 7.5,
+        "stance": "標配",
+        "shock": {
+          "recession": -33,
+          "inflation": -22,
+          "oil": -15,
+          "extreme": -45
+        },
+        "etf_us": [
+          "VT"
+        ],
+        "etf_hk": [],
+        "why": "手動加入、未歸入主要配置部分的股票 ETF，預期回報以環球股票假設估算。",
+        "economies": [],
+        "theme": "其他",
+        "manual_only": true
       }
     ],
     "constraint_scenarios": [

@@ -11,7 +11,7 @@
   // Global App State
   const state = {
     data: null,
-    activeTab: 'allocator',
+    activeTab: 'etf',
     currency: 'HKD',
     capital: 30000000,
     clientRiskRating: 3, // 1=R1, 2=R2, 3=R3, 4=R4, 5=R5 (SFC KYC Risk Profile)
@@ -1741,7 +1741,7 @@
       state.renderedTabs.add('backtest');
     }
 
-    const clientName = document.getElementById('input-client-name').value || '尊貴私人銀行客戶';
+    const clientName = (document.getElementById('ef-client-name') && document.getElementById('ef-client-name').value) || '尊貴私人銀行客戶';
     const metrics = computePortfolioAnalytical(state.weights);
     const prodRows = buildProductRows();
     const monthlyInc = prodRows.reduce((a, r) => a + r.monthlyIncome, 0);
@@ -1756,8 +1756,13 @@
         </div>
         <div style="text-align:right; font-size:11px;">
           <div><strong>投資本金：</strong>${fmtMoney(state.capital)}</div>
+          ${window.EAM_ETF_SUMMARY ? `
+          <div><strong>組合建構：</strong>${window.EAM_ETF_SUMMARY.mode} · ${window.EAM_ETF_SUMMARY.n} 隻 ETF</div>
+          <div><strong>預期 12 個月回報 / 預期夏普：</strong>${fmtPct(window.EAM_ETF_SUMMARY.er)} / ${window.EAM_ETF_SUMMARY.sharpe.toFixed(2)}</div>
+          <div><strong>過去 10 年最大回撤 / 夏普：</strong>${window.EAM_ETF_SUMMARY.mdd10 != null ? fmtPct(window.EAM_ETF_SUMMARY.mdd10) : '--'} / ${window.EAM_ETF_SUMMARY.sharpe10 != null ? window.EAM_ETF_SUMMARY.sharpe10.toFixed(2) : '--'}</div>
+          <div><strong>預估月派息：</strong>${fmtMoney(window.EAM_ETF_SUMMARY.monthlyInc)}（年化 ${window.EAM_ETF_SUMMARY.yld.toFixed(2)}%）</div>` : `
           <div><strong>52年實測年化 / 夏普比率：</strong>${fmtPct(metrics.histCagr)} / ${metrics.histSharpe.toFixed(2)}（標普 ${metrics.benchSpSharpe.toFixed(2)}）</div>
-          <div><strong>預期回報 (CMA) / 預估月現金流：</strong>${fmtPct(metrics.expRet)} / ${fmtMoney(monthlyInc)}（年化 ${yldPct.toFixed(2)}%）</div>
+          <div><strong>預期回報 (CMA) / 預估月現金流：</strong>${fmtPct(metrics.expRet)} / ${fmtMoney(monthlyInc)}（年化 ${yldPct.toFixed(2)}%）</div>`}
         </div>
       </div>
     `;
@@ -1791,6 +1796,24 @@
       } }));
     } catch (e) { console.warn('eam:recomputed dispatch failed', e); }
   }
+
+  // ETF 配置頁把組合映射至 9 大資產類別後推送至此，供週期類比及 50 年回測使用
+  window.EAM_applyWeights = function (w, meta) {
+    if (!state.data) return;
+    const keys = state.data.asset_keys;
+    const out = {};
+    let sum = 0;
+    keys.forEach(k => { out[k] = Math.max(0, Number(w[k]) || 0); sum += out[k]; });
+    if (sum <= 0) return;
+    keys.forEach(k => { out[k] /= sum; });
+    state.weights = out;
+    state.manualOverride = true;
+    state.etfMeta = meta || null;
+    if (meta && meta.capital) state.capital = meta.capital;
+    if (meta && meta.monthlyCf !== undefined) state.monthlyCf = meta.monthlyCf;
+    if (meta && meta.currency) state.currency = meta.currency;
+    recomputeAll();
+  };
 
   function applyPreset(name) {
     state.manualOverride = false;

@@ -5,9 +5,9 @@
 ================================================================
 輸出：public/data/etf_global_data.json
 
-1. ETF 庫（scripts/etf_universe.json 定義）：由 Yahoo Finance chart API 拉取 5 年日線
+1. ETF 庫（scripts/etf_universe.json 定義）：由 Yahoo Finance chart API 拉取 10 年日線
    (含除息事件)，計算現價、1日/YTD/1年/3年年化總回報、1年波幅、1年/3年最大回撤、
-   過去12個月 (TTM) 派息率、派息頻率、20日平均成交額，以及近 60 個月月度總回報
+   過去12個月 (TTM) 派息率、派息頻率、20日平均成交額，以及近 120 個月月度總回報
    (供網頁做 ETF 組合回測)。
 2. 全球主要經濟體：
    - IMF World Economic Outlook (DataMapper API)：實質 GDP 增長、CPI 通脹、失業率、
@@ -150,7 +150,7 @@ def month_list(n: int) -> List[str]:
     return list(reversed(out))
 
 
-MONTHS_60 = month_list(61)  # 61 個月末價 → 60 個月度回報（最後一個為本月至今）
+MONTHS_60 = month_list(121)  # 121 個月末價 → 120 個月度回報（最後一個為本月至今）
 
 
 # --------------------------------------------------------------------------
@@ -158,7 +158,7 @@ MONTHS_60 = month_list(61)  # 61 個月末價 → 60 個月度回報（最後一
 # --------------------------------------------------------------------------
 def etf_stats(meta_u: Dict[str, Any]) -> Dict[str, Any]:
     sym = meta_u["t"]
-    res = yahoo_chart(sym, "5y", "1d")
+    res = yahoo_chart(sym, "10y", "1d")
     meta = res.get("meta", {})
     ts_raw = res.get("timestamp") or []
     q = (res.get("indicators", {}).get("quote") or [{}])[0]
@@ -247,6 +247,7 @@ def etf_stats(meta_u: Dict[str, Any]) -> Dict[str, Any]:
     ret_1y = tr_since(365)
     ret_3y = tr_since(365 * 3, annualise=True)
     ret_5y = tr_since(int(365 * 4.97), annualise=True)
+    ret_10y = tr_since(int(365 * 9.97), annualise=True)
 
     # 1年波幅 / 最大回撤
     cut_1y = now_ts - 365 * day
@@ -316,7 +317,7 @@ def etf_stats(meta_u: Dict[str, Any]) -> Dict[str, Any]:
         "ytd": r2(ytd),
         "ytd_tr": r2(ytd_tr),
         "r1m": r2(ret_1m), "r3m": r2(ret_3m), "r6m": r2(ret_6m),
-        "r1y": r2(ret_1y), "r3y": r2(ret_3y), "r5y": r2(ret_5y),
+        "r1y": r2(ret_1y), "r3y": r2(ret_3y), "r5y": r2(ret_5y), "r10y": r2(ret_10y),
         "vol1y": r2(vol_1y), "mdd1y": r2(mdd_1y), "mdd3y": r2(mdd_3y),
         "yld": r2(ttm_yield) if ttm_yield is not None else None, "yld_note": yld_note, "freq": freq, "ndiv": n,
         "last_div": ({"date": datetime.fromtimestamp(last_div["ts"], HKT).strftime("%Y-%m-%d"),

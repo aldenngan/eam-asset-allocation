@@ -49,23 +49,23 @@
   <!-- Sticky Workbench Navigation -->
   <nav class="workbench-nav no-print" aria-label="核心投研工作台">
     <div class="workbench-nav-inner">
-      <button class="nav-tab active" data-tab="allocator" id="tab-btn-allocator" type="button">
-        <span class="tab-num">01</span> 客戶配置引擎與產品映射
+      <button class="nav-tab" data-tab="allocator" id="tab-btn-allocator" type="button" hidden>
+        <span class="tab-num">--</span> 客戶配置引擎（已停用）
+      </button>
+      <button class="nav-tab active" data-tab="etf" id="tab-btn-etf" type="button">
+        <span class="tab-num">01</span> 港美 ETF 配置方案
       </button>
       <button class="nav-tab" data-tab="macro" id="tab-btn-macro" type="button">
         <span class="tab-num">02</span> 美國宏觀與 FOMC 點陣圖
       </button>
+      <button class="nav-tab" data-tab="global" id="tab-btn-global" type="button">
+        <span class="tab-num">03</span> 全球主要經濟體
+      </button>
       <button class="nav-tab" data-tab="analog" id="tab-btn-analog" type="button">
-        <span class="tab-num">03</span> 未來 12 個月預判與 50 年週期類比
+        <span class="tab-num">04</span> 未來 12 個月預判與 50 年週期類比
       </button>
       <button class="nav-tab" data-tab="backtest" id="tab-btn-backtest" type="button">
-        <span class="tab-num">04</span> 50+ 年跨週期回測與 6 大危機壓力測試
-      </button>
-      <button class="nav-tab" data-tab="etf" id="tab-btn-etf" type="button">
-        <span class="tab-num">05</span> 港美 ETF 庫與 ETF 配置方案
-      </button>
-      <button class="nav-tab" data-tab="global" id="tab-btn-global" type="button">
-        <span class="tab-num">06</span> 全球主要經濟體
+        <span class="tab-num">05</span> 50 年跨週期回測與壓力測試
       </button>
     </div>
   </nav>
@@ -80,7 +80,7 @@
     <!-- =================================================================
          TAB 1: 客戶配置引擎與香港實盤產品映射
          ================================================================= -->
-    <section class="tab-panel active" id="panel-allocator">
+    <section class="tab-panel" id="panel-allocator" hidden>
       <div class="section-header">
         <div>
           <h2>客戶投資組合優化引擎與香港私銀產品映射</h2>
@@ -476,7 +476,7 @@
         <div class="card">
           <div class="card-title-row">
             <div>
-              <h3 class="card-title">「當時最佳配置方案」vs「當前客戶方案」權重對比</h3>
+              <h3 class="card-title">「當時最佳配置方案」vs「客戶 ETF 組合」權重對比</h3>
               <div class="card-subtitle" id="analog-compare-subtitle">對比選定歷史時期之事後最優組合與您當前的客戶配置</div>
             </div>
             <button id="btn-apply-analog-weights" class="btn btn-outline btn-sm no-print" type="button">參考歷史最優微調當前組合</button>
@@ -517,7 +517,7 @@
       <div class="section-header">
         <div>
           <h2>50+ 年跨週期歷史回測與 6 大金融危機壓力測試</h2>
-          <p>以 1975 年至今真實月度總回報序列動態回測當前客戶組合，全面檢驗跨代際複利增長與極端危機抗跌能力。</p>
+          <p>將分頁 01 的客戶 ETF 組合映射至 9 大資產類別，以 1975 年至今真實月度總回報序列回測，並從滾動回報、回撤修復、加息／減息及通脹周期、提取可持續性與蒙地卡羅模擬等多角度檢驗。</p>
         </div>
         <div class="no-print" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
           <div class="segmented" id="bt-mode-toggle" role="group" aria-label="策略執行模式">
@@ -549,7 +549,7 @@
           <div class="card-title-row">
             <div>
               <h3 class="card-title">跨週期累積淨值增長曲線（起始基準 = 100）</h3>
-              <div class="card-subtitle" id="bt-period-subtitle">客戶當前配置 vs 經典 60/40 股債基準 vs 標普 500 總回報 vs 歷史類比最優組合</div>
+              <div class="card-subtitle" id="bt-period-subtitle">客戶 ETF 組合（資產類別映射）vs 經典 60/40 vs 標普 500 總回報 vs 歷史類比最優組合</div>
             </div>
           </div>
           <div class="chart-box tall">
@@ -595,12 +595,13 @@
           </table>
         </div>
       </div>
+      <div id="bt-plus"></div>
     </section>
 
     <!-- =================================================================
          TAB 5: 港美 ETF 庫與 ETF 配置方案
          ================================================================= -->
-    <section class="tab-panel" id="panel-etf">
+    <section class="tab-panel active" id="panel-etf">
       <div class="section-header">
         <div>
           <h2>港美 ETF 庫與 ETF 配置方案</h2>
@@ -614,11 +615,14 @@
         <div class="card-title-row">
           <div>
             <h3 class="card-title">客戶資料（ETF 配置專用）</h3>
-            <div class="card-subtitle">填寫後按「產生配置建議」。建議結合未來 12 個月各經濟體展望及主題觀點（見分頁 06），並以壓力情景控制回撤。</div>
+            <div class="card-subtitle">填寫後按「產生配置建議」。建議結合未來 12 個月各經濟體展望及主題觀點（見分頁 03），並以壓力情景控制回撤。</div>
           </div>
-          <button class="btn btn-sm btn-outline" type="button" id="etf-import-tab1">從分頁 01 帶入</button>
         </div>
         <div class="etf-form">
+          <div class="form-group">
+            <label for="ef-client-name">客戶名稱（列印用）</label>
+            <input id="ef-client-name" class="text-input" type="text" value="尊貴私人銀行客戶" />
+          </div>
           <div class="form-group">
             <label for="ef-capital">投資本金</label>
             <div class="ef-inline">
@@ -676,13 +680,32 @@
       <div class="card" style="margin-bottom:18px;" id="etf-plan-card">
         <div class="card-title-row">
           <div>
-            <h3 class="card-title">ETF 配置建議（未來 12 個月宏觀主題驅動）</h3>
+            <h3 class="card-title">ETF 配置建議（最大夏普比率 · 結合未來 12 個月宏觀主題）</h3>
             <div class="card-subtitle" id="etf-plan-sub">--</div>
           </div>
           <span class="badge badge-navy" id="etf-plan-count">-- 隻 ETF</span>
         </div>
+        <div class="rec-toolbar">
+          <div class="form-group">
+            <label>組合建構方式</label>
+            <div class="segmented" id="etf-opt-mode">
+              <button type="button" data-v="sharpe" class="active">最大夏普比率（建議）</button>
+              <button type="button" data-v="target">達成目標回報・最低風險</button>
+              <button type="button" data-v="income">收息優先</button>
+              <button type="button" data-v="manual">手動調整</button>
+            </div>
+          </div>
+          <div class="rec-tools">
+            <select class="text-input" id="etf-add-select" style="max-width:260px;"></select>
+            <button class="btn btn-sm btn-outline" type="button" id="etf-normalize">權重正規化至 100%</button>
+            <button class="btn btn-sm btn-outline" type="button" id="etf-reset">重設為最大夏普</button>
+          </div>
+        </div>
         <div class="rec-summary" id="etf-rec-summary"></div>
         <div class="kpi-grid" id="etf-plan-kpis" style="margin:14px 0;"></div>
+        <div class="table-scroll" style="margin-bottom:14px;">
+          <table class="mini-table hist-table" id="etf-hist-table"></table>
+        </div>
         <div class="table-scroll">
           <table class="data-table" id="etf-plan-table">
             <thead><tr>
@@ -703,7 +726,7 @@
           <div>
             <h4 class="sub-h">組合結構</h4>
             <div class="chart-box" style="height:250px;"><canvas id="etf-plan-mix-chart"></canvas></div>
-            <h4 class="sub-h" style="margin-top:10px">近 5 年回測：所選 ETF vs 60/40（月度總回報）</h4>
+            <h4 class="sub-h" style="margin-top:10px">近 10 年回測：所選 ETF vs 60/40（月度總回報）</h4>
             <div class="chart-box" style="height:230px;"><canvas id="etf-plan-bt-chart"></canvas></div>
           </div>
         </div>
@@ -837,5 +860,6 @@
 
   <script src="app.js"></script>
   <script src="etf_global.js"></script>
+  <script src="backtest_plus.js"></script>
 </body>
 </html>
