@@ -1184,3 +1184,25 @@ body.modal-open { overflow: hidden; }
 .cmp-input textarea { font-family: var(--font-mono); font-size: 0.85rem; width: 100%; resize: vertical; }
 .cmp-side { display: flex; flex-direction: column; gap: 8px; }
 .cmp-table td.cmp-win { background: var(--bg-jade-tint); color: var(--accent-jade); font-weight: 700; }
+
+/* ---- 5 年走勢 / 主題 ETF ---- */
+.px-sec { margin: 14px 0; }
+.px-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.px-head h4 { margin: 0; }
+.px-ctrls { display: flex; gap: 8px; flex-wrap: wrap; }
+.segmented-sm button { padding: 4px 10px; font-size: 0.72rem; }
+.segmented button:disabled { opacity: .4; cursor: not-allowed; }
+.px-stats { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 0.78rem; color: var(--text-muted, #64748B); margin: 8px 0 6px; }
+.px-stats b { color: var(--text, #0F1E32); }
+.px-stats b.pos { color: #0F766E; } .px-stats b.neg { color: #B42318; }
+.tp-details { border: 1px solid var(--border, #E2E8F0); border-radius: 10px; padding: 10px 14px; margin-bottom: 10px; background: #fff; }
+.tp-details > summary { cursor: pointer; font-size: 0.86rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.tp-details[open] > summary { margin-bottom: 6px; }
+.tp-view { margin: 2px 0 8px; }
+.tp-group { margin: 10px 0 4px; }
+.tp-title { font-weight: 700; font-size: 0.8rem; margin-bottom: 4px; color: #0F1E32; }
+.tp-table td, .tp-table th { white-space: nowrap; }
+.tp-table td:first-child { white-space: normal; min-width: 260px; }
+.tp-low td { opacity: .62; }
+.badge-sm { font-size: 0.62rem; padding: 1px 5px; }
+.badge-warn { background: #FEF3C7; color: #92400E; border-color: #FCD34D; }

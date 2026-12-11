@@ -36,6 +36,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 UNIVERSE_PATH = os.path.join(ROOT, "scripts", "etf_universe.json")
 OUTLOOK_PATH = os.path.join(ROOT, "public", "data", "global_outlook.json")
 OUT_PATH = os.path.join(ROOT, "public", "data", "etf_global_data.json")
+PX_DIR = os.path.join(ROOT, "public", "data", "px")
 
 BROWSER_UA = (
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
@@ -307,6 +308,29 @@ def etf_stats(meta_u: Dict[str, Any]) -> Dict[str, Any]:
         p0, p1 = month_end.get(MONTHS_60[i - 1]), month_end.get(MONTHS_60[i])
         m_rets.append(r2((p1 / p0 - 1) * 100, 3) if p0 and p1 else None)
 
+    # 5 年走勢（每週最後一個交易日收市價 + 總回報指數），寫入 public/data/px/{sym}.json 供詳情頁按需載入
+    try:
+        cut5 = now_ts - int(5 * 365.25 * day)
+        wk: Dict[str, int] = {}
+        for i, t in enumerate(ts):
+            if t < cut5:
+                continue
+            iso = datetime.fromtimestamp(t, HKT).isocalendar()
+            wk[f"{iso[0]}-{iso[1]:02d}"] = i
+        idx = sorted(wk.values())
+        if idx and idx[-1] != len(ts) - 1:
+            idx.append(len(ts) - 1)
+        if idx:
+            os.makedirs(PX_DIR, exist_ok=True)
+            px = {"t": sym, "ccy": meta.get("currency"),
+                  "d": [datetime.fromtimestamp(ts[i], HKT).strftime("%Y-%m-%d") for i in idx],
+                  "c": [r2(close[i], 4) for i in idx],
+                  "a": [r2(adj[i], 4) for i in idx]}
+            with open(os.path.join(PX_DIR, sym.replace("^", "_") + ".json"), "w", encoding="utf-8") as f:
+                json.dump(px, f, separators=(",", ":"))
+    except Exception as e:  # noqa: BLE001
+        print(f"  [PX] {sym} failed: {e}", file=sys.stderr)
+
     first_trade = meta.get("firstTradeDate")
     return {
         "name": meta.get("longName") or meta.get("shortName") or sym,
@@ -326,6 +350,7 @@ def etf_stats(meta_u: Dict[str, Any]) -> Dict[str, Any]:
         "hi52": r2(hi52, 4), "lo52": r2(lo52, 4),
         "from_hi": r2((price / hi52 - 1) * 100) if hi52 else None,
         "inception": datetime.fromtimestamp(first_trade, HKT).strftime("%Y-%m") if first_trade else None,
+        "r_si": r2((adj[-1] / adj[0] - 1) * 100) if ts[0] > now_ts - 365 * day else None,
         "mr": m_rets,
     }
 
@@ -348,7 +373,7 @@ def build_etfs(prev: Dict[str, Any]) -> Dict[str, Any]:
             row["ok"] = bool(old)
         return row
 
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("ETF_WORKERS", "6"))) as ex:
         rows = list(ex.map(work, uni["etfs"]))
     ok = sum(1 for r in rows if r.get("ok"))
     print(f"[ETF] {ok}/{len(rows)} ETFs updated")
@@ -420,7 +445,7 @@ def build_global(prev: Dict[str, Any]) -> Dict[str, Any]:
     prev_global = prev.get("global") or {}
     imf = fetch_imf(prev_global)
     syms = sorted({e["index"] for e in ECONOMIES} | {e["fx"] for e in ECONOMIES if e.get("fx")} | {"DX-Y.NYB", "BZ=F", "GC=F", "^TNX"})
-    with ThreadPoolExecutor(max_workers=6) as ex:
+    with ThreadPoolExecutor(max_workers=int(os.environ.get("ETF_WORKERS", "6"))) as ex:
         quotes = dict(zip(syms, ex.map(quote_summary, syms)))
     prev_mkts = prev_global.get("markets") or {}
     for s in syms:

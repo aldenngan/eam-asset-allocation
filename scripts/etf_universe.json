@@ -374,7 +374,7 @@
 "t": "BOTZ",
 "m": "US",
 "cat": "theme",
-"sub": "半導體/AI",
+"sub": "機械人/自動化",
 "zh": "機械人與AI",
 "sleeve": "us_tech"
 },
@@ -382,7 +382,7 @@
 "t": "DTCR",
 "m": "US",
 "cat": "theme",
-"sub": "半導體/AI",
+"sub": "數據中心/電力",
 "zh": "數據中心與數字基建",
 "sleeve": "us_tech"
 },
@@ -1697,7 +1697,7 @@
 "t": "2807.HK",
 "m": "HK",
 "cat": "theme",
-"sub": "半導體/AI",
+"sub": "機械人/自動化",
 "zh": "Global X 中國機械人及AI",
 "sleeve": "intl_eq",
 "va": 0
@@ -2120,6 +2120,790 @@
 "zh": "南方東英 富時美國國債20年+",
 "sleeve": "long_ust",
 "dur": 16.0
+},
+{
+"t": "DRAM",
+"m": "US",
+"cat": "theme",
+"sub": "存儲/HBM",
+"zh": "Roundhill 存儲晶片（DRAM/HBM/NAND）",
+"sleeve": "us_tech"
+},
+{
+"t": "SOXQ",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "Invesco 費城半導體",
+"sleeve": "us_tech"
+},
+{
+"t": "PSI",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "Invesco 動態半導體",
+"sleeve": "us_tech"
+},
+{
+"t": "XSD",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "SPDR 標普半導體（等權）",
+"sleeve": "us_tech"
+},
+{
+"t": "FTXL",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "First Trust 納指半導體",
+"sleeve": "us_tech"
+},
+{
+"t": "SMHX",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "VanEck 無晶圓廠半導體",
+"sleeve": "us_tech"
+},
+{
+"t": "CHPX",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "Global X AI 半導體與量子",
+"sleeve": "us_tech"
+},
+{
+"t": "CHAT",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "Roundhill 生成式 AI",
+"sleeve": "us_tech"
+},
+{
+"t": "ARTY",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "iShares 未來 AI 與科技",
+"sleeve": "us_tech"
+},
+{
+"t": "AIS",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "VistaShares AI 超級周期",
+"sleeve": "us_tech"
+},
+{
+"t": "IGPT",
+"m": "US",
+"cat": "theme",
+"sub": "軟件/雲端/網絡安全",
+"zh": "Invesco AI 與新世代軟件",
+"sleeve": "us_tech"
+},
+{
+"t": "AIPO",
+"m": "US",
+"cat": "theme",
+"sub": "數據中心/電力",
+"zh": "Defiance AI 與電力基建",
+"sleeve": "us_tech"
+},
+{
+"t": "VOLT",
+"m": "US",
+"cat": "theme",
+"sub": "數據中心/電力",
+"zh": "Tema 電氣化",
+"sleeve": "us_eq"
+},
+{
+"t": "POWR",
+"m": "US",
+"cat": "theme",
+"sub": "數據中心/電力",
+"zh": "iShares 美國電力基建",
+"sleeve": "us_eq"
+},
+{
+"t": "SRVR",
+"m": "US",
+"cat": "theme",
+"sub": "數據中心/電力",
+"zh": "Pacer 數據中心與基建 REITs",
+"sleeve": "reits"
+},
+{
+"t": "VPU",
+"m": "US",
+"cat": "theme",
+"sub": "數據中心/電力",
+"zh": "Vanguard 美國公用事業",
+"sleeve": "us_eq"
+},
+{
+"t": "NUKZ",
+"m": "US",
+"cat": "theme",
+"sub": "能源轉型/核能",
+"zh": "Range 核能復興",
+"sleeve": "us_eq"
+},
+{
+"t": "URNM",
+"m": "US",
+"cat": "theme",
+"sub": "能源轉型/核能",
+"zh": "Sprott 鈾礦股",
+"sleeve": "us_eq"
+},
+{
+"t": "ROBO",
+"m": "US",
+"cat": "theme",
+"sub": "機械人/自動化",
+"zh": "ROBO Global 機械人與自動化",
+"sleeve": "us_tech"
+},
+{
+"t": "ARKQ",
+"m": "US",
+"cat": "theme",
+"sub": "機械人/自動化",
+"zh": "ARK 自動駕駛與機械人",
+"sleeve": "us_tech"
+},
+{
+"t": "KOID",
+"m": "US",
+"cat": "theme",
+"sub": "機械人/自動化",
+"zh": "KraneShares 人形機械人與實體 AI",
+"sleeve": "us_tech"
+},
+{
+"t": "HUMN",
+"m": "US",
+"cat": "theme",
+"sub": "機械人/自動化",
+"zh": "Roundhill 人形機械人",
+"sleeve": "us_tech"
+},
+{
+"t": "HACK",
+"m": "US",
+"cat": "theme",
+"sub": "軟件/雲端/網絡安全",
+"zh": "Amplify 網絡安全",
+"sleeve": "us_tech"
+},
+{
+"t": "BUG",
+"m": "US",
+"cat": "theme",
+"sub": "軟件/雲端/網絡安全",
+"zh": "Global X 網絡安全",
+"sleeve": "us_tech"
+},
+{
+"t": "WCLD",
+"m": "US",
+"cat": "theme",
+"sub": "軟件/雲端/網絡安全",
+"zh": "WisdomTree 雲端運算",
+"sleeve": "us_tech"
+},
+{
+"t": "CLOU",
+"m": "US",
+"cat": "theme",
+"sub": "軟件/雲端/網絡安全",
+"zh": "Global X 雲端運算",
+"sleeve": "us_tech"
+},
+{
+"t": "FDN",
+"m": "US",
+"cat": "theme",
+"sub": "互聯網/金融科技",
+"zh": "First Trust 美國互聯網",
+"sleeve": "us_tech"
+},
+{
+"t": "ARKF",
+"m": "US",
+"cat": "theme",
+"sub": "互聯網/金融科技",
+"zh": "ARK 區塊鏈與金融科技",
+"sleeve": "us_tech"
+},
+{
+"t": "IGM",
+"m": "US",
+"cat": "theme",
+"sub": "美股科技",
+"zh": "iShares 擴展科技板塊",
+"sleeve": "us_tech"
+},
+{
+"t": "CQQQ",
+"m": "US",
+"cat": "theme",
+"sub": "中國科技",
+"zh": "Invesco 中國科技",
+"sleeve": "intl_eq"
+},
+{
+"t": "XAR",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "SPDR 標普航空航天與國防（等權）",
+"sleeve": "us_eq"
+},
+{
+"t": "PPA",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "Invesco 航空航天與國防",
+"sleeve": "us_eq"
+},
+{
+"t": "EUAD",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "Select STOXX 歐洲航空航天與國防",
+"sleeve": "intl_eq"
+},
+{
+"t": "UFO",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "Procure 太空",
+"sleeve": "us_eq"
+},
+{
+"t": "ARKX",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "ARK 太空與國防創新",
+"sleeve": "us_tech"
+},
+{
+"t": "AIRR",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "First Trust 美國工業復興",
+"sleeve": "us_eq"
+},
+{
+"t": "IFRA",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "iShares 美國基建",
+"sleeve": "us_eq"
+},
+{
+"t": "IGF",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "iShares 全球基建",
+"sleeve": "intl_eq"
+},
+{
+"t": "IHI",
+"m": "US",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "iShares 美國醫療器械",
+"sleeve": "us_eq"
+},
+{
+"t": "XHE",
+"m": "US",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "SPDR 標普醫療設備（等權）",
+"sleeve": "us_eq"
+},
+{
+"t": "IHF",
+"m": "US",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "iShares 美國醫療服務",
+"sleeve": "us_eq"
+},
+{
+"t": "ARKG",
+"m": "US",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "ARK 基因革命",
+"sleeve": "us_tech"
+},
+{
+"t": "BBH",
+"m": "US",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "VanEck 生物科技",
+"sleeve": "us_eq"
+},
+{
+"t": "XPH",
+"m": "US",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "SPDR 標普製藥（等權）",
+"sleeve": "us_eq"
+},
+{
+"t": "PJP",
+"m": "US",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "Invesco 製藥",
+"sleeve": "us_eq"
+},
+{
+"t": "KBE",
+"m": "US",
+"cat": "theme",
+"sub": "金融",
+"zh": "SPDR 標普銀行",
+"sleeve": "us_eq"
+},
+{
+"t": "KRE",
+"m": "US",
+"cat": "theme",
+"sub": "金融",
+"zh": "SPDR 標普地區銀行",
+"sleeve": "us_eq"
+},
+{
+"t": "IAI",
+"m": "US",
+"cat": "theme",
+"sub": "金融",
+"zh": "iShares 美國券商及交易所",
+"sleeve": "us_eq"
+},
+{
+"t": "KIE",
+"m": "US",
+"cat": "theme",
+"sub": "金融",
+"zh": "SPDR 標普保險",
+"sleeve": "us_eq"
+},
+{
+"t": "XHB",
+"m": "US",
+"cat": "theme",
+"sub": "地產/建築",
+"zh": "SPDR 標普住宅建築",
+"sleeve": "us_eq"
+},
+{
+"t": "ITB",
+"m": "US",
+"cat": "theme",
+"sub": "地產/建築",
+"zh": "iShares 美國住宅建築",
+"sleeve": "us_eq"
+},
+{
+"t": "JETS",
+"m": "US",
+"cat": "theme",
+"sub": "運輸/旅遊",
+"zh": "U.S. Global 航空股",
+"sleeve": "us_eq"
+},
+{
+"t": "IYT",
+"m": "US",
+"cat": "theme",
+"sub": "運輸/旅遊",
+"zh": "iShares 美國運輸",
+"sleeve": "us_eq"
+},
+{
+"t": "PEJ",
+"m": "US",
+"cat": "theme",
+"sub": "運輸/旅遊",
+"zh": "Invesco 休閒娛樂",
+"sleeve": "us_eq"
+},
+{
+"t": "XRT",
+"m": "US",
+"cat": "theme",
+"sub": "消費/零售",
+"zh": "SPDR 標普零售（等權）",
+"sleeve": "us_eq"
+},
+{
+"t": "ESPO",
+"m": "US",
+"cat": "theme",
+"sub": "消費/零售",
+"zh": "VanEck 電子遊戲與電競",
+"sleeve": "us_tech"
+},
+{
+"t": "IYZ",
+"m": "US",
+"cat": "theme",
+"sub": "公用/通訊",
+"zh": "iShares 美國電訊",
+"sleeve": "us_eq"
+},
+{
+"t": "PHO",
+"m": "US",
+"cat": "theme",
+"sub": "公用/通訊",
+"zh": "Invesco 水資源",
+"sleeve": "us_eq"
+},
+{
+"t": "XOP",
+"m": "US",
+"cat": "theme",
+"sub": "能源",
+"zh": "SPDR 標普油氣勘探生產",
+"sleeve": "us_eq"
+},
+{
+"t": "OIH",
+"m": "US",
+"cat": "theme",
+"sub": "能源",
+"zh": "VanEck 油田服務",
+"sleeve": "us_eq"
+},
+{
+"t": "AMLP",
+"m": "US",
+"cat": "theme",
+"sub": "能源",
+"zh": "Alerian MLP（中游管道）",
+"sleeve": "us_eq"
+},
+{
+"t": "FCG",
+"m": "US",
+"cat": "theme",
+"sub": "能源",
+"zh": "First Trust 天然氣",
+"sleeve": "us_eq"
+},
+{
+"t": "SIL",
+"m": "US",
+"cat": "theme",
+"sub": "資源股",
+"zh": "Global X 白銀礦業",
+"sleeve": "gold"
+},
+{
+"t": "SILJ",
+"m": "US",
+"cat": "theme",
+"sub": "資源股",
+"zh": "Amplify 初級白銀礦業",
+"sleeve": "gold"
+},
+{
+"t": "XME",
+"m": "US",
+"cat": "theme",
+"sub": "資源股",
+"zh": "SPDR 標普金屬與採礦",
+"sleeve": "us_eq"
+},
+{
+"t": "PICK",
+"m": "US",
+"cat": "theme",
+"sub": "資源股",
+"zh": "iShares 全球金屬與採礦",
+"sleeve": "intl_eq"
+},
+{
+"t": "REMX",
+"m": "US",
+"cat": "theme",
+"sub": "資源股",
+"zh": "VanEck 稀土與戰略金屬",
+"sleeve": "intl_eq"
+},
+{
+"t": "MOO",
+"m": "US",
+"cat": "theme",
+"sub": "資源股",
+"zh": "VanEck 農業綜合",
+"sleeve": "intl_eq"
+},
+{
+"t": "ETHA",
+"m": "US",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "iShares 以太幣信託",
+"sleeve": "gold"
+},
+{
+"t": "WGMI",
+"m": "US",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "CoinShares 比特幣礦企與數字電力",
+"sleeve": "us_tech"
+},
+{
+"t": "BLOK",
+"m": "US",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "Amplify 區塊鏈科技",
+"sleeve": "us_tech"
+},
+{
+"t": "BITQ",
+"m": "US",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "Bitwise 加密產業",
+"sleeve": "us_tech"
+},
+{
+"t": "2811.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "光通訊/PCB",
+"zh": "惠理 光通訊主動",
+"sleeve": "intl_eq"
+},
+{
+"t": "2813.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "光通訊/PCB",
+"zh": "惠理 印刷電路板（PCB）主動",
+"sleeve": "intl_eq"
+},
+{
+"t": "3193.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "光通訊/PCB",
+"zh": "南方東英 銀華中證 5G 通訊",
+"sleeve": "intl_eq"
+},
+{
+"t": "2837.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "中國科技",
+"zh": "Global X 恒生科技",
+"sleeve": "intl_eq"
+},
+{
+"t": "3448.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "中國科技",
+"zh": "Global X 中國核心科技",
+"sleeve": "intl_eq"
+},
+{
+"t": "3456.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "中國科技",
+"zh": "易方達 港交所科技100",
+"sleeve": "intl_eq"
+},
+{
+"t": "3169.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "中國科技",
+"zh": "嘉實 科技50",
+"sleeve": "intl_eq"
+},
+{
+"t": "3151.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "中國科技",
+"zh": "Premia 中國科創50",
+"sleeve": "intl_eq"
+},
+{
+"t": "3006.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "中國科技",
+"zh": "Global X AI 與創新科技主動",
+"sleeve": "intl_eq"
+},
+{
+"t": "3438.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "中國科技",
+"zh": "恒生 AI 先進科技",
+"sleeve": "intl_eq"
+},
+{
+"t": "2826.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "中國科技",
+"zh": "Global X 中國雲端運算",
+"sleeve": "intl_eq"
+},
+{
+"t": "3423.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "亞洲科技",
+"zh": "招商永隆 恒生科技及美國半導體",
+"sleeve": "us_tech"
+},
+{
+"t": "3473.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "亞洲科技",
+"zh": "南方東英 富時亞洲科技",
+"sleeve": "intl_eq"
+},
+{
+"t": "3139.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "機械人/自動化",
+"zh": "Global X 電動車與人形機械人主動",
+"sleeve": "intl_eq"
+},
+{
+"t": "3093.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "機械人/自動化",
+"zh": "富國 恒生港美機械人",
+"sleeve": "intl_eq"
+},
+{
+"t": "2820.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "Global X 中國生物科技",
+"sleeve": "intl_eq"
+},
+{
+"t": "2841.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "Global X 中國醫療器械",
+"sleeve": "intl_eq"
+},
+{
+"t": "2809.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "能源轉型/核能",
+"zh": "Global X 中國潔淨能源",
+"sleeve": "intl_eq"
+},
+{
+"t": "3134.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "能源轉型/核能",
+"zh": "南方東英 華泰柏瑞光伏產業",
+"sleeve": "intl_eq"
+},
+{
+"t": "3189.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "消費/零售",
+"zh": "易方達 中證白酒",
+"sleeve": "intl_eq"
+},
+{
+"t": "2806.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "消費/零售",
+"zh": "Global X 中國消費品牌",
+"sleeve": "intl_eq"
+},
+{
+"t": "3197.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "資源股",
+"zh": "國泰海通 全球戰略資源",
+"sleeve": "intl_eq"
+},
+{
+"t": "3008.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "博時 HashKey 比特幣現貨",
+"sleeve": "gold"
+},
+{
+"t": "3009.HK",
+"m": "HK",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "博時 HashKey 以太幣現貨",
+"sleeve": "gold"
+},
+{
+"t": "3455.HK",
+"m": "HK",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Invesco QQQ（港股上市）",
+"sleeve": "us_tech"
+},
+{
+"t": "3408.HK",
+"m": "HK",
+"cat": "region",
+"sub": "南韓",
+"zh": "Global X KOSPI 200",
+"sleeve": "intl_eq"
 }
 ]
 }

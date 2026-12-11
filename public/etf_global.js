@@ -276,12 +276,16 @@
     }
     // theme
     if (sub === '國防/基建') return 'eu_def';
+    if (sub === '能源') return 'energy';
+    if (sub === '中國科技') return 'hk_cn';
+    if (e.sleeve === 'reits') return 'reits';
     if (sub === '能源轉型/核能') return 'energy';
     if (sub === '資源股') return e.sleeve === 'gold' ? 'gold' : 'energy';
     if (sub === '板塊') return e.t === 'XLE' ? 'energy' : e.t === 'XLRE' ? 'reits' : e.sleeve === 'us_tech' ? 'us_ai' : 'us_core';
     if (e.sleeve === 'us_tech') return 'us_ai';
     if (/半導體|亞洲科技/.test(sub)) return e.m === 'HK' && e.sleeve === 'intl_eq' ? 'kr_tw' : 'us_ai';
     if (e.m === 'HK') return 'hk_cn';
+    if (e.m === 'US' && e.sleeve === 'us_eq') return 'us_core';
     return 'other_eq';
   }
 
@@ -507,6 +511,39 @@
     renderPlan();
   }
 
+  function renderThemePicks(rows, m, client) {
+    const el = $('etf-theme-picks');
+    if (!el) return;
+    const openSet = S.themeOpen || (S.themeOpen = new Set([0]));
+    const held = new Set(rows.filter((r, i) => m.W[i] > 0).map(r => r.t));
+    const live = g => g.etfs.filter(x => S.byT[x] && S.byT[x].ok !== false).length;
+    const themes = (S.model.themes || []).filter(t => (t.picks || []).some(live));
+    el.innerHTML = themes.map((t, ti) => {
+      const tw = rows.reduce((a, r, i) => a + (t.blocks.includes(r.block) ? m.W[i] : 0), 0);
+      const n = t.picks.reduce((a, g) => a + live(g), 0);
+      return `<details class="tp-details" data-i="${ti}"${openSet.has(ti) ? ' open' : ''}><summary><strong>${esc(t.name)}</strong> <span class="badge badge-navy">${esc(t.stance)}</span> <span class="etf-sub">${n} 隻 ETF · 組合現有曝險 ${(tw * 100).toFixed(1)}%</span></summary>
+        <div class="etf-sub tp-view">${esc(t.view)}</div>${t.picks.map(g => pickGroup(g, held, client.residency)).join('')}</details>`;
+    }).join('') + ((S.model.other_sectors || []).length ? `<details class="tp-details" data-i="99"${openSet.has(99) ? ' open' : ''}><summary><strong>其他行業／主題</strong> <span class="badge">中性</span> <span class="etf-sub">研究部未有明確 12 個月觀點，供客戶按個人看法自選，宜作小比重衛星倉位</span></summary>${S.model.other_sectors.map(g => pickGroup(g, held, client.residency)).join('')}</details>` : '');
+  }
+
+  function pickGroup(g, held, res) {
+    const pf = (PROFILES && PROFILES.profiles) || {};
+    const list = g.etfs.map(t => S.byT[t]).filter(e => e && e.ok !== false);
+    if (!list.length) return '';
+    return `<div class="tp-group"><div class="tp-title">${esc(g.name)}${g.note ? `<span class="etf-sub"> — ${esc(g.note)}</span>` : ''}</div>
+      <div class="table-scroll"><table class="mini-table tp-table"><thead><tr><th>ETF</th><th class="num">1年</th><th class="num">3年年化</th><th class="num">1年波幅</th><th class="num">1年最大回撤</th><th class="num">規模(US$)</th><th class="num">費用</th><th class="num">稅後派息</th><th class="num">日均成交(US$)</th><th></th></tr></thead><tbody>${list.map(e => {
+        const p = pf[e.t] || {};
+        const er = isNum(p.net_er) ? p.net_er : p.er;
+        const lowLiq = (advUsd(e) || 0) < 1e6;
+        const young = e.inception && (Date.now() - new Date(e.inception + '-01')) / (365.25 * 864e5) < 1;
+        return `<tr class="${lowLiq ? 'tp-low' : ''}"><td><button type="button" class="btn-link tp-detail" data-t="${esc(e.t)}"><strong>${esc(tkr(e.t))}</strong></button> ${esc(e.zh)}${e.m === 'HK' ? ' <span class="badge badge-sm">港</span>' : ''}${young ? ' <span class="badge badge-sm badge-warn">新上市</span>' : ''}${lowLiq ? ' <span class="badge badge-sm badge-warn">流動性低</span>' : ''}</td>
+          <td class="num ${cls(e.r1y ?? e.r_si)}">${isNum(e.r1y) ? pct(e.r1y, 1, true) : isNum(e.r_si) ? `${pct(e.r_si, 1, true)}<div class="etf-sub">上市至今</div>` : '--'}</td><td class="num ${cls(e.r3y)}">${pct(e.r3y, 1, true)}</td><td class="num">${pct(e.vol1y, 0)}</td><td class="num neg">${pct(e.mdd1y, 0)}</td>
+          <td class="num">${isNum(e.aum_usd) ? fmtUsdShort(e.aum_usd) : '--'}</td><td class="num">${isNum(er) ? er.toFixed(2) + '%' : '--'}</td>
+          <td class="num">${isNum(e.yld) ? pct(atYld(e, res), 2) : '--'}</td><td class="num">${fmtAdv(e)}</td>
+          <td>${held.has(e.t) ? '<span class="chk-ok">✓ 已持有</span>' : `<button type="button" class="btn-link tp-add" data-t="${esc(e.t)}">＋ 加入 2%</button>`}</td></tr>`;
+      }).join('')}</tbody></table></div></div>`;
+  }
+
   function taxTag(e, res) {
     const ti = taxInfo(e, res);
     const cls_ = ti.pfic ? 'tax-bad' : ti.rate >= 20 ? 'tax-bad' : ti.rate > 0 ? 'tax-mid' : 'tax-ok';
@@ -662,10 +699,13 @@
       ${m.h10 ? `<tr><td>過去 10 年實際最大回撤（${m.h10.mddFrom} → ${m.h10.mddTo}）</td><td class="num neg">${pct(m.h10.mdd, 1)}</td><td class="num">${M(cap * m.h10.mdd / 100)}</td><td>${Math.abs(m.h10.mdd) <= client.maxDd ? '<span class="chk-ok">✓ 在上限內</span>' : '<span class="chk-warn">! 超出上限</span>'}</td></tr>` : ''}</tbody>`;
 
     // 主題
+    const openSet = S.themeOpen || (S.themeOpen = new Set([0]));
+    const held = new Set(rows.filter((r, i) => m.W[i] > 0).map(r => r.t));
     $('etf-theme-list').innerHTML = (S.model.themes || []).map(t => {
       const tw = rows.reduce((a, r, i) => a + (t.blocks.includes(r.block) ? m.W[i] : 0), 0);
       return `<div class="theme-row"><div class="theme-row-head"><strong>${esc(t.name)}</strong><span class="badge badge-navy">${esc(t.stance)}</span><span class="theme-w">組合曝險 ${(tw * 100).toFixed(1)}%</span></div><div class="etf-sub">${esc(t.view)}</div></div>`;
     }).join('');
+    renderThemePicks(rows, m, client);
 
     // 圖表
     const blkKeys = order.filter(k => byBlock[k]);
@@ -1039,6 +1079,24 @@
       S.rows.push({ block: blk, t, w: 0.02, key: `add|${t}` });
       renderPlan();
     });
+    $('etf-theme-picks').addEventListener('click', ev => {
+      const d = ev.target.closest('.tp-detail');
+      if (d) { showDetail(d.dataset.t); return; }
+      const a = ev.target.closest('.tp-add');
+      if (a) {
+        const t = a.dataset.t;
+        if (!S.byT[t] || S.rows.some(r => r.t === t)) return;
+        toManual();
+        S.rows.push({ block: guessBlock(S.byT[t]), t, w: 0.02, key: `add|${t}` });
+        renderPlan();
+      }
+    });
+    $('etf-theme-picks').addEventListener('toggle', ev => {
+      const dd = ev.target.closest && ev.target.closest('.tp-details');
+      if (!dd) return;
+      const i = +dd.dataset.i; S.themeOpen = S.themeOpen || new Set();
+      if (dd.open) S.themeOpen.add(i); else S.themeOpen.delete(i);
+    }, true);
     $('cmp-run').addEventListener('click', () => { S.cmpActive = true; renderCompare(); });
     $('etf-tax-optimize').addEventListener('click', () => {
       const res = (S.client || readClient()).residency;
@@ -1147,7 +1205,7 @@
     { k: 't', l: '代號' }, { k: 'zh', l: '名稱' }, { k: 'm', l: '市場' }, { k: 'cat', l: '類別' }, { k: 'sub', l: '子類' },
     { k: 'price', l: '現價', n: 1 }, { k: 'chg_1d', l: '1日', n: 1 }, { k: 'ytd', l: 'YTD', n: 1 }, { k: 'r1y', l: '1年總回報', n: 1 },
     { k: 'r3y', l: '3年年化', n: 1 }, { k: 'vol1y', l: '1年波幅', n: 1 }, { k: 'mdd1y', l: '1年最大回撤', n: 1 },
-    { k: 'yld', l: 'TTM派息率', n: 1 }, { k: 'freq', l: '派息' }, { k: 'adv', l: '日均成交額(US$)', n: 1 }, { k: 'from_hi', l: '距52週高', n: 1 },
+    { k: 'yld', l: 'TTM派息率', n: 1 }, { k: 'freq', l: '派息' }, { k: 'adv', l: '日均成交額(US$)', n: 1 }, { k: 'aum_usd', l: '資產規模(US$)', n: 1 }, { k: 'from_hi', l: '距52週高', n: 1 },
   ];
 
   function renderScreenerSkeleton() {
@@ -1220,8 +1278,9 @@
       <td class="num"><strong>${pct(e.yld, 2)}</strong></td>
       <td>${esc(e.freq || '--')}</td>
       <td class="num">${fmtAdv(e)}</td>
+      <td class="num">${isNum(e.aum_usd) ? fmtUsdShort(e.aum_usd) : '<span class="etf-sub">--</span>'}</td>
       <td class="num ${cls(e.from_hi)}">${pct(e.from_hi, 1)}</td>
-    </tr>`).join('') || '<tr><td colspan="16">沒有符合條件的 ETF。</td></tr>';
+    </tr>`).join('') || '<tr><td colspan="17">沒有符合條件的 ETF。</td></tr>';
     $('etf-body').querySelectorAll('tr[data-t]').forEach(tr => tr.addEventListener('click', () => showDetail(tr.dataset.t)));
   }
 
@@ -1235,7 +1294,12 @@
     if (!profilesLoading) {
       profilesLoading = fetch('data/etf_profiles.json', { cache: 'no-cache' })
         .then(r => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
-        .then(j => { PROFILES = j; return j; })
+        .then(j => {
+          PROFILES = j;
+          const pf = j.profiles || {};
+          (S.d ? S.d.etf.etfs : []).forEach(e => { const p = pf[e.t]; if (p && isNum(p.aum)) e.aum_usd = (p.ccy || e.ccy) === 'HKD' ? p.aum / peg() : p.aum; });
+          return j;
+        })
         .catch(err => { console.warn('etf_profiles.json', err); PROFILES = { profiles: {}, metadata: {} }; return PROFILES; });
     }
     return profilesLoading;
@@ -1340,6 +1404,10 @@
     return out;
   }
 
+  function fmtUsdShort(v) {
+    return v >= 1e9 ? `$${(v / 1e9).toFixed(v >= 1e10 ? 0 : 1)}B` : v >= 1e7 ? `$${(v / 1e6).toFixed(0)}M` : `$${(v / 1e6).toFixed(1)}M`;
+  }
+
   function fmtAum(v, ccy) {
     if (!isNum(v)) return '--';
     const sym = ccy === 'HKD' ? 'HK$' : ccy === 'USD' ? 'US$' : `${ccy || ''} `;
@@ -1420,6 +1488,18 @@
 
     $('etf-modal-body').innerHTML = `
       <div class="kpi-grid">${kpis}</div>
+      <section class="detail-sec px-sec">
+        <div class="px-head">
+          <h4>近 5 年走勢</h4>
+          <div class="px-ctrls">
+            <div class="segmented segmented-sm" id="px-range"><button type="button" data-v="1">1年</button><button type="button" data-v="3">3年</button><button type="button" data-v="5" class="active">5年</button></div>
+            <div class="segmented segmented-sm" id="px-mode"><button type="button" data-v="c" class="active">股價</button><button type="button" data-v="a">總回報（含派息）</button></div>
+          </div>
+        </div>
+        <div class="px-stats" id="px-stats"></div>
+        <div class="chart-box" style="height:260px"><canvas id="etf-px-chart"></canvas></div>
+        <div class="etf-sub" id="px-note"></div>
+      </section>
       <div class="detail-grid">
         <section class="detail-sec">
           <h4>基本資料</h4>
@@ -1490,6 +1570,8 @@
         </section>
       </div>`;
 
+    renderPriceChart(e, ccy, incep);
+
     // 曆年回報圖
     const cal = (p.calendar || []).slice(-10);
     if (cal.length) {
@@ -1514,7 +1596,85 @@
   function closeDetail() {
     $('etf-modal').hidden = true;
     document.body.classList.remove('modal-open');
-    destroyChart('etf-cal-chart'); destroyChart('etf-div-chart');
+    destroyChart('etf-cal-chart'); destroyChart('etf-div-chart'); destroyChart('etf-px-chart');
+  }
+
+  // ---- 近 5 年走勢（每週收市價；未有週線檔案時以月度總回報重建） ----
+  const PX_CACHE = {};
+  async function loadPx(e) {
+    if (PX_CACHE[e.t]) return PX_CACHE[e.t];
+    try {
+      const r = await fetch(`data/px/${encodeURIComponent(e.t)}.json`, { cache: 'no-cache' });
+      if (r.ok) { const j = await r.json(); if (j && j.d && j.d.length > 2) return (PX_CACHE[e.t] = { ...j, weekly: true }); }
+    } catch (err) { /* fall through */ }
+    // 後備：以 120 個月度總回報倒推月末價格
+    const months = S.d.etf.months || [];
+    const mr = (e.mr || []).slice(-60), ms = months.slice(-60);
+    if (!mr.length || !isNum(e.price)) return null;
+    const a = [e.price]; for (let i = mr.length - 1; i >= 0; i--) a.unshift(isNum(mr[i]) ? a[0] / (1 + mr[i] / 100) : null);
+    const d = [], av = [];
+    for (let i = 0; i < mr.length; i++) { if (isNum(mr[i]) && isNum(a[i + 1])) { d.push(ms[i]); av.push(a[i + 1]); } }
+    return (PX_CACHE[e.t] = { d, a: av, c: null, weekly: false });
+  }
+
+  function maxDd(v) {
+    let pk = -Infinity, dd = 0, pkI = 0, tr = { from: null, to: null }, cur = 0;
+    v.forEach((x, i) => { if (x > pk) { pk = x; cur = i; } const r = x / pk - 1; if (r < dd) { dd = r; tr = { from: cur, to: i }; } });
+    return { dd: dd * 100, ...tr };
+  }
+
+  async function renderPriceChart(e, ccy, incep) {
+    const px = await loadPx(e);
+    if ($('etf-modal').hidden || !$('etf-px-chart')) return;
+    if (!px) { $('etf-px-chart').parentElement.innerHTML = '<p class="etf-sub">暫無價格走勢數據。</p>'; return; }
+    let yrs = 5, mode = px.c ? 'c' : 'a';
+    if (!px.c) { $('px-mode').querySelector('[data-v="c"]').disabled = true; $('px-mode').querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === 'a')); }
+    const draw = () => {
+      const lastD = new Date(px.d[px.d.length - 1]);
+      const cut = new Date(lastD); cut.setFullYear(cut.getFullYear() - yrs);
+      const idx = px.d.map((d, i) => i).filter(i => new Date(px.d[i].length === 7 ? px.d[i] + '-28' : px.d[i]) >= cut);
+      const ser = (mode === 'c' ? px.c : px.a);
+      const lab = idx.map(i => px.d[i]);
+      const v = idx.map(i => ser[i]);
+      const base = v[0];
+      const vals = mode === 'a' ? v.map(x => +(x / base * 100).toFixed(2)) : v;
+      // 40 週移動平均（≈200 日）
+      const win = px.weekly ? 40 : 10;
+      const full = ser;
+      const ma = idx.map(i => { if (i < win - 1) return null; let s = 0; for (let k = i - win + 1; k <= i; k++) s += full[k]; const m = s / win; return mode === 'a' ? +(m / base * 100).toFixed(2) : +m.toFixed(4); });
+      const first = new Date(px.d[0]);
+      const short = (lastD - first) / (365.25 * 864e5) < yrs - 0.1;
+      const ret = (v[v.length - 1] / v[0] - 1) * 100;
+      const spanY = (new Date(lab[lab.length - 1]) - new Date(lab[0])) / (365.25 * 864e5);
+      const ann = spanY > 1.05 ? (Math.pow(v[v.length - 1] / v[0], 1 / spanY) - 1) * 100 : null;
+      const dd = maxDd(v);
+      const tr = px.a ? (px.a[idx[idx.length - 1]] / px.a[idx[0]] - 1) * 100 : null;
+      $('px-stats').innerHTML = [
+        `<span>區間 <b>${esc(lab[0])} → ${esc(lab[lab.length - 1])}</b>${short ? '（上市至今）' : ''}</span>`,
+        `<span>${mode === 'c' ? '股價變幅' : '總回報'} <b class="${cls(ret)}">${pct(ret, 1, true)}</b></span>`,
+        mode === 'c' && isNum(tr) ? `<span>含派息總回報 <b class="${cls(tr)}">${pct(tr, 1, true)}</b></span>` : '',
+        ann != null ? `<span>年化 <b class="${cls(ann)}">${pct(ann, 1, true)}</b></span>` : '',
+        `<span>區間最大回撤 <b class="neg">${pct(dd.dd, 1)}</b>${dd.from != null ? `（${esc(lab[dd.from])} → ${esc(lab[dd.to])}）` : ''}</span>`,
+      ].filter(Boolean).join('');
+      $('px-note').textContent = `${px.weekly ? '每週收市價' : '月末數據（由月度總回報重建）'}；虛線為 ${px.weekly ? '40 週（約 200 日）' : '10 個月'}移動平均。${short ? `此 ETF 於 ${incep || px.d[0]} 上市，未有完整 ${yrs} 年紀錄。` : ''}${mode === 'a' ? '總回報以區間起點 = 100 計算，已計入派息再投資。' : `價格單位：${ccy || ''}，未計派息。`}`;
+      makeChart('etf-px-chart', {
+        type: 'line',
+        data: { labels: lab, datasets: [
+          { label: mode === 'c' ? `股價（${ccy || ''}）` : '總回報指數', data: vals, borderColor: '#0F1E32', backgroundColor: 'rgba(15,30,50,0.06)', fill: true, pointRadius: 0, borderWidth: 1.8, tension: 0.1 },
+          { label: px.weekly ? '40 週平均' : '10 個月平均', data: ma, borderColor: '#9A7432', pointRadius: 0, borderWidth: 1.3, borderDash: [5, 4], tension: 0.1, spanGaps: true },
+        ] },
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
+          plugins: { legend: { labels: { font: baseFont, boxWidth: 12 } } },
+          scales: { x: { ticks: { font: baseFont, maxTicksLimit: 8 } }, y: { ticks: { font: baseFont } } } },
+      });
+    };
+    const segBind = (id, fn) => $(id).querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+      if (b.disabled) return;
+      $(id).querySelectorAll('button').forEach(x => x.classList.toggle('active', x === b)); fn(b.dataset.v); draw();
+    }));
+    segBind('px-range', v => { yrs = +v; });
+    segBind('px-mode', v => { mode = v; });
+    draw();
   }
 
   function bindEtfControls() {
@@ -1580,7 +1740,7 @@
       bindPlanEditing();
       S.rendered.add('etf');
       recompute();
-      loadProfiles().then(() => renderPlan());
+      loadProfiles().then(() => { renderPlan(); renderScreener(); });
     } else {
       renderPlan();
     }

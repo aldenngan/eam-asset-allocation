@@ -50,8 +50,9 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          if ! git diff --quiet public/data/market_macro_data.json public/data/etf_global_data.json public/data/etf_profiles.json; then
-            git add public/data/market_macro_data.json public/data/etf_global_data.json public/data/etf_profiles.json
+          git add public/data/market_macro_data.json public/data/etf_global_data.json public/data/etf_profiles.json
+          git add -A public/data/px 2>/dev/null || true
+          if ! git diff --cached --quiet; then
             git commit -m "chore(data): daily automated FRED/Yahoo/FOMC/ETF/IMF update ($(date -u +'%Y-%m-%d %H:%M UTC')) [skip ci]"
             git push
           else
