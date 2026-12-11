@@ -1315,7 +1315,7 @@
         .then(j => {
           PROFILES = j;
           const pf = j.profiles || {};
-          (S.d ? S.d.etf.etfs : []).forEach(e => { const p = pf[e.t]; if (p && isNum(p.aum)) e.aum_usd = (p.ccy || e.ccy) === 'HKD' ? p.aum / peg() : p.aum; });
+          (S.d ? S.d.etf.etfs : []).forEach(e => { const p = pf[e.t]; e.aum_usd = p && isNum(p.aum_usd) ? p.aum_usd : null; });
           return j;
         })
         .catch(err => { console.warn('etf_profiles.json', err); PROFILES = { profiles: {}, metadata: {} }; return PROFILES; });
@@ -1426,12 +1426,12 @@
     return v >= 1e9 ? `$${(v / 1e9).toFixed(v >= 1e10 ? 0 : 1)}B` : v >= 1e7 ? `$${(v / 1e6).toFixed(0)}M` : `$${(v / 1e6).toFixed(1)}M`;
   }
 
-  function fmtAum(v, ccy) {
+  function fmtAum(v, ccy, usd) {
     if (!isNum(v)) return '--';
-    const sym = ccy === 'HKD' ? 'HK$' : ccy === 'USD' ? 'US$' : `${ccy || ''} `;
-    const usd = ccy === 'HKD' ? v / peg() : v;
-    const s = v >= 1e9 ? `${sym}${(v / 1e9).toFixed(2)}B` : `${sym}${(v / 1e6).toFixed(1)}M`;
-    return ccy === 'HKD' ? `${s}（≈US$${usd >= 1e9 ? (usd / 1e9).toFixed(2) + 'B' : (usd / 1e6).toFixed(0) + 'M'}）` : s;
+    const sym = ccy === 'HKD' ? 'HK$' : ccy === 'USD' ? 'US$' : ccy === 'CNY' ? '人民幣 ' : `${ccy || ''} `;
+    const s = v >= 1e12 ? `${sym}${(v / 1e12).toFixed(2)}T` : v >= 1e9 ? `${sym}${(v / 1e9).toFixed(2)}B` : `${sym}${(v / 1e6).toFixed(1)}M`;
+    if (ccy === 'USD' || !isNum(usd)) return s;
+    return `${s}<div class="etf-sub" style="font-size:.7rem">≈US$${usd >= 1e9 ? (usd / 1e9).toFixed(2) + 'B' : (usd / 1e6).toFixed(1) + 'M'}</div>`;
   }
 
   function bars(list, labelMap, color) {
@@ -1463,11 +1463,10 @@
     const histNote = p.hist_start && incep && p.hist_start > incep.slice(0, 7) ? `（價格數據由 ${p.hist_start} 起）` : '';
     const longLabel = under10 ? `成立至今年化${histNote}` : '10 年年化總回報';
     const longVal = under10 ? p.ann_si : p.ann_10y;
-    const prem = isNum(p.nav) && isNum(e.price) && p.nav > 0 ? (e.price / p.nav - 1) * 100 : null;
     const er = isNum(p.net_er) ? p.net_er : p.er;
 
     const kpis = [
-      kpi('資產規模 (AUM)', fmtAum(p.aum, ccy), isNum(p.aum) ? esc(p.family || '') : '數據源未提供，請參閱發行商月報'),
+      kpi('資產規模 (AUM)', isNum(p.aum_usd) ? fmtAum(p.aum, p.fund_ccy, p.aum_usd) : '--', isNum(p.aum_usd) ? `${esc(p.aum_note || p.family || '')}<div class="etf-sub" style="font-size:.66rem">數據源：Yahoo Finance，或較發行商最新月報滯後</div>` : esc(p.aum_note || '數據源未提供，請參閱發行商月報')),
       kpi('總開支比率', isNum(er) ? `${er.toFixed(2)}%` : '--', !isNum(er) ? '數據源未提供，請參閱產品資料概要 (KFS)' : isNum(p.turnover) ? `組合周轉率 ${p.turnover.toFixed(0)}%` : '每年，已反映於資產淨值'),
       kpi('成立日期', incep || '--', isNum(yrs) ? `已成立 ${yrs.toFixed(1)} 年` : ''),
       kpi(longLabel, `<span class="${cls(longVal)}">${pct(longVal, 2, true)}</span>`, under10 ? `成立未滿 10 年 · 成立於 ${incep || '--'}` : `成立至今年化 ${pct(p.ann_si, 2, true)}`),
@@ -1527,7 +1526,8 @@
             ${infoRow('交易貨幣', esc(ccy || '--'))}
             ${infoRow('基金類別（數據源）', esc(p.category || '--'))}
             ${infoRow('本平台分類', `${esc(S.d.etf.categories[e.cat] || '')}／${esc(e.sub)} → ${esc(sleeveZh(e.sleeve))}`)}
-            ${infoRow('現價／資產淨值', `${isNum(e.price) ? e.price : '--'} / ${isNum(p.nav) ? p.nav : '--'}${isNum(prem) ? ` <span class="etf-sub">（${prem >= 0 ? '溢價' : '折讓'} ${Math.abs(prem).toFixed(2)}%，NAV 與收市價日期或不同，僅供參考）</span>` : ''}`)}
+            ${infoRow('現價', `${isNum(e.price) ? e.price : '--'} ${esc(e.ccy || '')}`)}
+            ${infoRow('每單位資產淨值', isNum(p.nav) && p.fund_ccy ? `${p.nav} ${esc(p.fund_ccy)} <span class="etf-sub">（數據源 NAV，日期可能較收市價滯後${p.fund_ccy !== e.ccy ? '；以基金基礎貨幣計' : ''}）</span>` : '--')}
             ${infoRow('20 日平均成交額', fmtAdv(e))}
             ${infoRow('52 週區間', `${e.lo52 ?? '--'} – ${e.hi52 ?? '--'}（距高位 ${pct(e.from_hi, 1)}）`)}
             ${infoRow('3 年 Beta', p.beta3y ?? '--')}
@@ -1671,7 +1671,7 @@
         `<span>區間 <b>${esc(lab[0])} → ${esc(lab[lab.length - 1])}</b>${short ? '（上市至今）' : ''}</span>`,
         `<span>${mode === 'c' ? '股價變幅' : '總回報'} <b class="${cls(ret)}">${pct(ret, 1, true)}</b></span>`,
         mode === 'c' && isNum(tr) ? `<span>含派息總回報 <b class="${cls(tr)}">${pct(tr, 1, true)}</b></span>` : '',
-        ann != null ? `<span>年化 <b class="${cls(ann)}">${pct(ann, 1, true)}</b></span>` : '',
+        ann != null ? `<span>${mode === 'c' ? '股價年化' : '總回報年化'} <b class="${cls(ann)}">${pct(ann, 1, true)}</b></span>` : '',
         `<span>區間最大回撤 <b class="neg">${pct(dd.dd, 1)}</b>${dd.from != null ? `（${esc(lab[dd.from])} → ${esc(lab[dd.to])}）` : ''}</span>`,
       ].filter(Boolean).join('');
       $('px-note').textContent = `${px.weekly ? '每週收市價' : '月末數據（由月度總回報重建）'}；虛線為 ${px.weekly ? '40 週（約 200 日）' : '10 個月'}移動平均。${short ? `此 ETF 於 ${incep || px.d[0]} 上市，未有完整 ${yrs} 年紀錄。` : ''}${mode === 'a' ? '總回報以區間起點 = 100 計算，已計入派息再投資。' : `價格單位：${ccy || ''}，未計派息。`}`;

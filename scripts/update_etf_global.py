@@ -199,17 +199,23 @@ def etf_stats(meta_u: Dict[str, Any]) -> Dict[str, Any]:
                         break
         i += 1
     # 未調整的拆股/合股：單日跳變 >2.5 倍或 <0.4 倍且新水平持續（或為最新數據點）→ 將之前歷史按比例調整
-    for i in range(1, len(ts)):
-        if not (keep[i] and keep[i - 1]):
-            continue
-        ratio = adj[i] / adj[i - 1]
-        if ratio < 0.4 or ratio > 2.5:
-            nxt = adj[i + 1:i + 11]
-            persists = (not nxt) or (sorted(abs(x / adj[i] - 1) for x in nxt)[len(nxt) // 2] < 0.3)
-            if persists:
-                for j in range(i):
-                    adj[j] *= ratio
-                    close[j] *= ratio
+    # 多輪處理：數據源有時把一次合股拆成兩段錯誤跳變（如 3008.HK 2024-12），需重複直至沒有變動
+    for _pass in range(4):
+        changed = False
+        for i in range(1, len(ts)):
+            if not (keep[i] and keep[i - 1]):
+                continue
+            ratio = adj[i] / adj[i - 1]
+            if ratio < 0.4 or ratio > 2.5:
+                nxt = adj[i + 1:i + 11]
+                persists = (not nxt) or (sorted(abs(x / adj[i] - 1) for x in nxt)[len(nxt) // 2] < 0.3)
+                if persists:
+                    for j in range(i):
+                        adj[j] *= ratio
+                        close[j] *= ratio
+                    changed = True
+        if not changed:
+            break
     if not all(keep):
         ts = [x for x, k in zip(ts, keep) if k]
         close = [x for x, k in zip(close, keep) if k]

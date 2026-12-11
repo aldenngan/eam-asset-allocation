@@ -351,6 +351,74 @@ QS_KEYS = {"aum", "nav", "beta3y", "family", "category", "legal_type", "exchange
            "risk_official"}
 
 
+# ---------------------------------------------------------------------------
+# 基金貨幣核實：Yahoo 的 totalAssets／navPrice 以「基金基礎貨幣」報價（例如 2840.HK 以美元、
+# A 股 ETF 以人民幣、3121.HK 以韓圜），並非交易貨幣。以「收市價 ÷ NAV」對比匯率判斷基礎貨幣，
+# 再換算美元規模；無法可靠判斷時不顯示，避免錯誤數字。
+# ---------------------------------------------------------------------------
+FX_SYMS = {"USD": "HKD=X", "CNY": "CNYHKD=X", "JPY": "JPYHKD=X", "KRW": "KRWHKD=X", "EUR": "EURHKD=X",
+           "SGD": "SGDHKD=X", "TWD": "TWDHKD=X", "INR": "INRHKD=X", "GBP": "GBPHKD=X", "AUD": "AUDHKD=X"}
+
+
+def fx_to_hkd() -> Dict[str, float]:
+    out = {"HKD": 1.0}
+    for ccy, sym in FX_SYMS.items():
+        try:
+            j = json.loads(curl(f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=5d&interval=1d"))
+            px = j["chart"]["result"][0]["meta"].get("regularMarketPrice")
+            if px:
+                out[ccy] = float(px)
+        except Exception:  # noqa: BLE001
+            pass
+    return out
+
+
+def verify_fund_ccy(out: Dict[str, Any], uni) -> None:
+    prices = {}
+    try:
+        g = json.load(open(os.path.join(ROOT, "public", "data", "etf_global_data.json"), encoding="utf-8"))
+        prices = {e["t"]: e.get("price") for e in g["etf"]["etfs"]}
+    except Exception:  # noqa: BLE001
+        pass
+    fx = fx_to_hkd()
+    usd_hkd = fx.get("USD", 7.8)
+    us_aum = {p.get("aum"): t for t, p in out.items() if not t.endswith(".HK") and p.get("aum")}
+    n_bad = 0
+    for u in uni:
+        t = u["t"]
+        p = out.get(t)
+        if not p:
+            continue
+        for k in ("fund_ccy", "aum_usd", "aum_note", "nav_ccy"):
+            p.pop(k, None)
+        trade = "HKD" if t.endswith(".HK") else "USD"
+        price, nav = prices.get(t), p.get("nav")
+        base = None
+        if trade == "USD":
+            base = "USD"  # 美國上市 ETF 一律以美元計價
+        elif price and nav and nav > 0:
+            ratio = price / nav  # 每 1 單位基礎貨幣值多少港元
+            best = min(fx.items(), key=lambda kv: abs(math.log(ratio / kv[1])))
+            if abs(math.log(ratio / best[1])) < 0.2:
+                base = best[0]
+        if base is None:
+            p["aum_note"] = "未能核實基金規模的貨幣單位，暫不顯示"
+            if p.get("aum"):
+                n_bad += 1
+            continue
+        p["fund_ccy"] = base
+        p["nav_ccy"] = base
+        aum = p.get("aum")
+        if aum and aum > 0:
+            hkd_val = aum * (fx.get(base, 1.0) if base != "USD" else usd_hkd)
+            p["aum_usd"] = round(hkd_val / usd_hkd)
+            if trade == "HKD" and aum in us_aum:
+                p["aum_note"] = f"與 {us_aum[aum]} 為同一基金（香港第二上市），規模為全球總規模"
+        elif aum is not None and aum <= 0:
+            p.pop("aum", None)
+    print(f"[CCY] fund currency verified; {n_bad} AUM values hidden (unverifiable currency); FX={ {k: round(v, 4) for k, v in fx.items()} }")
+
+
 def main() -> int:
     global CRUMB
     uni = json.load(open(UNIVERSE_PATH, encoding="utf-8"))["etfs"]
@@ -399,6 +467,7 @@ def main() -> int:
         out[u["t"]] = merged
         n_qs += 1 if (merged.get("aum") or merged.get("er") or merged.get("summary")) else 0
         n_hist += 1 if r.get("calendar") else 0
+    verify_fund_ccy(out, uni)
     sample_errs = [f"{u['t']}: {r['_err']}" for u, r in zip(uni, rows) if r.get("_err")][:8]
     for s in sample_errs:
         print("  [ERR]", s, file=sys.stderr)
