@@ -1,11 +1,17 @@
 {
-"generated_hkt": "2026-12-11 17:35 HKT",
+"generated_hkt": "2026-12-11 17:51 HKT",
 "summary": {
-"error": 0,
+"error": 1,
 "warn": 12,
 "info": 5
 },
 "items": [
+{
+"level": "error",
+"area": "ETF",
+"item": "1 隻",
+"msg": "未能取得今日價格：3093.HK"
+},
 {
 "level": "warn",
 "area": "ETF 派息",
@@ -76,7 +82,7 @@
 "level": "warn",
 "area": "走勢圖",
 "item": "2 隻",
-"msg": "5 年走勢圖出現單週大幅跳變，請核實是否真實市況：SMCX（2024-11-01）、7347.HK（2026-10-09）"
+"msg": "5 年走勢圖出現單週大幅跳變，請核實是否真實市況：7347.HK（2026-10-09）、SMCX（2024-11-01）"
 },
 {
 "level": "info",
