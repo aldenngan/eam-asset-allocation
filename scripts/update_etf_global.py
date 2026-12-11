@@ -494,9 +494,10 @@ def fred_rows(sid: str) -> Optional[List[Tuple[str, float]]]:
         raw = curl_fetch(f"https://fred.stlouisfed.org/graph/fredgraph.csv?id={sid}", user_agent=None, retries=2, timeout=25)
         out = []
         for line in raw.splitlines()[1:]:
-            parts = line.split(",")
+            parts = [x.strip().strip('"') for x in line.split(",")]
             if len(parts) >= 2:
                 try:
+                    datetime.strptime(parts[0][:10], "%Y-%m-%d")
                     out.append((parts[0][:10], float(parts[1])))
                 except ValueError:
                     continue
@@ -534,7 +535,13 @@ def hf_indicator(kind: str, code: str) -> Optional[Dict[str, Any]]:
 def build_hf(codes: List[str]) -> Dict[str, Dict[str, Any]]:
     out: Dict[str, Dict[str, Any]] = {}
     for c in codes:
-        out[c] = {k: hf_indicator(k, c) for k in HF_SERIES}
+        out[c] = {}
+        for k in HF_SERIES:
+            try:
+                out[c][k] = hf_indicator(k, c)
+            except Exception as e:  # noqa: BLE001
+                print(f"  [FRED] {c} {k} failed: {e}", file=sys.stderr)
+                out[c][k] = None
     n_ok = sum(1 for c in out for k in out[c] if out[c][k])
     print(f"[HF] economy indicators: {n_ok}/{len(codes) * len(HF_SERIES)} available")
     return out
