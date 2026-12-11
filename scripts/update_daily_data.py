@@ -886,7 +886,7 @@ def build_data_coverage(yahoo: Dict[str, Dict[str, Any]], months: List[str]) -> 
         return ks[1] if len(ks) > 1 else "—"
     s0, e0 = months[0], months[-1]
     return [
-        {"asset": "美股核心", "real": f"{first('^SP500TR')} 起：標普500總回報指數月度數據（Yahoo ^SP500TR）；1985-01 至 1987-12：標普500月度價格 + 該年公開總回報與價格回報差額（股息）",
+        {"asset": "美股核心", "real": f"{first('^SP500TR')} 起：標普500總回報指數月度數據（Yahoo ^SP500TR）；1985-01 至 1988-01：標普500月度價格 + 該年公開總回報與價格回報差額（股息）",
          "annual": f"{s0} 至 1984-12：標普500年度總回報（公開數據），平均攤分至各月", "model": ""},
         {"asset": "美國科技/增長", "real": f"{first('^IXIC')} 起：納斯達克綜合指數月度數據（價格指數，未計股息）",
          "annual": f"{s0} 至 1984-12：納斯達克年度回報，平均攤分至各月", "model": ""},
