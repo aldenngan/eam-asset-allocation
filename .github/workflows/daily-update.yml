@@ -77,6 +77,18 @@ jobs:
             echo "No data changes detected."
           fi
 
+      - name: Inject site password hash (simple password page; not committed)
+        env:
+          SITE_PASSWORD: ${{ secrets.SITE_PASSWORD }}
+        run: |
+          if [ -n "$SITE_PASSWORD" ]; then
+            H=$(python3 -c "import hashlib,os;print(hashlib.sha256(('etf-macro-platform:'+os.environ['SITE_PASSWORD']).encode()).hexdigest())")
+            sed -i "s/__SITE_PW_HASH__/$H/" public/index.html
+            echo "Password page enabled"
+          else
+            echo "SITE_PASSWORD not set - password page disabled"
+          fi
+
       - name: Deploy to Cloudflare Pages (password-protected via Cloudflare Access)
         if: env.CLOUDFLARE_API_TOKEN != ''
         env:

@@ -3,6 +3,48 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <!-- 簡易密碼頁：密碼雜湊於部署時由 GitHub secret SITE_PASSWORD 注入；未設定則不啟用 -->
+  <script>
+  (function () {
+    var H = '__SITE_PW_HASH__';
+    if (H.indexOf('__') === 0) return; // 未設定密碼
+    var KEY = 'etf-site-auth';
+    try { if (localStorage.getItem(KEY) === H) return; } catch (e) {}
+    document.documentElement.classList.add('pw-locked');
+    var css = document.createElement('style');
+    css.textContent = 'html.pw-locked body>*:not(#pw-gate){display:none!important}' +
+      '#pw-gate{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#0F1E32;z-index:99999;font-family:Inter,"Noto Sans TC",sans-serif}' +
+      '#pw-gate form{background:#fff;padding:32px 36px;border-radius:14px;width:min(360px,88vw);box-shadow:0 20px 50px rgba(0,0,0,.35)}' +
+      '#pw-gate h2{margin:0 0 4px;font-size:1.15rem;color:#0F1E32}#pw-gate p{margin:0 0 18px;color:#64748B;font-size:.82rem}' +
+      '#pw-gate input{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #CBD5E1;border-radius:8px;font-size:1rem}' +
+      '#pw-gate button{margin-top:12px;width:100%;padding:11px;border:0;border-radius:8px;background:#9A7432;color:#fff;font-weight:700;font-size:.95rem;cursor:pointer}' +
+      '#pw-gate .err{color:#B42318;font-size:.8rem;min-height:1.2em;margin-top:8px}';
+    document.head.appendChild(css);
+    function sha(t) {
+      return crypto.subtle.digest('SHA-256', new TextEncoder().encode('etf-macro-platform:' + t)).then(function (b) {
+        return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join('');
+      });
+    }
+    document.addEventListener('DOMContentLoaded', function () {
+      var g = document.createElement('div');
+      g.id = 'pw-gate';
+      g.innerHTML = '<form><h2>ETF配置與宏觀決策平台</h2><p>請輸入密碼進入</p><input type="password" autocomplete="current-password" placeholder="密碼" autofocus /><button type="submit">進入</button><div class="err"></div></form>';
+      document.body.appendChild(g);
+      var f = g.querySelector('form'), inp = g.querySelector('input'), err = g.querySelector('.err');
+      f.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        sha(inp.value).then(function (h) {
+          if (h === H) {
+            try { localStorage.setItem(KEY, H); } catch (e) {}
+            document.documentElement.classList.remove('pw-locked');
+            g.remove();
+            window.dispatchEvent(new Event('resize'));
+          } else { err.textContent = '密碼不正確'; inp.select(); }
+        });
+      });
+    });
+  })();
+  </script>
   <title>ETF配置與宏觀決策平台</title>
   <meta name="description" content="ETF配置與宏觀決策平台：港美股 ETF 庫與配置方案、美國及全球主要經濟體宏觀數據、FOMC 點陣圖、未來 12 個月行情預判及 50 年跨週期回測與壓力測試。" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230F1E32'/%3E%3Ctext x='50%25' y='54%25' text-anchor='middle' dominant-baseline='middle' fill='%23E5C27D' font-family='Georgia,serif' font-weight='700' font-size='26'%3EETF%3C/text%3E%3C/svg%3E" />
