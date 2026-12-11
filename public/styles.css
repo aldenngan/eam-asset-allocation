@@ -1152,3 +1152,24 @@ body.modal-open { overflow: hidden; }
 .hist-table th, .hist-table td { white-space: nowrap; }
 .mini-table tr.grp-row th { background: var(--bg-gold-tint); color: var(--ink-primary); font-weight: 700; }
 .nav-tab[hidden], .tab-panel[hidden] { display: none !important; }
+.etf-form .ef-big { font-size: 1.05rem; font-family: var(--font-mono); min-width: 220px; padding: 9px 12px; }
+.risk-derived { display: flex; gap: 12px; align-items: flex-start; background: var(--bg-subtle); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); padding: 10px 12px; font-size: 0.82rem; }
+.risk-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 46px; height: 46px; border-radius: 10px; font-family: var(--font-mono); font-weight: 800; font-size: 1.1rem; color: #fff; flex-shrink: 0; }
+.risk-badge.sm { min-width: 30px; height: 22px; font-size: 0.75rem; border-radius: 5px; vertical-align: middle; }
+.risk-badge.r1 { background: #64748B; } .risk-badge.r2 { background: #0D9488; } .risk-badge.r3 { background: #9A7432; } .risk-badge.r4 { background: #B45309; } .risk-badge.r5 { background: #B42318; }
+.risk-warn { margin-top: 6px; color: var(--accent-crimson); background: var(--bg-crimson-tint); padding: 6px 8px; border-radius: 4px; line-height: 1.5; }
+.risk-ok { margin-top: 6px; color: var(--accent-jade); }
+.cn-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 14px; }
+@media (max-width: 1100px) { .cn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .cn-grid { grid-template-columns: 1fr; } }
+.hbar-row.wide { grid-template-columns: 130px 1fr 48px; }
+.etf-form { grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; }
+.etf-form .ef-span2 { grid-column: span 2; }
+.etf-form .ef-span4 { grid-column: 1 / -1; }
+.etf-form .ef-wide { grid-column: auto; }
+.etf-form .ef-action { align-items: flex-end; }
+.etf-form .ef-action .btn { width: auto; min-width: 240px; }
+.etf-form .segmented button { white-space: nowrap; }
+.etf-form .ef-cell-empty { display: none; }
+@media (max-width: 900px) { .etf-form { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .etf-form { grid-template-columns: 1fr; } .etf-form .ef-span2 { grid-column: auto; } }

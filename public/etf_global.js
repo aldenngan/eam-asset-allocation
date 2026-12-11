@@ -114,17 +114,50 @@
   const MODE_NAME = { sharpe: '最大夏普比率', target: '達成目標回報・最低風險', income: '收息優先', manual: '手動調整' };
 
   function readClient() {
-    const num = (id, d) => { const v = parseFloat($(id).value); return isNum(v) ? v : d; };
+    const num = (id, d) => { const v = parseFloat(String($(id).value).replace(/[,\s]/g, '')); return isNum(v) ? v : d; };
     const segVal = id => { const b = $(id).querySelector('button.active'); return b ? b.dataset.v : null; };
+    const target = num('ef-target', 6), maxDd = Math.max(1, num('ef-maxdd', 20));
+    const rk = deriveRisk(target, maxDd);
     return {
       capital: Math.max(0, num('ef-capital', 0)),
       ccy: segVal('ef-ccy') || 'HKD',
-      target: num('ef-target', 6),
-      maxDd: Math.max(1, num('ef-maxdd', 20)),
+      target,
+      maxDd,
       cf: Math.max(0, num('ef-cf', 0)),
-      risk: Number(segVal('ef-risk') || 3),
+      risk: rk.risk,
+      needRisk: rk.need,
       horizon: num('ef-horizon', 4),
     };
+  }
+
+  const RISK_NAMES = { 1: 'R1 極低風險（保本）', 2: 'R2 低風險（穩健）', 3: 'R3 中度風險（平衡）', 4: 'R4 中高風險（進取）', 5: 'R5 高風險（積極）' };
+  function deriveRisk(target, maxDd) {
+    // 承受能力：以可承受回撤判斷；回報需要：以目標回報判斷（對應研究部 12 個月預期回報水平）
+    const byDd = maxDd <= 6 ? 1 : maxDd <= 12 ? 2 : maxDd <= 20 ? 3 : maxDd <= 28 ? 4 : 5;
+    const byRet = target <= 4.5 ? 1 : target <= 5.5 ? 2 : target <= 7 ? 3 : target <= 8.5 ? 4 : 5;
+    return { risk: byDd, need: byRet };
+  }
+
+  function fmtInput(id) {
+    const el = $(id);
+    const v = parseFloat(String(el.value).replace(/[,\s]/g, ''));
+    if (isNum(v)) el.value = Math.round(v).toLocaleString('en-US');
+  }
+
+  function updateFormHints() {
+    const c = readClient();
+    const sym = c.ccy === 'USD' ? 'US$' : 'HK$';
+    const alt = c.ccy === 'USD' ? `約 HK$${(c.capital * peg() / 1e6).toFixed(2)} 百萬` : `約 US$${(c.capital / peg() / 1e6).toFixed(2)} 百萬`;
+    $('ef-capital-hint').textContent = c.capital > 0 ? `${sym}${Math.round(c.capital).toLocaleString('en-US')}（${alt}）` : '';
+    $('ef-cf-hint').textContent = c.capital > 0 && c.cf > 0 ? `每年 ${sym}${Math.round(c.cf * 12).toLocaleString('en-US')}，約本金 ${(c.cf * 12 / c.capital * 100).toFixed(2)}%` : '';
+    const gap = c.needRisk - c.risk;
+    const msg = gap > 0
+      ? `<div class="risk-warn">目標回報 ${c.target}% 一般需要 <strong>R${c.needRisk}</strong> 程度的風險，但可承受回撤 -${c.maxDd}% 只對應 <strong>R${c.risk}</strong>。配置會以回撤承受能力為準，預期回報或未能達標；如要達標，需提高可承受回撤或下調目標。</div>`
+      : gap < 0
+        ? `<div class="risk-ok">可承受回撤（R${c.risk}）高於達成目標所需（R${c.needRisk}），組合會優先以較低風險達到目標回報。</div>`
+        : `<div class="risk-ok">目標回報與可承受回撤一致。</div>`;
+    $('ef-risk-box').innerHTML = `<span class="risk-badge r${c.risk}">R${c.risk}</span><div><strong>${RISK_NAMES[c.risk]}</strong>
+      <div class="etf-sub">回撤承受能力對應 R${c.risk} · 目標回報需要 R${c.needRisk} · 單一衛星倉位及產品風險上限按 R${c.risk} 設定</div>${msg}</div>`;
   }
 
   function blockEtfs(b, client) {
@@ -587,9 +620,130 @@
     notes.push('以上為投資建議參考，須配合客戶適當性評估、產品風險評級及銷售文件；過往表現不代表將來回報。');
     $('etf-plan-notes').innerHTML = notes.map((x, i) => (i === 0 ? x : `<div>• ${x}</div>`)).join('');
 
+    renderClientNotes(rows, m, client, M);
     window.EAM_ETF_SUMMARY = { mode: MODE_NAME[S.optMode], n: rows.length, er: m.er, sharpe: m.sharpe, yld: m.yld, monthlyInc: annualInc / 12,
       mdd10: m.h10 ? m.h10.mdd : null, sharpe10: m.h10 ? m.h10.sharpe : null };
     pushToBacktest(rows, client);
+  }
+
+  // ---- 客戶須知：適合性、曝險、流動性、遺產稅、執行與監察 ----
+  const BLOCK_REGION = { us_core: '美國', us_ai: '美國', energy: '美國', reits: '美國', eq_income: null, hk_cn: '香港／中國', in: '印度', jp: '日本', kr_tw: '南韓／台灣', eu_def: '歐洲', other_eq: '環球其他' };
+  const EQUITY_BLOCKS = new Set(['us_core', 'us_ai', 'energy', 'reits', 'eq_income', 'hk_cn', 'in', 'jp', 'kr_tw', 'eu_def', 'other_eq']);
+  function ccyOf(r) {
+    const e = S.byT[r.t];
+    switch (r.block) {
+      case 'hk_cn': return '港元／人民幣';
+      case 'in': return '印度盧比';
+      case 'kr_tw': return '韓圜／新台幣';
+      case 'eu_def': return '歐元等歐洲貨幣';
+      case 'jp': return /對沖/.test(e.zh) || ['DXJ', '3160.HK'].includes(r.t) ? '美元（日圓已對沖）' : '日圓';
+      case 'eq_income': return e.m === 'HK' && /恒|港|國指|中/.test(e.zh) ? '港元／人民幣' : '美元';
+      case 'other_eq': return '多種貨幣';
+      default: return e.m === 'HK' && e.sleeve === 'intl_eq' ? '港元／人民幣' : '美元';
+    }
+  }
+  function regionOf(r) {
+    if (!EQUITY_BLOCKS.has(r.block)) return null;
+    if (r.block === 'eq_income') { const e = S.byT[r.t]; return e.m === 'HK' && /恒|港|國指|中/.test(e.zh) ? '香港／中國' : '美國'; }
+    return BLOCK_REGION[r.block] || '環球其他';
+  }
+  function barList(obj, color) {
+    const arr = Object.entries(obj).filter(([, v]) => v > 0.0005).sort((a, b) => b[1] - a[1]);
+    if (!arr.length) return '<p class="etf-sub">--</p>';
+    const mx = arr[0][1];
+    return `<div class="hbar-list">${arr.map(([k, v]) => `<div class="hbar-row wide"><span class="hbar-label">${esc(k)}</span><span class="hbar-track"><span class="hbar-fill" style="width:${v / mx * 100}%;background:${color}"></span></span><span class="hbar-val">${(v * 100).toFixed(1)}%</span></div>`).join('')}</div>`;
+  }
+
+  function renderClientNotes(rows, m, client, M) {
+    const cap = client.capital;
+    const toUsd = v => (client.ccy === 'HKD' ? v / peg() : v);
+    const B = Object.fromEntries(S.model.blocks.map(b => [b.key, b]));
+    const W = m.W;
+    // 適合性
+    const maxPrr = Math.max(...rows.map(r => B[r.block].min_risk));
+    const complex = rows.filter(r => S.byT[r.t].fut || S.byT[r.t].va);
+    const cc = rows.filter(r => S.byT[r.t].cat === 'covered_call');
+    const sorted = rows.map((r, i) => ({ r, w: W[i] })).sort((a, b) => b.w - a.w);
+    const top1 = sorted[0], top3 = sorted.slice(0, 3).reduce((a, x) => a + x.w, 0);
+    const eqW = rows.reduce((a, r, i) => a + (EQUITY_BLOCKS.has(r.block) ? W[i] : 0), 0);
+    // 曝險
+    const ccy = {}, reg = {}, trade = {};
+    rows.forEach((r, i) => {
+      ccy[ccyOf(r)] = (ccy[ccyOf(r)] || 0) + W[i];
+      const g = regionOf(r); if (g) reg[g] = (reg[g] || 0) + W[i] / Math.max(1e-9, eqW);
+      const tc = S.byT[r.t].m === 'HK' ? '港股上市（港元櫃台）' : '美股上市（美元）';
+      trade[tc] = (trade[tc] || 0) + W[i];
+    });
+    // 流動性（以 20% 日均成交額估算平倉所需交易日）
+    const liq = rows.map((r, i) => {
+      const e = S.byT[r.t];
+      const posUsd = toUsd(cap * W[i]);
+      const adv = advUsd(e) || 0;
+      const days = adv > 0 ? posUsd / (0.2 * adv) : Infinity;
+      return { t: r.t, zh: e.zh, posUsd, adv, days };
+    }).sort((a, b) => b.days - a.days);
+    const slow = liq.filter(x => x.days > 1);
+    // 美國遺產稅
+    const usVal = toUsd(rows.reduce((a, r, i) => a + (S.byT[r.t].m === 'US' ? cap * W[i] : 0), 0));
+    const taxable = Math.max(0, usVal - 60000);
+    // 分段建倉
+    const immediate = rows.reduce((a, r, i) => a + (['cash', 'ust_short', 'ig_credit', 'ust_long', 'hy', 'gold'].includes(r.block) ? W[i] : 0), 0);
+    const staged = 1 - immediate;
+    const ddNow = isNum(m.loss) ? m.loss : 0;
+
+    $('etf-client-notes').innerHTML = `
+      <h4 class="sub-h" style="margin-top:6px">客戶須知</h4>
+      <div class="cn-grid">
+        <section class="detail-sec">
+          <h4>適合性摘要</h4>
+          <table class="info-table">
+            <tr><th>對應風險評級</th><td><span class="risk-badge sm r${client.risk}">R${client.risk}</span> ${RISK_NAMES[client.risk]}</td></tr>
+            <tr><th>組合內最高產品風險</th><td>${maxPrr > client.risk ? `<span class="neg">R${maxPrr}（高於客戶評級，需記錄理由）</span>` : `R${maxPrr}（不高於客戶評級）`}</td></tr>
+            <tr><th>股票類資產比重</th><td>${pct(eqW * 100, 1)}</td></tr>
+            <tr><th>最大單一持倉</th><td>${top1 ? `${esc(tkr(top1.r.t))} ${pct(top1.w * 100, 1)}` : '--'} · 前三大合計 ${pct(top3 * 100, 1)}</td></tr>
+            <tr><th>複雜產品</th><td>${complex.length ? `<span class="neg">${complex.map(r => tkr(r.t)).join('、')}（需額外解釋產品特性）</span>` : '沒有'}</td></tr>
+            <tr><th>備兌認購期權策略</th><td>${cc.length ? `${cc.map(r => tkr(r.t)).join('、')}：派息或從資本中支付，升市時上行受限` : '沒有'}</td></tr>
+          </table>
+        </section>
+        <section class="detail-sec">
+          <h4>貨幣曝險（相關資產）</h4>
+          ${barList(ccy, '#0F1E32')}
+          <h5>交易櫃台</h5>
+          ${barList(trade, '#9A7432')}
+          <div class="etf-sub" style="margin-top:6px">港元與美元掛鈎，美元資產對港元客戶匯率風險較低；其他貨幣（盧比、韓圜、歐元等）會直接影響回報。</div>
+        </section>
+        <section class="detail-sec">
+          <h4>股票部分地區分佈</h4>
+          ${barList(reg, '#0D9488')}
+          <div class="etf-sub" style="margin-top:6px">以股票類資產（${pct(eqW * 100, 0)}）為 100% 計算。</div>
+        </section>
+        <section class="detail-sec">
+          <h4>流動性</h4>
+          <table class="mini-table"><thead><tr><th>ETF</th><th class="num">持倉（US$）</th><th class="num">日均成交額</th><th class="num">平倉約需</th></tr></thead><tbody>
+          ${liq.slice(0, 5).map(x => `<tr><td>${esc(tkr(x.t))}</td><td class="num">${Math.round(x.posUsd).toLocaleString('en-US')}</td><td class="num">${fmtAdv(S.byT[x.t])}</td><td class="num ${x.days > 1 ? 'neg' : ''}">${isFinite(x.days) ? (x.days < 0.1 ? '< 0.1 日' : `${x.days.toFixed(1)} 日`) : '--'}</td></tr>`).join('')}
+          </tbody></table>
+          <div class="etf-sub" style="margin-top:6px">${slow.length ? `${slow.map(x => tkr(x.t)).join('、')} 持倉相對成交額偏大，宜分批或以莊家報價／限價盤交易。` : '所有持倉均可於 1 個交易日內按正常成交量平倉（假設佔日均成交額 20%）。'}</div>
+        </section>
+        <section class="detail-sec">
+          <h4>美國遺產稅曝險</h4>
+          <table class="info-table">
+            <tr><th>美股上市 ETF 市值</th><td>US$${Math.round(usVal).toLocaleString('en-US')}</td></tr>
+            <tr><th>超出 US$60,000 豁免額</th><td>${taxable > 0 ? `<span class="neg">US$${Math.round(taxable).toLocaleString('en-US')}</span>` : '未超出'}</td></tr>
+            <tr><th>潛在遺產稅（最高 40% 稅率粗略估算）</th><td>${taxable > 0 ? `最多約 US$${Math.round(taxable * 0.4).toLocaleString('en-US')}` : '--'}</td></tr>
+          </table>
+          <div class="etf-sub" style="margin-top:6px">非美國人士直接持有美國註冊 ETF 屬美國境內資產。可考慮港股上市版本、愛爾蘭註冊 UCITS ETF，或透過公司／信託架構持有（請諮詢稅務顧問）。</div>
+        </section>
+        <section class="detail-sec">
+          <h4>執行與監察建議</h4>
+          <ul class="detail-list">
+            <li><strong>分段建倉：</strong>現金、債券及黃金部分（${pct(immediate * 100, 0)}，約 ${M(cap * immediate)}）可即時建倉；股票部分（${pct(staged * 100, 0)}）建議分 3 個月平均投入，每月約 ${M(cap * staged / 3)}，減低入市時點風險。</li>
+            <li><strong>再平衡：</strong>每季檢視；任何配置部分偏離目標 5 個百分點以上，或股票比重偏離 ±5%，即執行再平衡。</li>
+            <li><strong>回撤警示：</strong>組合由高位回落 ${(client.maxDd * 0.5).toFixed(0)}%（上限一半）時檢視風險；回落 ${(client.maxDd * 0.75).toFixed(0)}% 時考慮降低衛星倉位。目前壓力情景估算最差為 -${ddNow.toFixed(1)}%。</li>
+            <li><strong>現金緩衝：</strong>${client.cf > 0 ? `保持至少 6 個月現金流（約 ${M(client.cf * 6)}）；低於 3 個月時，從派息或表現最好的配置部分補回。` : '客戶毋須定期提取，現金部分可按需要降低。'}</li>
+            <li><strong>觀點檢討：</strong>每月或於聯儲局議息、重大地緣事件後，更新 12 個月預期回報及主題觀點，並重新計算建議組合。</li>
+          </ul>
+        </section>
+      </div>`;
   }
 
   let pushTimer = null;
@@ -1120,11 +1274,14 @@
       const prev = S.formCcy || 'HKD';
       if (prev !== v) {
         const f = v === 'USD' ? 1 / peg() : peg();
-        ['ef-capital', 'ef-cf'].forEach(id => { $(id).value = Math.round(parseFloat($(id).value || 0) * f / 1000) * 1000; });
+        ['ef-capital', 'ef-cf'].forEach(id => { const v = parseFloat(String($(id).value).replace(/[,\s]/g, '')) || 0; $(id).value = (Math.round(v * f / 1000) * 1000).toLocaleString('en-US'); });
       }
       S.formCcy = v;
+      updateFormHints();
     });
-    seg('ef-risk', v => { const dd = { 1: 5, 2: 10, 3: 20, 4: 25, 5: 30 }[v]; if (dd) $('ef-maxdd').value = dd; });
+    ['ef-capital', 'ef-cf'].forEach(id => $(id).addEventListener('blur', () => { fmtInput(id); updateFormHints(); }));
+    ['ef-capital', 'ef-cf', 'ef-target', 'ef-maxdd'].forEach(id => $(id).addEventListener('input', updateFormHints));
+    updateFormHints();
     $('ef-run').addEventListener('click', () => { S.overrides = {}; if (S.optMode === 'manual') S.optMode = 'sharpe'; recompute(); $('etf-plan-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
     ['ef-capital', 'ef-target', 'ef-maxdd', 'ef-cf'].forEach(id => $(id).addEventListener('keydown', ev => { if (ev.key === 'Enter') $('ef-run').click(); }));
     $('etf-plan-body').addEventListener('click', ev => {
@@ -1157,7 +1314,6 @@
     $('ef-maxdd').value = Math.round(st.maxDd);
     setSeg('ef-ccy', st.currency);
     S.formCcy = st.currency;
-    setSeg('ef-risk', st.clientRiskRating);
   }
 
   function renderEtfTab() {
