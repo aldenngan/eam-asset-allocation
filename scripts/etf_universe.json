@@ -2910,7 +2910,7 @@
 "m": "US",
 "cat": "broad",
 "sub": "美國/全球大盤",
-"zh": "iShares Nasdaq 100",
+"zh": "iShares 納指100",
 "sleeve": "us_tech",
 "auto": true,
 "added": "2026-12-11"
@@ -2920,7 +2920,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "虛擬資產",
-"zh": "Bitwise Solana Staking",
+"zh": "Bitwise 索拉納（質押）",
 "sleeve": "gold",
 "auto": true,
 "added": "2026-12-11"
@@ -2930,7 +2930,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "虛擬資產",
-"zh": "Morgan Stanley Bitcoin",
+"zh": "摩根士丹利 比特幣現貨",
 "sleeve": "gold",
 "auto": true,
 "added": "2026-12-11"
@@ -2940,7 +2940,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "國防/基建",
-"zh": "Tema Space Innovators",
+"zh": "Tema 太空創新",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -2950,7 +2950,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "半導體/AI",
-"zh": "Corgi Lithography & Semiconductor Photonics",
+"zh": "Corgi 光刻與半導體光子",
 "sleeve": "us_tech",
 "auto": true,
 "added": "2026-12-11"
@@ -2960,7 +2960,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "軟件/雲端/網絡安全",
-"zh": "Roundhill Neocloud",
+"zh": "Roundhill 新雲端（AI 算力雲）",
 "sleeve": "us_tech",
 "auto": true,
 "added": "2026-12-11"
@@ -2970,7 +2970,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "虛擬資產",
-"zh": "iShares Staked Ethereum",
+"zh": "iShares 以太幣（質押）",
 "sleeve": "gold",
 "auto": true,
 "added": "2026-12-11"
@@ -2980,7 +2980,7 @@
 "m": "US",
 "cat": "covered_call",
 "sub": "納指100類",
-"zh": "JPMorgan Nasdaq Equity Premium Yield",
+"zh": "摩根大通 納指股票溢價收益",
 "sleeve": "us_tech",
 "auto": true,
 "added": "2026-12-11"
@@ -2990,18 +2990,8 @@
 "m": "US",
 "cat": "theme",
 "sub": "虛擬資產",
-"zh": "Bitwise XRP",
+"zh": "Bitwise XRP 現貨",
 "sleeve": "gold",
-"auto": true,
-"added": "2026-12-11"
-},
-{
-"t": "XQQI",
-"m": "US",
-"cat": "broad",
-"sub": "美國/全球大盤",
-"zh": "NEOS Boosted Nasdaq-100 High Income",
-"sleeve": "us_tech",
 "auto": true,
 "added": "2026-12-11"
 },
@@ -3010,7 +3000,7 @@
 "m": "US",
 "cat": "region",
 "sub": "已發展市場",
-"zh": "Goldman Sachs Data Enhanced International Equity",
+"zh": "高盛 數據增強國際股票",
 "sleeve": "intl_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3020,7 +3010,7 @@
 "m": "US",
 "cat": "region",
 "sub": "已發展市場",
-"zh": "MFS Blended Research International Equity",
+"zh": "MFS 混合研究國際股票",
 "sleeve": "intl_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3030,7 +3020,7 @@
 "m": "US",
 "cat": "covered_call",
 "sub": "美股類",
-"zh": "JPMorgan Equity Premium Yield",
+"zh": "摩根大通 股票溢價收益",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3040,7 +3030,7 @@
 "m": "US",
 "cat": "broad",
 "sub": "美國/全球大盤",
-"zh": "Vanguard Wellington U.S. Growth Active",
+"zh": "Vanguard 威靈頓美國增長主動",
 "sleeve": "us_tech",
 "auto": true,
 "added": "2026-12-11"
@@ -3049,19 +3039,9 @@
 "t": "MLPI",
 "m": "US",
 "cat": "theme",
-"sub": "國防/基建",
-"zh": "Neos Mlp & Energy Infrastructure High Income",
+"sub": "能源",
+"zh": "NEOS MLP 與能源基建高收益",
 "sleeve": "us_eq",
-"auto": true,
-"added": "2026-12-11"
-},
-{
-"t": "XBCI",
-"m": "US",
-"cat": "theme",
-"sub": "虛擬資產",
-"zh": "NEOS Boosted Bitcoin High Income",
-"sleeve": "gold",
 "auto": true,
 "added": "2026-12-11"
 },
@@ -3070,7 +3050,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "醫療/生科",
-"zh": "Portfolio Building Block World Pharma And Biotec",
+"zh": "全球製藥與生科",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3080,7 +3060,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "虛擬資產",
-"zh": "Franklin XRP",
+"zh": "富蘭克林 XRP 現貨",
 "sleeve": "gold",
 "auto": true,
 "added": "2026-12-11"
@@ -3090,7 +3070,7 @@
 "m": "US",
 "cat": "dividend_income",
 "sub": "股息股",
-"zh": "Bny Mellon Enhanced Dividend Income",
+"zh": "紐約梅隆 增強股息收益",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3100,7 +3080,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "半導體/AI",
-"zh": "WisdomTree Quantum Computing",
+"zh": "WisdomTree 量子運算",
 "sleeve": "us_tech",
 "auto": true,
 "added": "2026-12-11"
@@ -3110,7 +3090,7 @@
 "m": "US",
 "cat": "ust_cash",
 "sub": "現金/T-Bill",
-"zh": "Jpmorgan 100% U.S. Treasury Securities Money Mar",
+"zh": "摩根大通 美國國債貨幣市場",
 "sleeve": "cash",
 "auto": true,
 "added": "2026-12-11"
@@ -3120,7 +3100,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "存儲/HBM",
-"zh": "Tema Memory",
+"zh": "Tema 存儲晶片",
 "sleeve": "us_tech",
 "auto": true,
 "added": "2026-12-11"
@@ -3130,7 +3110,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "半導體/AI",
-"zh": "Anthropic AI Lab Ecosystem",
+"zh": "Anthropic AI 實驗室生態系",
 "sleeve": "us_tech",
 "auto": true,
 "added": "2026-12-11"
@@ -3140,7 +3120,7 @@
 "m": "US",
 "cat": "covered_call",
 "sub": "美股類",
-"zh": "Thornburg Premium Income Builder",
+"zh": "Thornburg 溢價收益",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3150,7 +3130,7 @@
 "m": "US",
 "cat": "broad",
 "sub": "美國/全球大盤",
-"zh": "Global X Magnificent Six",
+"zh": "Global X 美股六巨頭",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3160,7 +3140,7 @@
 "m": "US",
 "cat": "theme",
 "sub": "虛擬資產",
-"zh": "iShares Bitcoin",
+"zh": "iShares 比特幣現貨",
 "sleeve": "gold",
 "auto": true,
 "added": "2026-12-11"
@@ -3170,7 +3150,7 @@
 "m": "US",
 "cat": "broad",
 "sub": "美國/全球大盤",
-"zh": "State Street SPDR Portfolio S&P 500",
+"zh": "SPDR 標普500（低費）",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3180,7 +3160,7 @@
 "m": "US",
 "cat": "broad",
 "sub": "美國/全球大盤",
-"zh": "iShares Russell 1000 Growth",
+"zh": "iShares 羅素1000增長",
 "sleeve": "us_tech",
 "auto": true,
 "added": "2026-12-11"
@@ -3190,7 +3170,7 @@
 "m": "US",
 "cat": "broad",
 "sub": "美國/全球大盤",
-"zh": "Vanguard Morningstar Growth",
+"zh": "Vanguard 美股增長",
 "sleeve": "us_tech",
 "auto": true,
 "added": "2026-12-11"
@@ -3200,7 +3180,7 @@
 "m": "US",
 "cat": "broad",
 "sub": "美國/全球大盤",
-"zh": "iShares Russell 1000 Value",
+"zh": "iShares 羅素1000價值",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3210,7 +3190,7 @@
 "m": "US",
 "cat": "broad",
 "sub": "美國/全球大盤",
-"zh": "Vanguard Morningstar Value",
+"zh": "Vanguard 美股價值",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3220,7 +3200,7 @@
 "m": "US",
 "cat": "broad",
 "sub": "美國/全球大盤",
-"zh": "iShares Core S&P Mid-Cap",
+"zh": "iShares 標普中型股",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3230,7 +3210,7 @@
 "m": "US",
 "cat": "broad",
 "sub": "美國/全球大盤",
-"zh": "Schwab U.S. Large-Cap",
+"zh": "Schwab 美國大型股",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3240,7 +3220,7 @@
 "m": "US",
 "cat": "dividend_income",
 "sub": "REITs",
-"zh": "iShares U.S. Real Estate",
+"zh": "iShares 美國房地產",
 "sleeve": "reits",
 "auto": true,
 "added": "2026-12-11"
@@ -3250,7 +3230,7 @@
 "m": "US",
 "cat": "broad",
 "sub": "美國/全球大盤",
-"zh": "iShares Core S&P Small-Cap",
+"zh": "iShares 標普小型股",
 "sleeve": "us_eq",
 "auto": true,
 "added": "2026-12-11"
@@ -3261,211 +3241,199 @@
 "added": [
 {
 "t": "IQQ",
-"name": "iShares Nasdaq 100",
+"name": "iShares 納指100",
 "cat": "broad",
 "sub": "美國/全球大盤"
 },
 {
 "t": "BSOL",
-"name": "Bitwise Solana Staking",
+"name": "Bitwise 索拉納（質押）",
 "cat": "theme",
 "sub": "虛擬資產"
 },
 {
 "t": "MSBT",
-"name": "Morgan Stanley Bitcoin",
+"name": "摩根士丹利 比特幣現貨",
 "cat": "theme",
 "sub": "虛擬資產"
 },
 {
 "t": "NASA",
-"name": "Tema Space Innovators",
+"name": "Tema 太空創新",
 "cat": "theme",
 "sub": "國防/基建"
 },
 {
 "t": "EUV",
-"name": "Corgi Lithography & Semiconductor Photonics",
+"name": "Corgi 光刻與半導體光子",
 "cat": "theme",
 "sub": "半導體/AI"
 },
 {
 "t": "NCLD",
-"name": "Roundhill Neocloud",
+"name": "Roundhill 新雲端（AI 算力雲）",
 "cat": "theme",
 "sub": "軟件/雲端/網絡安全"
 },
 {
 "t": "ETHB",
-"name": "iShares Staked Ethereum",
+"name": "iShares 以太幣（質押）",
 "cat": "theme",
 "sub": "虛擬資產"
 },
 {
 "t": "ROCQ",
-"name": "JPMorgan Nasdaq Equity Premium Yield",
+"name": "摩根大通 納指股票溢價收益",
 "cat": "covered_call",
 "sub": "納指100類"
 },
 {
 "t": "XRP",
-"name": "Bitwise XRP",
+"name": "Bitwise XRP 現貨",
 "cat": "theme",
 "sub": "虛擬資產"
 },
 {
-"t": "XQQI",
-"name": "NEOS Boosted Nasdaq-100 High Income",
-"cat": "broad",
-"sub": "美國/全球大盤"
-},
-{
 "t": "GIEQ",
-"name": "Goldman Sachs Data Enhanced International Equity",
+"name": "高盛 數據增強國際股票",
 "cat": "region",
 "sub": "已發展市場"
 },
 {
 "t": "BRIE",
-"name": "MFS Blended Research International Equity",
+"name": "MFS 混合研究國際股票",
 "cat": "region",
 "sub": "已發展市場"
 },
 {
 "t": "ROCY",
-"name": "JPMorgan Equity Premium Yield",
+"name": "摩根大通 股票溢價收益",
 "cat": "covered_call",
 "sub": "美股類"
 },
 {
 "t": "VUSG",
-"name": "Vanguard Wellington U.S. Growth Active",
+"name": "Vanguard 威靈頓美國增長主動",
 "cat": "broad",
 "sub": "美國/全球大盤"
 },
 {
 "t": "MLPI",
-"name": "Neos Mlp & Energy Infrastructure High Income",
+"name": "NEOS MLP 與能源基建高收益",
 "cat": "theme",
-"sub": "國防/基建"
-},
-{
-"t": "XBCI",
-"name": "NEOS Boosted Bitcoin High Income",
-"cat": "theme",
-"sub": "虛擬資產"
+"sub": "能源"
 },
 {
 "t": "PBPH",
-"name": "Portfolio Building Block World Pharma And Biotec",
+"name": "全球製藥與生科",
 "cat": "theme",
 "sub": "醫療/生科"
 },
 {
 "t": "XRPZ",
-"name": "Franklin XRP",
+"name": "富蘭克林 XRP 現貨",
 "cat": "theme",
 "sub": "虛擬資產"
 },
 {
 "t": "BEDY",
-"name": "Bny Mellon Enhanced Dividend Income",
+"name": "紐約梅隆 增強股息收益",
 "cat": "dividend_income",
 "sub": "股息股"
 },
 {
 "t": "WQTM",
-"name": "WisdomTree Quantum Computing",
+"name": "WisdomTree 量子運算",
 "cat": "theme",
 "sub": "半導體/AI"
 },
 {
 "t": "JMMF",
-"name": "Jpmorgan 100% U.S. Treasury Securities Money Mar",
+"name": "摩根大通 美國國債貨幣市場",
 "cat": "ust_cash",
 "sub": "現金/T-Bill"
 },
 {
 "t": "DISK",
-"name": "Tema Memory",
+"name": "Tema 存儲晶片",
 "cat": "theme",
 "sub": "存儲/HBM"
 },
 {
 "t": "ANTW",
-"name": "Anthropic AI Lab Ecosystem",
+"name": "Anthropic AI 實驗室生態系",
 "cat": "theme",
 "sub": "半導體/AI"
 },
 {
 "t": "THOR",
-"name": "Thornburg Premium Income Builder",
+"name": "Thornburg 溢價收益",
 "cat": "covered_call",
 "sub": "美股類"
 },
 {
 "t": "SIX",
-"name": "Global X Magnificent Six",
+"name": "Global X 美股六巨頭",
 "cat": "broad",
 "sub": "美國/全球大盤"
 },
 {
 "t": "IBIT",
-"name": "iShares Bitcoin",
+"name": "iShares 比特幣現貨",
 "cat": "theme",
 "sub": "虛擬資產"
 },
 {
 "t": "SPYM",
-"name": "State Street SPDR Portfolio S&P 500",
+"name": "SPDR 標普500（低費）",
 "cat": "broad",
 "sub": "美國/全球大盤"
 },
 {
 "t": "IWF",
-"name": "iShares Russell 1000 Growth",
+"name": "iShares 羅素1000增長",
 "cat": "broad",
 "sub": "美國/全球大盤"
 },
 {
 "t": "VUG",
-"name": "Vanguard Morningstar Growth",
+"name": "Vanguard 美股增長",
 "cat": "broad",
 "sub": "美國/全球大盤"
 },
 {
 "t": "IWD",
-"name": "iShares Russell 1000 Value",
+"name": "iShares 羅素1000價值",
 "cat": "broad",
 "sub": "美國/全球大盤"
 },
 {
 "t": "VTV",
-"name": "Vanguard Morningstar Value",
+"name": "Vanguard 美股價值",
 "cat": "broad",
 "sub": "美國/全球大盤"
 },
 {
 "t": "IJH",
-"name": "iShares Core S&P Mid-Cap",
+"name": "iShares 標普中型股",
 "cat": "broad",
 "sub": "美國/全球大盤"
 },
 {
 "t": "SCHX",
-"name": "Schwab U.S. Large-Cap",
+"name": "Schwab 美國大型股",
 "cat": "broad",
 "sub": "美國/全球大盤"
 },
 {
 "t": "IYR",
-"name": "iShares U.S. Real Estate",
+"name": "iShares 美國房地產",
 "cat": "dividend_income",
 "sub": "REITs"
 },
 {
 "t": "IJR",
-"name": "iShares Core S&P Small-Cap",
+"name": "iShares 標普小型股",
 "cat": "broad",
 "sub": "美國/全球大盤"
 }
@@ -3813,6 +3781,6 @@
 "adv_usd": 349678683
 }
 ],
-"total": 387
+"total": 385
 }
 }

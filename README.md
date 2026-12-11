@@ -31,7 +31,7 @@
 ## 每日自動數據管線
 
 - 腳本：`scripts/update_daily_data.py`（零第三方依賴，Python 3 標準庫 + `curl`）
-- 排程：`.github/workflows/daily-update.yml` 每日 **01:00 UTC（香港時間 09:00 HKT）** 自動拉取（每月 1 日另外執行 `scripts/discover_etfs.py` 發掘新上市 ETF）：
+- 排程：`.github/workflows/daily-update.yml` 每日 **01:00 UTC（香港時間 09:00 HKT）** 自動拉取（每月最後一日另外執行 `scripts/discover_etfs.py` 發掘新上市 ETF）：
   - **FRED**（預設 curl User-Agent）：`CPIAUCSL`, `CPILFESL`, `PCEPILFE`, `UNRATE`, `PAYEMS`, `GDPC1`, `A191RL1Q225SBEA`, `FEDFUNDS`, `GS10`, `GS2`, `TB3MS`, `BAA`, `BAMLH0A0HYM2`
   - **Yahoo Finance**（瀏覽器 User-Agent）：`^GSPC`, `^SP500TR`, `^IXIC`, `^HSI`, `GC=F`, `^TNX`, `AGG`, `TLT`, `HYG`, `EFA`, `VNQ`, `SPY`, `JEPI`, `2800.HK`
   - **聯儲局官網**：自動偵測最新 FOMC SEP 與 Dot Plot 表格

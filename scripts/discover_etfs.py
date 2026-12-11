@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-每月 ETF 庫更新（scripts/etf_universe.json）
+每月 ETF 庫更新（scripts/etf_universe.json；每月最後一日香港時間上午 9 時執行）
 
 1. 發掘新 ETF
    - 美股：Yahoo Finance lookup（按熱度排序的 ETF 清單 + 主題關鍵字），只取美國交易所、無後綴代號
@@ -29,7 +29,8 @@ HKT = timezone(timedelta(hours=8))
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124 Safari/537.36"
 US_EXCH = {"PCX", "NGM", "NMS", "NYQ", "BTS", "ASE", "NCM", "NAS", "NYS", "CXI"}
 HKD_PER_USD = 7.8
-MAX_NEW = 25          # 每月最多納入新上市 ETF
+MAX_NEW_US = 20       # 每月最多納入新上市美股 ETF
+MAX_NEW_HK = 10       # 每月最多納入新上市港股 ETF
 MAX_ESTABLISHED = 10  # 每月最多補入已上市但未收錄的大型 ETF
 
 KEYWORDS = [
@@ -44,7 +45,7 @@ KEYWORDS = [
 EXCLUDE = re.compile(
     r"\b(2x|3x|4x|1\.5x|1\.25x|1\.75x|2\.5x|-1x|-2x|-3x)\b|ultra|\bbull\b|\bbear\b|inverse|leverag|daily|\bshort\b|"
     r"double|triple|\bvix\b|volatility|option income strategy|weeklypay|yieldmax|buffer|defined outcome|\bfloor\b|"
-    r"hedged equity|futures strategy|autocall|single stock|0dte|target outcome|accelerat|max(imum)? protection|structured|trust units|"
+    r"hedged equity|futures strategy|boosted|autocall|single stock|0dte|target outcome|accelerat|max(imum)? protection|structured|trust units|"
     r"\b(nvda|tsla|aapl|msft|amzn|meta|goog|googl|amd|mstr|coin|pltr|avgo|smci|hood|nflx|mu|tsm|arm|crwv|rddt|ionq|"
     r"rgti|oklo|hims|sofi|baba|uber|shop|net|snow|crcl|brk)\b",
     re.I,
@@ -59,6 +60,7 @@ RULES_US = [
     (r"treasury|u\.s\. government bond", "ust_cash", "中債 3-10年", "ig_bond"),
     (r"bond|credit|loan|\bclo\b|municipal|muni\b|aggregate|corporate|fixed income|mortgage|securitized", None, None, None),
     (r"covered call|premium income|option income|buy.?write|enhanced income|equity premium", "covered_call", None, None),
+    (r"\bmlp\b|midstream|pipeline", "theme", "能源", "us_eq"),
     (r"memory|\bdram\b|\bhbm\b|storage chip", "theme", "存儲/HBM", "us_tech"),
     (r"semiconductor|\bchips?\b|quantum", "theme", "半導體/AI", "us_tech"),
     (r"artificial intelligence|\bai\b|generative|machine learning", "theme", "半導體/AI", "us_tech"),
@@ -245,9 +247,11 @@ def main():
     # 新上市優先（按成交額排序），再補少量已上市大型 ETF
     fresh = sorted([x for x in added if x[2]], key=lambda x: -x[1])
     estab = sorted([x for x in added if not x[2]], key=lambda x: -x[1])
-    overflow = [{"t": e["t"], "name": e["zh"], "adv_usd": round(a)} for e, a, _ in fresh[MAX_NEW:] + estab[MAX_ESTABLISHED:]]
+    f_us = [x for x in fresh if x[0]["m"] == "US"]
+    f_hk = [x for x in fresh if x[0]["m"] == "HK"]
+    overflow = [{"t": e["t"], "name": e["zh"], "adv_usd": round(a)} for e, a, _ in f_us[MAX_NEW_US:] + f_hk[MAX_NEW_HK:] + estab[MAX_ESTABLISHED:]]
     print(f"[DISCOVER] new listings passing filters: {[(e['t'], e['zh'], round(a / 1e6, 1)) for e, a, _ in fresh]}")
-    added = [e for e, _, _ in fresh[:MAX_NEW] + estab[:MAX_ESTABLISHED]]
+    added = [e for e, _, _ in f_us[:MAX_NEW_US] + f_hk[:MAX_NEW_HK] + estab[:MAX_ESTABLISHED]]
     for e in added:
         e.pop("inception", None)
 

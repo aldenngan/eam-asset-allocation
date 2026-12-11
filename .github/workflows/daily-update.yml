@@ -42,14 +42,15 @@ jobs:
         if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || !hashFiles('public/data/market_macro_data.json')
         run: python3 scripts/update_daily_data.py
 
-      - name: Monthly ETF universe refresh (new listings, 1st of each month HKT)
+      - name: Monthly ETF universe refresh (new listings, last day of each month HKT)
         continue-on-error: true
         if: github.event_name == 'schedule' || inputs.refresh_universe
         run: |
-          if [ "$(TZ=Asia/Hong_Kong date +%d)" = "01" ] || [ "${{ inputs.refresh_universe }}" = "true" ]; then
+          # 每月最後一日（31 日；小月 30 日、二月 28/29 日）：即香港時間明天是 1 號
+          if [ "$(TZ=Asia/Hong_Kong date -d tomorrow +%d)" = "01" ] || [ "${{ inputs.refresh_universe }}" = "true" ]; then
             python3 scripts/discover_etfs.py
           else
-            echo "Not the 1st of the month (HKT) - skip"
+            echo "Not the last day of the month (HKT) - skip"
           fi
 
       - name: Fetch ETF universe stats (Yahoo) & global macro (IMF WEO)

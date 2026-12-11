@@ -1249,7 +1249,7 @@
     const el = $('etf-refresh-note');
     const r = S.d.etf.refresh;
     if (!el) return;
-    if (!r) { el.innerHTML = 'ETF 庫每月 1 日自動更新：發掘新上市港美股 ETF（排除槓桿／反向、單一股票及結構性產品），按流動性篩選後納入。'; return; }
+    if (!r) { el.innerHTML = 'ETF 庫每月最後一日自動更新：發掘新上市港美股 ETF（排除槓桿／反向、單一股票及結構性產品），按流動性篩選後納入。'; return; }
     const lst = a => a.map(x => `<strong>${esc(tkr(x.t))}</strong> ${esc(x.name || '')}`).join('、');
     el.innerHTML = `ETF 庫上次每月更新：<strong>${esc(r.date)}</strong>（共 ${r.total} 隻）。`
       + (r.added && r.added.length ? `新納入 ${r.added.length} 隻：${lst(r.added)}。` : '本月沒有符合條件的新 ETF。')
