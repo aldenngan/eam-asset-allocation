@@ -1108,3 +1108,35 @@ body.modal-open { overflow: hidden; }
   body.print-etf .etf-modal-head { position: static; }
   body.print-etf .detail-sec { break-inside: avoid; }
 }
+
+/* ---------------- ETF 客戶表單與配置建議 ---------------- */
+.etf-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px 18px; margin-top: 12px; align-items: end; }
+.etf-form .form-group { margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.etf-form label { font-size: 0.78rem; font-weight: 600; color: var(--ink-secondary); }
+.etf-form .ef-wide { grid-column: span 2; }
+@media (max-width: 620px) { .etf-form .ef-wide { grid-column: auto; } }
+.ef-inline { display: flex; gap: 8px; align-items: center; }
+.ef-inline .text-input { flex: 1; min-width: 0; }
+.ef-action { justify-content: flex-end; }
+.ef-action .btn { width: 100%; padding: 10px 14px; font-weight: 700; }
+.rec-summary { margin-top: 12px; padding: 12px 14px; background: var(--bg-subtle); border: 1px solid var(--border-hairline); border-radius: var(--radius-md); }
+.rec-line { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.rec-chip { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 600; padding: 3px 10px; border: 1px solid; border-radius: 999px; background: var(--bg-surface); }
+.rec-chip i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.rec-checks { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.8rem; }
+.chk-ok { color: var(--accent-jade); font-weight: 600; }
+.chk-bad { color: var(--accent-crimson); font-weight: 600; }
+.chk-warn { color: var(--accent-amber); font-weight: 600; }
+.rec-advice { margin-top: 8px; font-size: 0.8rem; line-height: 1.6; background: var(--bg-amber-tint); border-left: 3px solid var(--accent-amber); padding: 7px 10px; border-radius: 4px; color: var(--ink-secondary); }
+.etf-pick { margin-bottom: 6px; }
+.etf-pick:last-child { margin-bottom: 0; }
+.etf-pick .etf-sub { display: block; }
+#etf-plan-table td { vertical-align: top; }
+.why-cell { font-size: 0.76rem; color: var(--ink-secondary); line-height: 1.5; min-width: 260px; max-width: 380px; white-space: normal; }
+.econ-chips { margin-top: 4px; display: flex; flex-wrap: wrap; gap: 4px; }
+.econ-chip { font-size: 0.68rem; padding: 1px 6px; border-radius: 4px; background: #EEF2F6; color: var(--accent-blue); text-decoration: none; }
+.econ-chip:hover { background: var(--bg-gold-tint); }
+.sub-h { margin: 0 0 8px; font-family: var(--font-serif); font-size: 0.92rem; color: var(--ink-primary); }
+.theme-row { padding: 7px 0; border-bottom: 1px dashed var(--border-hairline); }
+.theme-row-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 0.82rem; }
+.theme-w { margin-left: auto; font-size: 0.74rem; font-family: var(--font-mono); color: var(--accent-gold); font-weight: 600; }

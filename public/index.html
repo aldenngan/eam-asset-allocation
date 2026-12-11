@@ -609,16 +609,48 @@
         <div><span class="badge badge-gold" id="etf-updated-badge">數據更新：--</span></div>
       </div>
 
-      <!-- ETF Allocation Plan -->
-      <div class="card" style="margin-bottom:18px;" id="etf-plan-card">
+      <!-- Client Profile Form -->
+      <div class="card" style="margin-bottom:18px;" id="etf-client-card">
         <div class="card-title-row">
           <div>
-            <h3 class="card-title">ETF 配置方案（由配置引擎權重自動落地）</h3>
-            <div class="card-subtitle">沿用分頁 01 的客戶目標與資產類別權重，按上市地偏好、收息模式與國債策略揀選具體 ETF；每個持倉可手動替換。</div>
+            <h3 class="card-title">客戶資料（ETF 配置專用）</h3>
+            <div class="card-subtitle">填寫後按「產生配置建議」。建議結合未來 12 個月各經濟體展望及主題觀點（見分頁 06），並以壓力情景控制回撤。</div>
           </div>
-          <span class="badge badge-navy" id="etf-plan-count">-- 隻 ETF</span>
+          <button class="btn btn-sm btn-outline" type="button" id="etf-import-tab1">從分頁 01 帶入</button>
         </div>
-        <div class="etf-plan-controls">
+        <div class="etf-form">
+          <div class="form-group">
+            <label for="ef-capital">投資本金</label>
+            <div class="ef-inline">
+              <input id="ef-capital" class="text-input" type="number" min="100000" step="100000" value="10000000" />
+              <div class="segmented" id="ef-ccy"><button type="button" data-v="HKD" class="active">HKD</button><button type="button" data-v="USD">USD</button></div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ef-target">投資目標：目標年回報 (%)</label>
+            <input id="ef-target" class="text-input" type="number" min="1" max="20" step="0.5" value="7" />
+          </div>
+          <div class="form-group">
+            <label for="ef-maxdd">可承受最大回撤 (%)</label>
+            <input id="ef-maxdd" class="text-input" type="number" min="2" max="50" step="1" value="20" />
+          </div>
+          <div class="form-group">
+            <label for="ef-cf">每月現金流需要</label>
+            <input id="ef-cf" class="text-input" type="number" min="0" step="5000" value="30000" />
+          </div>
+          <div class="form-group ef-wide">
+            <label>風險偏好（KYC 評級）</label>
+            <div class="segmented" id="ef-risk">
+              <button type="button" data-v="1">R1 保本</button><button type="button" data-v="2">R2 穩健</button>
+              <button type="button" data-v="3" class="active">R3 平衡</button><button type="button" data-v="4">R4 進取</button><button type="button" data-v="5">R5 積極</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ef-horizon">投資年期</label>
+            <select id="ef-horizon" class="text-input">
+              <option value="0.5">1 年以下</option><option value="2">1–3 年</option><option value="4" selected>3–5 年</option><option value="6">5 年以上</option>
+            </select>
+          </div>
           <div class="form-group">
             <label>上市地偏好</label>
             <div class="segmented" id="etf-mkt-pref">
@@ -628,44 +660,54 @@
             </div>
           </div>
           <div class="form-group">
-            <label>收息模式</label>
-            <div class="segmented" id="etf-income-mode">
-              <button type="button" data-v="growth">增長</button>
-              <button type="button" data-v="balanced" class="active">平衡</button>
-              <button type="button" data-v="income">高息（備兌/股息）</button>
-            </div>
-          </div>
-          <div class="form-group">
-            <label>美國國債策略</label>
+            <label>國債配置方式</label>
             <div class="segmented" id="etf-ust-mode">
-              <button type="button" data-v="engine" class="active">按引擎年期</button>
+              <button type="button" data-v="engine" class="active">一般國債 ETF</button>
               <button type="button" data-v="ladder">目標到期階梯</button>
-              <button type="button" data-v="barbell">槓鈴（短+長）</button>
             </div>
           </div>
+          <div class="form-group ef-action">
+            <button class="btn btn-primary" type="button" id="ef-run">產生配置建議</button>
+          </div>
         </div>
+      </div>
+
+      <!-- ETF Allocation Recommendation -->
+      <div class="card" style="margin-bottom:18px;" id="etf-plan-card">
+        <div class="card-title-row">
+          <div>
+            <h3 class="card-title">ETF 配置建議（未來 12 個月宏觀主題驅動）</h3>
+            <div class="card-subtitle" id="etf-plan-sub">--</div>
+          </div>
+          <span class="badge badge-navy" id="etf-plan-count">-- 隻 ETF</span>
+        </div>
+        <div class="rec-summary" id="etf-rec-summary"></div>
         <div class="kpi-grid" id="etf-plan-kpis" style="margin:14px 0;"></div>
-        <div class="grid-2" style="margin-bottom:14px;">
-          <div>
-            <div class="card-subtitle" style="margin-bottom:6px;">近 5 年 ETF 組合 vs 60/40 基準（月度總回報，每月再平衡）</div>
-            <div class="chart-box" style="height:260px;"><canvas id="etf-plan-bt-chart"></canvas></div>
-          </div>
-          <div>
-            <div class="card-subtitle" style="margin-bottom:6px;">ETF 組合按類別分佈</div>
-            <div class="chart-box" style="height:260px;"><canvas id="etf-plan-mix-chart"></canvas></div>
-          </div>
-        </div>
         <div class="table-scroll">
           <table class="data-table" id="etf-plan-table">
             <thead><tr>
-              <th>資產類別</th><th>ETF（可替換）</th><th>上市地</th><th class="num">權重</th><th class="num">建議金額</th>
-              <th class="num">TTM 派息率</th><th class="num">預估年派息</th><th class="num">1 年總回報</th><th class="num">3 年年化</th><th class="num">1 年最大回撤</th><th>派息</th>
+              <th>配置部分</th><th>12 個月觀點</th><th class="num">權重</th><th class="num">金額</th><th>ETF（可替換）</th>
+              <th class="num">預期 12M 回報</th><th class="num">派息率</th><th class="num">預估年派息</th><th>配置理由</th>
             </tr></thead>
             <tbody id="etf-plan-body"></tbody>
             <tfoot id="etf-plan-foot"></tfoot>
           </table>
         </div>
-        <div class="callout callout-navy" style="margin-top:14px;" id="etf-plan-notes"></div>
+        <div class="grid-2" style="margin:16px 0;">
+          <div>
+            <h4 class="sub-h">壓力情景測試（對比可承受回撤）</h4>
+            <table class="mini-table" id="etf-scen-table"></table>
+            <h4 class="sub-h" style="margin-top:14px">未來 12 個月主題觀點與組合曝險</h4>
+            <div id="etf-theme-list"></div>
+          </div>
+          <div>
+            <h4 class="sub-h">組合結構</h4>
+            <div class="chart-box" style="height:250px;"><canvas id="etf-plan-mix-chart"></canvas></div>
+            <h4 class="sub-h" style="margin-top:10px">近 5 年回測：所選 ETF vs 60/40（月度總回報）</h4>
+            <div class="chart-box" style="height:230px;"><canvas id="etf-plan-bt-chart"></canvas></div>
+          </div>
+        </div>
+        <div class="callout callout-navy" id="etf-plan-notes"></div>
       </div>
 
       <!-- UST Ladder -->

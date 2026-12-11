@@ -226,10 +226,24 @@ def long_history(sym: str) -> Dict[str, Any]:
     keys = sorted(mon)
     tsv = [mon[k][0] for k in keys]
     adjv = [mon[k][1] for k in keys]
+    # 短暫錯誤數據點：月線跳變 >2.5 倍後兩個月內回到原水平 → 剔除
+    bad = set()
+    for i in range(1, len(adjv) - 1):
+        r0 = adjv[i] / adjv[i - 1]
+        if r0 < 0.4 or r0 > 2.5:
+            for k in range(i + 1, min(len(adjv), i + 3)):
+                if abs(adjv[k] / adjv[i - 1] - 1) < 0.2:
+                    bad.update(range(i, k))
+                    break
+    if bad:
+        keys = [x for n_, x in enumerate(keys) if n_ not in bad]
+        tsv = [x for n_, x in enumerate(tsv) if n_ not in bad]
+        adjv = [x for n_, x in enumerate(adjv) if n_ not in bad]
     # 未調整拆股（月線跳變 >3.3 倍且持續）
     for i in range(1, len(adjv)):
         ratio = adjv[i] / adjv[i - 1]
-        if (ratio < 0.3 or ratio > 3.3) and all(abs(x / adjv[i] - 1) < 0.25 for x in adjv[i + 1:i + 4]):
+        nxt = adjv[i + 1:i + 4]
+        if (ratio < 0.3 or ratio > 3.3) and ((not nxt) or all(abs(x / adjv[i] - 1) < 0.35 for x in nxt)):
             for j in range(i):
                 adjv[j] *= ratio
     if len(adjv) < 3:

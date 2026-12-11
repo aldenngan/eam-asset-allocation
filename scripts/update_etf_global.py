@@ -184,12 +184,28 @@ def etf_stats(meta_u: Dict[str, Any]) -> Dict[str, Any]:
         a0, a1, a2 = adj[i - 1], adj[i], adj[i + 1]
         if (abs(a1 / a0 - 1) > 0.35 and abs(a1 / a2 - 1) > 0.35 and abs(a2 / a0 - 1) < 0.15):
             keep[i] = False
-    # 未調整的拆股/合股：單日跳變 >3.3 倍或 <0.3 倍且新水平持續 → 將之前歷史按比例調整
+    # 短暫錯誤數據段：跳變 >2.5 倍後於 15 個交易日內回到原水平 → 剔除整段
+    i = 1
+    while i < len(ts):
+        if keep[i] and keep[i - 1]:
+            r0 = adj[i] / adj[i - 1]
+            if r0 < 0.4 or r0 > 2.5:
+                for k in range(i + 1, min(len(ts), i + 16)):
+                    if abs(adj[k] / adj[i - 1] - 1) < 0.15:
+                        for m in range(i, k):
+                            keep[m] = False
+                        i = k
+                        break
+        i += 1
+    # 未調整的拆股/合股：單日跳變 >2.5 倍或 <0.4 倍且新水平持續（或為最新數據點）→ 將之前歷史按比例調整
     for i in range(1, len(ts)):
-        ratio = adj[i] / adj[i - 1] if keep[i] and keep[i - 1] else 1.0
-        if ratio < 0.3 or ratio > 3.3:
-            nxt = adj[i + 1:i + 6]
-            if nxt and all(abs(x / adj[i] - 1) < 0.15 for x in nxt):
+        if not (keep[i] and keep[i - 1]):
+            continue
+        ratio = adj[i] / adj[i - 1]
+        if ratio < 0.4 or ratio > 2.5:
+            nxt = adj[i + 1:i + 11]
+            persists = (not nxt) or (sorted(abs(x / adj[i] - 1) for x in nxt)[len(nxt) // 2] < 0.3)
+            if persists:
                 for j in range(i):
                     adj[j] *= ratio
                     close[j] *= ratio

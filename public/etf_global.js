@@ -10,8 +10,9 @@
     d: null,
     eng: null,               // 最新配置引擎輸出 {weights, capital, currency, monthlyCf, risk, peg}
     mktPref: 'mixed',
-    incomeMode: 'balanced',
     ustMode: 'engine',
+    model: null,
+    rec: null,
     overrides: {},           // `${sleeve}|${i}` -> ticker
     sort: { key: 'r1y', dir: -1 },
     mkt: 'all', cat: 'all', sub: 'all', q: '', liquid: true,
@@ -20,7 +21,6 @@
     byT: {},
   };
 
-  const SLEEVES = ['us_eq', 'us_tech', 'intl_eq', 'ig_bond', 'long_ust', 'hy_multi', 'gold', 'reits', 'cash'];
   const SLEEVE_ZH_FALLBACK = {
     us_eq: '美股核心', us_tech: '美股科技', intl_eq: '港股/國際股', ig_bond: '美元投資級債/中短國債',
     long_ust: '美國長債/TIPS', hy_multi: '高收益/多元收益', gold: '黃金/商品', reits: 'REITs/基建', cash: '現金/T-Bill',
@@ -30,43 +30,6 @@
     dividend_income: '#B45309', commodity: '#A67C37', ust_cash: '#64748B',
   };
   const SIGNAL_CLASS = { '正面': 'badge-jade', '中性偏正': 'badge-navy', '中性': 'badge-gold', '中性偏負': 'badge-amber', '負面': 'badge-crimson' };
-
-  // ---------------- 預設 ETF 揀選規則 ----------------
-  const PICKS = {
-    us_eq: {
-      growth: { US: ['VOO'], HK: ['3195.HK'] },
-      balanced: { US: ['VOO', 'SCHD'], HK: ['3195.HK', '3415.HK'] },
-      income: { US: ['JEPI', 'SCHD'], HK: ['3415.HK', '3476.HK'] },
-    },
-    us_tech: {
-      growth: { US: ['QQQM', 'SMH'], HK: ['2834.HK', '3454.HK'] },
-      balanced: { US: ['QQQM'], HK: ['2834.HK'] },
-      income: { US: ['JEPQ'], HK: ['3451.HK'] },
-    },
-    intl_eq: {
-      growth: { US: ['VEA', 'INDA'], HK: ['2800.HK', '3033.HK'] },
-      balanced: { US: ['VXUS'], HK: ['2800.HK', '3466.HK'] },
-      income: { US: ['VYMI', 'IDV'], HK: ['3466.HK', '3419.HK'] },
-    },
-    ig_bond: { all: { US: ['IEI', 'VCIT'], HK: ['3436.HK', '3450.HK'] } },
-    long_ust: {
-      growth: { US: ['TLT', 'TIP'], HK: ['3433.HK', '3435.HK'] },
-      balanced: { US: ['TLT', 'TIP'], HK: ['3433.HK', '3435.HK'] },
-      income: { US: ['TLT', 'TLTW'], HK: ['3435.HK'] },
-    },
-    hy_multi: {
-      growth: { US: ['HYG', 'BKLN'], HK: null },
-      balanced: { US: ['HYG', 'BKLN'], HK: null },
-      income: { US: ['HYG', 'PFF'], HK: null },
-    },
-    gold: { all: { US: ['GLDM'], HK: ['2840.HK'] } },
-    reits: { all: { US: ['VNQ'], HK: ['3447.HK', '3187.HK'] } },
-    cash: { all: { US: ['SGOV'], HK: ['3440.HK'] } },
-  };
-  // 港美混合：以下類別用港股，其餘用美股
-  const MIXED_HK = new Set(['intl_eq', 'gold']);
-  const LADDER = { US: ['IBTH', 'IBTI', 'IBTJ', 'IBTK', 'IBTL', 'IBTM'], HK: ['3440.HK', '3436.HK', '3450.HK', '3435.HK'] };
-  const BARBELL = { ig_bond: { US: ['SGOV'], HK: ['3440.HK'] }, long_ust: { US: ['TLT', 'EDV'], HK: ['3433.HK'] } };
 
   // ---------------- 工具 ----------------
   const $ = id => document.getElementById(id);
@@ -123,56 +86,149 @@
   const baseFont = { family: "'Inter','Noto Sans TC',sans-serif", size: 11 };
 
   // =========================================================================
-  // ETF 配置方案
+  // ETF 配置建議引擎（客戶資料 × 12 個月宏觀主題 × 壓力情景）
   // =========================================================================
-  function marketFor(sleeve) {
-    if (S.mktPref === 'HK') return 'HK';
-    if (S.mktPref === 'US') return 'US';
-    return MIXED_HK.has(sleeve) ? 'HK' : 'US';
+  const LADDER = { US: ['IBTH', 'IBTI', 'IBTJ', 'IBTK'], HK: ['3436.HK', '3450.HK'] };
+  const MIXED_HK_BLOCKS = new Set(['hk_cn', 'gold', 'cash']);
+  const SAT_BLOCKS = new Set(['us_ai', 'kr_tw', 'hk_cn', 'in', 'jp', 'eu_def', 'energy', 'reits']);
+  const CORE_CAP = { 3: 0.40, 4: 0.45, 5: 0.45 };
+  const GROUP_COLORS = { '防守': '#64748B', '收益': '#B45309', '增長': '#0F1E32', '對沖': '#A67C37' };
+  const STANCE_CLASS = { '超配': 'badge-jade', '標配': 'badge-gold', '低配': 'badge-crimson' };
+
+  function readClient() {
+    const num = (id, d) => { const v = parseFloat($(id).value); return isNum(v) ? v : d; };
+    const segVal = id => { const b = $(id).querySelector('button.active'); return b ? b.dataset.v : null; };
+    return {
+      capital: Math.max(0, num('ef-capital', 0)),
+      ccy: segVal('ef-ccy') || 'HKD',
+      target: num('ef-target', 6),
+      maxDd: Math.max(1, num('ef-maxdd', 20)),
+      cf: Math.max(0, num('ef-cf', 0)),
+      risk: Number(segVal('ef-risk') || 3),
+      horizon: num('ef-horizon', 4),
+    };
   }
 
-  function defaultPicks(sleeve) {
-    let mkt = marketFor(sleeve);
+  function blockEtfs(b, client) {
+    let mkt = S.mktPref === 'mixed' ? (MIXED_HK_BLOCKS.has(b.key) ? 'HK' : 'US') : S.mktPref;
+    let list = mkt === 'HK' ? b.etf_hk : b.etf_us;
     let note = '';
-    let list = null;
-    if (S.ustMode === 'ladder' && sleeve === 'ig_bond') {
-      list = LADDER[mkt === 'HK' ? 'HK' : 'US'];
-    } else if (S.ustMode === 'barbell' && (sleeve === 'ig_bond' || sleeve === 'long_ust')) {
-      list = BARBELL[sleeve][mkt];
-    } else {
-      const p = PICKS[sleeve];
-      const byMode = p[S.incomeMode] || p.all;
-      list = byMode[mkt];
-      if (!list) { list = byMode.US; note = '港股暫無流動性足夠的同類 ETF，改用美股上市產品'; mkt = 'US'; }
+    if (!list || !list.length) { list = b.etf_us; mkt = 'US'; note = '港股暫無合適同類 ETF，改用美股上市產品'; }
+    if (b.key === 'ust_short' && S.ustMode === 'ladder') list = LADDER[mkt] || list;
+    if (b.key === 'eq_income') {
+      const yreq = client.capital > 0 ? (client.cf * 12 / client.capital) * 100 : 0;
+      if (yreq > 4.5) list = mkt === 'HK' ? ['3419.HK', '3466.HK'] : ['JEPI', 'JEPQ'];
     }
     list = list.filter(t => S.byT[t] && S.byT[t].ok !== false);
-    return { list, note };
+    return { list, note, mkt };
   }
 
-  function buildPlan() {
-    const w = (S.eng && S.eng.weights) || {};
+  function solve(model, client) {
+    const blocks = model.blocks.map(b => {
+      const { list, note } = blockEtfs(b, client);
+      const ys = list.map(t => S.byT[t].yld).filter(isNum);
+      const yld = ys.length ? ys.reduce((a, c) => a + c, 0) / ys.length : 0;
+      return { ...b, list, note, yld, ok: b.min_risk <= client.risk && list.length > 0 };
+    });
+    const n = blocks.length;
+    const idx = Object.fromEntries(blocks.map((b, i) => [b.key, i]));
+    const caps = model.caps[String(client.risk)] || model.caps['3'];
+    const hz = client.horizon < 1 ? 0.5 : client.horizon < 3 ? 0.8 : client.horizon > 5 ? 1.1 : 1.0;
+    const satTotal = Math.min(0.6, (caps.satellite_total || 0) * hz);
+    const yreq = client.capital > 0 ? (client.cf * 12 / client.capital) * 100 : 0;
+    const cashBuffer = client.capital > 0 ? Math.min(0.25, (client.cf * 6) / client.capital) : 0;
+
+    const lb = new Array(n).fill(0), ub = new Array(n).fill(0);
+    blocks.forEach((b, i) => {
+      if (!b.ok) return;
+      let u = 1;
+      if (SAT_BLOCKS.has(b.key)) u = (caps.single_growth || 0) * hz;
+      else if (b.key === 'us_core') u = CORE_CAP[client.risk] || 0;
+      else if (caps[b.key] !== undefined) u = caps[b.key];
+      ub[i] = Math.max(0, Math.min(1, u));
+    });
+    lb[idx.cash] = Math.min(cashBuffer, ub[idx.cash]);
+
+    const scen = model.constraint_scenarios || Object.keys(model.scenarios);
+    const allScen = Object.keys(model.scenarios);
+    const loss = w => Math.max(...scen.map(s => -blocks.reduce((a, b, i) => a + w[i] * b.shock[s], 0)));
+    const er = w => blocks.reduce((a, b, i) => a + w[i] * b.er12m, 0);
+    const yl = w => blocks.reduce((a, b, i) => a + w[i] * b.yld, 0);
+    const hhi = w => w.reduce((a, x) => a + x * x, 0);
+    const satSum = w => blocks.reduce((a, b, i) => a + (SAT_BLOCKS.has(b.key) ? w[i] : 0), 0);
+    const feasible = w => loss(w) <= client.maxDd + 1e-9 && satSum(w) <= satTotal + 1e-9;
+
+    function search(w, obj, extraOk) {
+      w = w.slice();
+      let cur = obj(w);
+      for (const step of [0.05, 0.02, 0.01, 0.005]) {
+        for (let iter = 0; iter < 600; iter++) {
+          let best = null, bestV = cur;
+          for (let i = 0; i < n; i++) {
+            if (w[i] - step < lb[i] - 1e-9) continue;
+            for (let j = 0; j < n; j++) {
+              if (i === j || w[j] + step > ub[j] + 1e-9) continue;
+              w[i] -= step; w[j] += step;
+              if (feasible(w) && (!extraOk || extraOk(w))) {
+                const v = obj(w);
+                if (v > bestV + 1e-9) { bestV = v; best = [i, j]; }
+              }
+              w[i] += step; w[j] -= step;
+            }
+          }
+          if (!best) break;
+          w[best[0]] -= step; w[best[1]] += step; cur = bestV;
+        }
+      }
+      return w;
+    }
+
+    // 起點：符合下限，其餘放現金（必然通過壓力測試）
+    let w0 = lb.slice();
+    w0[idx.cash] += 1 - w0.reduce((a, c) => a + c, 0);
+    const incomePen = w => 2.5 * Math.max(0, yreq - yl(w));
+    // A. 在回撤上限內追求最高預期回報（含收息要求及分散度）
+    const wMax = search(w0, w => er(w) - incomePen(w) - 1.5 * hhi(w));
+    const erMax = er(wMax);
+    const erNoIncome = yreq > 0 ? er(search(w0, w => er(w) - 1.5 * hhi(w))) : erMax;
+    let w = wMax;
+    // B. 若最高回報已超過目標：在達標前提下盡量降低壓力情景損失
+    if (erMax > client.target + 0.3) {
+      const floor = client.target + 0.2;
+      const yFloor = Math.min(yreq, yl(wMax)) - 0.02;
+      w = search(wMax, ww => -loss(ww) - incomePen(ww) - 3 * hhi(ww), ww => er(ww) >= floor && yl(ww) >= yFloor);
+    }
+    // 修整至 0.5%
+    w = w.map(x => Math.round(x * 200) / 200);
+    const diff = 1 - w.reduce((a, c) => a + c, 0);
+    w[idx.cash] = Math.max(0, w[idx.cash] + diff);
+
+    return {
+      blocks, w, er: er(w), erMax, erNoIncome, loss: loss(w), yld: yl(w), yreq, cashBuffer, satTotal, sat: satSum(w),
+      scenLoss: Object.fromEntries(allScen.map(s => [s, -blocks.reduce((a, b, i) => a + w[i] * (b.shock[s] ?? 0), 0)])),
+      binding: scen,
+    };
+  }
+
+  function buildRows(res) {
     const rows = [];
-    SLEEVES.forEach(sl => {
-      const sw = w[sl] || 0;
-      if (sw <= 0.0005) return;
-      const { list, note } = defaultPicks(sl);
-      if (!list.length) return;
-      const per = sw / list.length;
-      list.forEach((t0, i) => {
-        const t = S.overrides[`${sl}|${i}`] || t0;
+    res.blocks.forEach((b, i) => {
+      const bw = res.w[i];
+      if (bw < 0.0049) return;
+      const per = bw / b.list.length;
+      b.list.forEach((t0, k) => {
+        const t = S.overrides[`${b.key}|${k}`] || t0;
         const e = S.byT[t];
-        if (!e) return;
-        rows.push({ sleeve: sl, idx: i, t, w: per, e, note: i === 0 ? note : '' });
+        if (e) rows.push({ block: b, idx: k, t, w: per, e });
       });
     });
     return rows;
   }
 
-  const BOND_SLEEVES = new Set(['ig_bond', 'long_ust', 'cash']);
-  function candidatesFor(sleeve, current) {
-    const ok = e => e.ok !== false && (e.sleeve === sleeve || (BOND_SLEEVES.has(sleeve) && BOND_SLEEVES.has(e.sleeve)) || e.t === current);
-    return S.d.etf.etfs.filter(ok)
-      .sort((a, b) => (a.m === b.m ? (advUsd(b) || 0) - (advUsd(a) || 0) : a.m === 'HK' ? -1 : 1));
+  function candidatesForBlock(b, current) {
+    const sleeves = new Set(b.list.map(t => S.byT[t] && S.byT[t].sleeve).filter(Boolean));
+    return S.d.etf.etfs.filter(e => e.ok !== false && (sleeves.has(e.sleeve) || e.t === current))
+      .sort((a, c) => (a.m === c.m ? (advUsd(c) || 0) - (advUsd(a) || 0) : a.m === 'HK' ? -1 : 1));
   }
 
   function backtest(rows) {
@@ -187,17 +243,13 @@
         const v = row.e.mr && row.e.mr[i];
         if (isNum(v)) { wsum += row.w; r += row.w * v; }
       });
-      const cover = wsum;
-      if (startIdx < 0 && cover >= 0.8) startIdx = i;
-      port.push(cover > 0 ? r / cover : null);
-      const b = (spy && agg && isNum(spy.mr[i]) && isNum(agg.mr[i])) ? 0.6 * spy.mr[i] + 0.4 * agg.mr[i] : null;
-      bench.push(b);
+      if (startIdx < 0 && wsum >= 0.8) startIdx = i;
+      port.push(wsum > 0 ? r / wsum : null);
+      bench.push(spy && agg && isNum(spy.mr[i]) && isNum(agg.mr[i]) ? 0.6 * spy.mr[i] + 0.4 * agg.mr[i] : null);
     }
     if (startIdx < 0) return null;
-    const lab = [], pc = [], bc = [];
+    const lab = [months[startIdx - 1] || '起點'], pc = [100], bc = [100], pr = [], br = [];
     let pv = 100, bv = 100;
-    const pr = [], br = [];
-    lab.push(months[startIdx - 1] || '起點'); pc.push(100); bc.push(100);
     for (let i = startIdx; i < n; i++) {
       if (isNum(port[i])) { pv *= 1 + port[i] / 100; pr.push(port[i]); }
       if (isNum(bench[i])) { bv *= 1 + bench[i] / 100; br.push(bench[i]); }
@@ -215,94 +267,151 @@
     return { lab, pc, bc, p: stats(pc, pr), b: stats(bc, br) };
   }
 
+  function moneyC(v, ccy) {
+    if (!isNum(v)) return '--';
+    return `${ccy === 'USD' ? 'US$' : 'HK$'}${Math.round(v).toLocaleString('en-US')}`;
+  }
+
   function renderPlan() {
-    if (!S.d || !S.eng) return;
-    const rows = buildPlan();
-    const cap = S.eng.capital || 0;
+    if (!S.d || !S.model) return;
+    const client = readClient();
+    const res = solve(S.model, client);
+    S.rec = res;
+    const rows = buildRows(res);
+    const cap = client.capital;
+    const ccy = client.ccy;
+    const M = v => moneyC(v, ccy);
     const wsum = rows.reduce((a, r) => a + r.w, 0) || 1;
     const wy = rows.reduce((a, r) => a + r.w * (r.e.yld || 0), 0) / wsum;
-    const w1y = rows.reduce((a, r) => a + r.w * (isNum(r.e.r1y) ? r.e.r1y : 0), 0) / wsum;
-    const wmdd = rows.reduce((a, r) => a + r.w * (isNum(r.e.mdd1y) ? r.e.mdd1y : 0), 0) / wsum;
     const annualInc = cap * wy / 100;
-    const targetMonthly = S.eng.monthlyCf || 0;
+    const P = (PROFILES && PROFILES.profiles) || {};
+    let erW = 0, erCov = 0;
+    rows.forEach(r => { const p = P[r.t] || {}; const x = isNum(p.net_er) ? p.net_er : p.er; if (isNum(x)) { erW += r.w * x; erCov += r.w; } });
+    const fee = erCov > 0 ? erW / erCov : null;
     const usW = rows.filter(r => r.e.m === 'US').reduce((a, r) => a + r.w, 0) / wsum;
     const ccW = rows.filter(r => r.e.cat === 'covered_call').reduce((a, r) => a + r.w, 0) / wsum;
     const bt = backtest(rows);
+    const okRet = res.er >= client.target - 0.05;
+    const okDd = res.loss <= client.maxDd + 0.05;
+    const okCf = annualInc / 12 >= client.cf - 1;
+    const riskName = { 1: 'R1 保本', 2: 'R2 穩健', 3: 'R3 平衡', 4: 'R4 進取', 5: 'R5 積極' }[client.risk];
 
+    $('etf-plan-sub').textContent = `客戶：${riskName} · 本金 ${M(cap)} · 目標年回報 ${client.target}% · 可承受回撤 -${client.maxDd}% · 每月現金流 ${M(client.cf)} · 研究觀點日期 ${S.model.as_of}`;
     $('etf-plan-count').textContent = `${rows.length} 隻 ETF`;
-    const cfOk = annualInc / 12 >= targetMonthly;
+
+    // 組別摘要
+    const grp = {};
+    res.blocks.forEach((b, i) => { grp[b.group] = (grp[b.group] || 0) + res.w[i]; });
+    const advice = [];
+    if (!okRet) {
+      const ddBinding = res.loss >= client.maxDd - 0.6;
+      advice.push(ddBinding
+        ? `在 ${riskName} 及可承受回撤 -${client.maxDd}% 的限制下，最高可達的預期 12 個月回報約 <strong>${res.erMax.toFixed(1)}%</strong>，低於目標 ${client.target}%。可考慮：① 把目標調整至 ${res.erMax.toFixed(1)}% 左右；② 放寬可承受回撤；或 ③ 重新評估風險偏好。`
+        : `組合壓力損失（-${res.loss.toFixed(1)}%）仍低於回撤上限，但受 ${riskName} 的產品風險及單一倉位上限${res.yreq > 0 ? '與收息要求' : ''}限制，最高預期 12 個月回報約 <strong>${res.erMax.toFixed(1)}%</strong>（目標 ${client.target}%）。如客戶確實可承受較高波動，需先更新 KYC 風險評級；否則建議把目標調整至 ${res.erMax.toFixed(1)}% 左右。`);
+    }
+    if (res.erNoIncome > res.erMax + 0.3) {
+      advice.push(`每月現金流要求（年化約 ${res.yreq.toFixed(1)}% 本金）令組合需偏重高息資產；若現金流可部分由資本增值支付，同一回撤限制下預期回報可提升至約 <strong>${res.erNoIncome.toFixed(1)}%</strong>。`);
+    }
+    if (!okCf) {
+      advice.push(`組合派息約每月 ${M(annualInc / 12)}，未完全覆蓋 ${M(client.cf)}。差額可先由現金部分支付（${(() => { const m = (res.w[res.blocks.findIndex(b => b.key === 'cash')] * cap) / Math.max(1, client.cf - annualInc / 12); return m > 60 ? '足夠支付逾 5 年差額' : `約可支付 ${Math.floor(m)} 個月差額`; })()}），或每年再平衡時提取部分資本增值；若要全數以派息支付，需接受更高回撤或下調現金流。`);
+    }
+    $('etf-rec-summary').innerHTML = `
+      <div class="rec-line">${Object.entries(grp).filter(([, v]) => v > 0.001).map(([g, v]) => `<span class="rec-chip" style="border-color:${GROUP_COLORS[g]}"><i style="background:${GROUP_COLORS[g]}"></i>${g} ${(v * 100).toFixed(1)}%</span>`).join('')}</div>
+      <div class="rec-checks">
+        <span class="${okRet ? 'chk-ok' : 'chk-bad'}">${okRet ? '✓' : '✗'} 預期 12 個月回報 ${res.er.toFixed(1)}%（目標 ${client.target}%）</span>
+        <span class="${okDd ? 'chk-ok' : 'chk-bad'}">${okDd ? '✓' : '✗'} 最差壓力情景 -${res.loss.toFixed(1)}%（上限 -${client.maxDd}%）</span>
+        <span class="${okCf ? 'chk-ok' : 'chk-warn'}">${okCf ? '✓' : '!'} 預估月派息 ${M(annualInc / 12)}（需要 ${M(client.cf)}）</span>
+        <span class="chk-ok">✓ 保留 ${(res.cashBuffer * 100).toFixed(1)}% 現金作 6 個月現金流緩衝</span>
+      </div>
+      ${advice.map(a => `<div class="rec-advice">${a}</div>`).join('')}`;
+
     $('etf-plan-kpis').innerHTML = [
-      kpi('加權 TTM 派息率', pct(wy, 2), `按過去 12 個月實際派息計`),
-      kpi('預估月派息', money(annualInc / 12), `目標 ${money(targetMonthly)} ${cfOk ? '<span class="pos">✓ 達標</span>' : '<span class="neg">✗ 未達標</span>'}`),
-      kpi('加權 1 年總回報', pct(w1y, 1, true), `加權 1 年最大回撤 ${pct(wmdd, 1)}`),
-      kpi('近 5 年回測 CAGR', bt ? pct(bt.p.cagr, 1, true) : '--', bt ? `60/40 基準 ${pct(bt.b.cagr, 1, true)} · ${bt.p.years.toFixed(1)} 年` : '歷史不足'),
-      kpi('回測最大回撤 / 波幅', bt ? `${pct(bt.p.mdd, 1)} / ${pct(bt.p.vol, 1)}` : '--', bt ? `60/40：${pct(bt.b.mdd, 1)} / ${pct(bt.b.vol, 1)}` : ''),
-      kpi('美股上市佔比', pct(usW * 100, 0), `備兌策略佔比 ${pct(ccW * 100, 0)}`),
+      kpi('預期 12 個月回報', pct(res.er, 1), `最高可達 ${pct(res.erMax, 1)}（同一回撤限制）`),
+      kpi('最差壓力情景損失', `<span class="neg">-${res.loss.toFixed(1)}%</span>`, `約 ${M(cap * res.loss / 100)}`),
+      kpi('加權派息率', pct(wy, 2), `預估年派息 ${M(annualInc)}`),
+      kpi('加權總開支比率', isNum(fee) ? `${fee.toFixed(2)}%` : '--', isNum(fee) ? `每年約 ${M(cap * fee / 100)}${erCov < 0.98 ? `（覆蓋 ${(erCov * 100).toFixed(0)}% 持倉）` : ''}` : '載入基金資料後顯示'),
+      kpi('近 5 年回測', bt ? pct(bt.p.cagr, 1, true) : '--', bt ? `最大回撤 ${pct(bt.p.mdd, 1)} · 60/40 ${pct(bt.b.cagr, 1, true)}` : '歷史不足'),
+      kpi('美股上市 / 備兌佔比', `${pct(usW * 100, 0)} / ${pct(ccW * 100, 0)}`, `衛星倉位 ${(res.sat * 100).toFixed(1)}%（上限 ${(res.satTotal * 100).toFixed(0)}%）`),
     ].join('');
 
-    const body = rows.map(r => {
-      const opts = candidatesFor(r.sleeve, r.t).map(c =>
-        `<option value="${esc(c.t)}" ${c.t === r.t ? 'selected' : ''}>${esc(tkr(c.t))} ${esc(c.zh)}${c.m === 'HK' ? '（港）' : ''}</option>`).join('');
-      const inc = cap * r.w * (r.e.yld || 0) / 100;
+    // 表格：按配置部分分組
+    const byBlock = {};
+    rows.forEach(r => { (byBlock[r.block.key] = byBlock[r.block.key] || []).push(r); });
+    const econName = c => { const e = (S.d.global.economies || []).find(x => x.code === c); return e ? `${e.flag || ''}${e.zh}` : c; };
+    const body = res.blocks.map((b, i) => {
+      const rs = byBlock[b.key];
+      if (!rs) return '';
+      const bw = res.w[i];
+      const etfCells = rs.map(r => {
+        const opts = candidatesForBlock(b, r.t).map(c => `<option value="${esc(c.t)}" ${c.t === r.t ? 'selected' : ''}>${esc(tkr(c.t))} ${esc(c.zh)}${c.m === 'HK' ? '（港）' : ''}</option>`).join('');
+        return `<div class="etf-pick"><select class="etf-swap" data-key="${b.key}|${r.idx}">${opts}</select>
+          <span class="etf-sub">${(r.w * 100).toFixed(1)}% · ${M(cap * r.w)} · 派息 ${pct(r.e.yld, 2)} ${etfFlags(r.e)} <a href="#" class="detail-link" data-detail="${esc(r.t)}">詳細 ›</a></span></div>`;
+      }).join('');
+      const yb = rs.reduce((a, r) => a + r.w * (r.e.yld || 0), 0) / Math.max(1e-9, rs.reduce((a, r) => a + r.w, 0));
       return `<tr>
-        <td><span class="dot-swatch" style="background:${CAT_COLORS[r.e.cat] || '#999'}"></span>${esc(sleeveZh(r.sleeve))}${r.note ? `<div class="etf-note">${esc(r.note)}</div>` : ''}</td>
-        <td><select class="etf-swap" data-key="${r.sleeve}|${r.idx}">${opts}</select><div class="etf-sub">${esc(r.e.name || '')} ${etfFlags(r.e)} <a href="#" class="detail-link" data-detail="${esc(r.t)}">詳細資料 ›</a></div></td>
-        <td>${r.e.m === 'HK' ? '港股' : '美股'}</td>
-        <td class="num">${(r.w * 100).toFixed(1)}%</td>
-        <td class="num">${money(cap * r.w)}</td>
-        <td class="num">${pct(r.e.yld, 2)}</td>
-        <td class="num">${money(inc)}</td>
-        <td class="num ${cls(r.e.r1y)}">${pct(r.e.r1y, 1, true)}</td>
-        <td class="num ${cls(r.e.r3y)}">${pct(r.e.r3y, 1, true)}</td>
-        <td class="num neg">${pct(r.e.mdd1y, 1)}</td>
-        <td>${esc(r.e.freq || '--')}</td>
+        <td><span class="dot-swatch" style="background:${GROUP_COLORS[b.group]}"></span><strong>${esc(b.zh)}</strong><div class="etf-sub">${esc(b.group)} · ${esc(b.theme)}</div>${b.note ? `<div class="etf-note">${esc(b.note)}</div>` : ''}</td>
+        <td><span class="badge ${STANCE_CLASS[b.stance] || 'badge-gold'}">${esc(b.stance)}</span></td>
+        <td class="num"><strong>${(bw * 100).toFixed(1)}%</strong></td>
+        <td class="num">${M(cap * bw)}</td>
+        <td>${etfCells}</td>
+        <td class="num">${pct(b.er12m, 1)}</td>
+        <td class="num">${pct(yb, 2)}</td>
+        <td class="num">${M(cap * bw * yb / 100)}</td>
+        <td class="why-cell">${esc(b.why)}<div class="econ-chips">${(b.economies || []).map(c => `<a href="#" class="econ-chip" data-econ="${c}">${esc(econName(c))}</a>`).join('')}</div></td>
       </tr>`;
     }).join('');
-    $('etf-plan-body').innerHTML = body || '<tr><td colspan="11">配置引擎尚未產生權重。</td></tr>';
-    $('etf-plan-foot').innerHTML = `<tr><td colspan="3"><strong>合計</strong></td><td class="num"><strong>${(wsum * 100).toFixed(1)}%</strong></td>
-      <td class="num"><strong>${money(cap * wsum)}</strong></td><td class="num"><strong>${pct(wy, 2)}</strong></td>
-      <td class="num"><strong>${money(annualInc)}</strong></td><td class="num">${pct(w1y, 1, true)}</td><td colspan="3"></td></tr>`;
-    document.querySelectorAll('#etf-plan-body .etf-swap').forEach(sel => {
-      sel.addEventListener('change', () => { S.overrides[sel.dataset.key] = sel.value; renderPlan(); });
+    $('etf-plan-body').innerHTML = body;
+    $('etf-plan-foot').innerHTML = `<tr><td colspan="2"><strong>合計</strong></td><td class="num"><strong>${(wsum * 100).toFixed(1)}%</strong></td><td class="num"><strong>${M(cap * wsum)}</strong></td><td></td>
+      <td class="num"><strong>${pct(res.er, 1)}</strong></td><td class="num"><strong>${pct(wy, 2)}</strong></td><td class="num"><strong>${M(annualInc)}</strong></td><td></td></tr>`;
+    document.querySelectorAll('#etf-plan-body .etf-swap').forEach(sel => sel.addEventListener('change', () => { S.overrides[sel.dataset.key] = sel.value; renderPlan(); }));
+
+    // 壓力情景
+    const sc = S.model.scenarios;
+    $('etf-scen-table').innerHTML = `<thead><tr><th>情景</th><th class="num">估算損失</th><th class="num">金額</th><th>對比上限</th></tr></thead><tbody>${
+      Object.entries(res.scenLoss).map(([k, v]) => `<tr><td>${esc(sc[k])}</td><td class="num ${v > 0 ? 'neg' : 'pos'}">${v > 0 ? '-' : '+'}${Math.abs(v).toFixed(1)}%</td><td class="num">${M(-cap * v / 100)}</td><td>${!res.binding.includes(k) ? '<span class="etf-sub">參考情景</span>' : v <= client.maxDd + 0.05 ? '<span class="chk-ok">✓ 在上限內</span>' : '<span class="chk-bad">✗ 超出</span>'}</td></tr>`).join('')}</tbody>`;
+
+    // 主題
+    $('etf-theme-list').innerHTML = (S.model.themes || []).map(t => {
+      const tw = t.blocks.reduce((a, k) => a + (res.w[res.blocks.findIndex(b => b.key === k)] || 0), 0);
+      return `<div class="theme-row"><div class="theme-row-head"><strong>${esc(t.name)}</strong><span class="badge badge-navy">${esc(t.stance)}</span><span class="theme-w">組合曝險 ${(tw * 100).toFixed(1)}%</span></div><div class="etf-sub">${esc(t.view)}</div></div>`;
+    }).join('');
+
+    // 圖表
+    const gk = Object.keys(grp).filter(g => grp[g] > 0.001);
+    const blkIdx = res.blocks.map((b, i) => i).filter(i => res.w[i] > 0.0049);
+    makeChart('etf-plan-mix-chart', {
+      type: 'doughnut',
+      data: { labels: blkIdx.map(i => res.blocks[i].zh), datasets: [{ data: blkIdx.map(i => +(res.w[i] * 100).toFixed(1)), backgroundColor: blkIdx.map((i, k) => shade(GROUP_COLORS[res.blocks[i].group], k)), borderWidth: 1, borderColor: '#fff' }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '55%', plugins: { legend: { position: 'right', labels: { font: baseFont, boxWidth: 10 } }, tooltip: { callbacks: { label: c => `${c.label}: ${c.parsed}%` } } } },
     });
-
-    // Notes / compliance
-    const notes = [];
-    notes.push('<strong>執行備註：</strong>');
-    if (usW > 0) notes.push(`美股上市 ETF 佔 ${pct(usW * 100, 0)}：非美國人士持有美國資產超過 US$60,000 或須繳美國遺產稅，股息預扣稅一般為 30%；如屬顧慮，可改選「港股優先」或以愛爾蘭註冊 UCITS ETF 替代。`);
-    if (ccW > 0) notes.push(`備兌策略 ETF 佔 ${pct(ccW * 100, 0)}：高派息來自期權金，上升市況中上行受限，部分派息或從資本中支付，會令資產淨值下降。`);
-    if (rows.some(r => r.e.fut || r.e.va)) notes.push('組合包含期貨或虛擬資產 ETF，屬 SFC 定義的複雜產品，需進行額外適當性評估。');
-    if (S.ustMode === 'ladder') notes.push(rows.some(r => /^IBT/.test(r.t))
-      ? '目標到期國債階梯：每隻 iBonds 於到期年12月清盤並派回現金，可按年滾動再投資至最長年期，鎖定當前收益率並降低利率風險。'
-      : '港股暫無目標到期國債 ETF，階梯以 0-3個月 / 1-3年 / 3-5年 / 7-10年 國債 ETF 分散年期代替。');
-    const missing = rows.filter(r => r.e.yld == null);
-    if (missing.length) notes.push(`${missing.map(r => tkr(r.t)).join('、')} 的派息數據源異常（已標示「派息待核」），未計入預估派息，請以發行商公佈為準。`);
-    if (S.ustMode === 'barbell') notes.push('槓鈴策略：以 T-Bill 收取高短端利率，同時以長債保留減息/避險時的資本增值潛力。');
-    notes.push('TTM 派息率為過去 12 個月實際派息，並非未來收益保證；回測採用月度總回報，未計交易成本及稅項。');
-    $('etf-plan-notes').innerHTML = notes.map((n, i) => (i === 0 ? n : `<div>• ${n}</div>`)).join('');
-
-    // Charts
     if (bt) {
       makeChart('etf-plan-bt-chart', {
         type: 'line',
         data: { labels: bt.lab, datasets: [
-          { label: 'ETF 配置方案', data: bt.pc, borderColor: '#9A7432', backgroundColor: 'rgba(154,116,50,0.08)', fill: true, pointRadius: 0, borderWidth: 2, tension: 0.15 },
+          { label: 'ETF 配置建議', data: bt.pc, borderColor: '#9A7432', backgroundColor: 'rgba(154,116,50,0.08)', fill: true, pointRadius: 0, borderWidth: 2, tension: 0.15 },
           { label: '60/40（SPY/AGG）', data: bt.bc, borderColor: '#64748B', pointRadius: 0, borderWidth: 1.5, borderDash: [5, 4], tension: 0.15 },
         ] },
-        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false },
-          plugins: { legend: { labels: { font: baseFont, boxWidth: 12 } } },
-          scales: { x: { ticks: { font: baseFont, maxTicksLimit: 8 } }, y: { ticks: { font: baseFont } } } },
+        options: { responsive: true, maintainAspectRatio: false, interaction: { mode: 'index', intersect: false }, plugins: { legend: { labels: { font: baseFont, boxWidth: 12 } } }, scales: { x: { ticks: { font: baseFont, maxTicksLimit: 7 } }, y: { ticks: { font: baseFont } } } },
       });
     }
-    const catAgg = {};
-    rows.forEach(r => { catAgg[r.e.cat] = (catAgg[r.e.cat] || 0) + r.w; });
-    const cats = Object.keys(catAgg);
-    makeChart('etf-plan-mix-chart', {
-      type: 'doughnut',
-      data: { labels: cats.map(c => S.d.etf.categories[c] || c), datasets: [{ data: cats.map(c => +(catAgg[c] * 100).toFixed(1)), backgroundColor: cats.map(c => CAT_COLORS[c]), borderWidth: 1, borderColor: '#fff' }] },
-      options: { responsive: true, maintainAspectRatio: false, cutout: '58%', plugins: { legend: { position: 'right', labels: { font: baseFont, boxWidth: 12 } },
-        tooltip: { callbacks: { label: ctx => `${ctx.label}: ${ctx.parsed}%` } } } },
-    });
+
+    // 備註
+    const notes = ['<strong>方法與披露：</strong>'];
+    notes.push(`${esc(S.model.note)}（觀點日期 ${esc(S.model.as_of)}；各經濟體展望見分頁 06）`);
+    notes.push(`引擎先在可承受回撤內尋找最高預期回報；如已超過目標，則在達標前提下盡量降低壓力損失，並按風險評級限制單一衛星倉位及衛星總額、保留 6 個月現金流緩衝。投資年期 ${client.horizon < 1 ? '少於 1 年' : client.horizon < 3 ? '1–3 年' : client.horizon > 5 ? '5 年以上' : '3–5 年'}：衛星倉位上限已相應調整。`);
+    if (usW > 0) notes.push(`美股上市 ETF 佔 ${pct(usW * 100, 0)}：非美國人士持有美國資產超過 US$60,000 或須繳美國遺產稅，股息預扣稅一般為 30%；如有顧慮可選「港股優先」。`);
+    if (ccW > 0) notes.push(`備兌策略佔 ${pct(ccW * 100, 0)}：高派息來自期權金，升市時上行受限，部分派息或從資本中支付。`);
+    const missing = rows.filter(r => r.e.yld == null);
+    if (missing.length) notes.push(`${missing.map(r => tkr(r.t)).join('、')} 派息數據待核實，未計入預估派息。`);
+    notes.push('以上為投資建議參考，須配合客戶適當性評估、產品風險評級及銷售文件；過往表現不代表將來回報。');
+    $('etf-plan-notes').innerHTML = notes.map((x, i) => (i === 0 ? x : `<div>• ${x}</div>`)).join('');
+  }
+
+  function shade(hex, k) {
+    const n = parseInt(hex.slice(1), 16);
+    const f = 1 + (k % 4) * 0.18;
+    const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.min(255, Math.round(v * f + (k % 4) * 18)));
+    return `rgb(${c.join(',')})`;
   }
 
   function kpi(label, value, sub) {
@@ -747,7 +856,25 @@
       fn(b.dataset.v);
     }));
     seg('etf-mkt-pref', v => { S.mktPref = v; S.overrides = {}; renderPlan(); });
-    seg('etf-income-mode', v => { S.incomeMode = v; S.overrides = {}; renderPlan(); });
+    seg('ef-ccy', v => {
+      const prev = S.formCcy || 'HKD';
+      if (prev !== v) {
+        const f = v === 'USD' ? 1 / peg() : peg();
+        ['ef-capital', 'ef-cf'].forEach(id => { $(id).value = Math.round(parseFloat($(id).value || 0) * f / 1000) * 1000; });
+      }
+      S.formCcy = v;
+    });
+    seg('ef-risk', v => { const dd = { 1: 5, 2: 10, 3: 20, 4: 25, 5: 30 }[v]; if (dd) $('ef-maxdd').value = dd; });
+    $('ef-run').addEventListener('click', () => { S.overrides = {}; renderPlan(); $('etf-plan-card').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    ['ef-capital', 'ef-target', 'ef-maxdd', 'ef-cf'].forEach(id => $(id).addEventListener('keydown', ev => { if (ev.key === 'Enter') $('ef-run').click(); }));
+    $('etf-import-tab1').addEventListener('click', () => { importFromTab1(); renderPlan(); });
+    $('etf-plan-body').addEventListener('click', ev => {
+      const c = ev.target.closest('[data-econ]');
+      if (!c) return;
+      ev.preventDefault();
+      document.getElementById('tab-btn-global').click();
+      setTimeout(() => { const el = $(`econ-${c.dataset.econ}`); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1400); } }, 300);
+    });
     seg('etf-ust-mode', v => { S.ustMode = v; S.overrides = {}; renderPlan(); });
     seg('etf-mkt-filter', v => { S.mkt = v; renderScreener(); });
     $('etf-cat-filter').addEventListener('change', e => { S.cat = e.target.value; S.sub = 'all'; renderSubOptions(); renderScreener(); });
@@ -761,6 +888,19 @@
     $('ust-body').addEventListener('click', ev => { const tr = ev.target.closest('tr[data-t]'); if (tr) showDetail(tr.dataset.t); });
   }
 
+  function importFromTab1() {
+    const st = window.EAM_STATE;
+    if (!st) return;
+    const setSeg = (id, v) => $(id).querySelectorAll('button').forEach(b => b.classList.toggle('active', b.dataset.v === String(v)));
+    $('ef-capital').value = st.capital;
+    $('ef-cf').value = st.monthlyCf;
+    $('ef-target').value = Number(st.targetRet).toFixed(1);
+    $('ef-maxdd').value = Math.round(st.maxDd);
+    setSeg('ef-ccy', st.currency);
+    S.formCcy = st.currency;
+    setSeg('ef-risk', st.clientRiskRating);
+  }
+
   function renderEtfTab() {
     if (!S.d) return;
     const md = S.d.metadata || {};
@@ -768,7 +908,9 @@
     if (!S.rendered.has('etf')) {
       renderScreenerSkeleton();
       bindEtfControls();
+      importFromTab1();
       S.rendered.add('etf');
+      loadProfiles().then(() => renderPlan());
     }
     renderPlan();
     renderUst();
@@ -885,10 +1027,7 @@
   // =========================================================================
   // 啟動
   // =========================================================================
-  window.addEventListener('eam:recomputed', ev => {
-    S.eng = ev.detail;
-    if (S.rendered.has('etf') && S.d) renderPlan();
-  });
+  window.addEventListener('eam:recomputed', ev => { S.eng = ev.detail; });
   window.addEventListener('eam:tab', ev => {
     const t = ev.detail.tab;
     if (t === 'etf') renderEtfTab();
@@ -901,6 +1040,17 @@
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       S.d = await r.json();
       S.d.etf.etfs.forEach(e => { S.byT[e.t] = e; });
+      try {
+        const ro = await fetch('data/global_outlook.json', { cache: 'no-cache' });
+        if (ro.ok) {
+          const og = await ro.json();
+          S.model = og.etf_model || null;
+          // 以最新研究觀點覆蓋（毋須等待每日數據管線）
+          S.d.global.outlook = og.economies || S.d.global.outlook;
+          S.d.global.themes = og.global_themes || S.d.global.themes;
+          S.d.global.outlook_meta = og.meta || S.d.global.outlook_meta;
+        }
+      } catch (e2) { console.warn('global_outlook.json', e2); }
       if (!S.eng && window.EAM_STATE) {
         const st = window.EAM_STATE;
         S.eng = { weights: { ...st.weights }, capital: st.capital, currency: st.currency, monthlyCf: st.monthlyCf, risk: st.clientRiskRating, peg: 7.78 };
