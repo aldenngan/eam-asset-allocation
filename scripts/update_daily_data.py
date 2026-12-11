@@ -120,7 +120,7 @@ ASSET_META = {
 HIST_SP500_TR_ANNUAL = {
     1975: 37.20, 1976: 23.84, 1977: -7.18, 1978: 6.56, 1979: 18.44,
     1980: 32.42, 1981: -4.91, 1982: 21.41, 1983: 22.51, 1984: 6.27,
-    1985: 32.16, 1986: 18.47, 1987: 5.23,
+    1985: 32.16, 1986: 18.47, 1987: 5.23, 1988: 16.61,
 }
 
 # NASDAQ Composite annual % (1975-1984; spliced to live ^IXIC from 1985-01)
@@ -694,19 +694,23 @@ def build_monthly_returns(
     gspc_tr: Dict[str, float] = {}
     for yr, tr in HIST_SP500_TR_ANNUAL.items():
         yms = [f"{yr:04d}-{m:02d}" for m in range(1, 13)]
-        have = [ym for ym in yms if ym in r_gspc and ym not in r_sp500tr]
-        if not have:
+        known = [ym for ym in yms if ym in r_sp500tr]          # 已有總回報指數月度數據
+        rest = [ym for ym in yms if ym not in r_sp500tr]
+        if not rest or not any(ym in r_gspc for ym in rest):
             continue
-        missing = [ym for ym in yms if ym not in r_gspc and ym not in r_sp500tr]
-        target = 1.0 + tr / 100.0
+        prod_known = 1.0
+        for ym in known:
+            prod_known *= 1.0 + r_sp500tr[ym]
+        target = (1.0 + tr / 100.0) / prod_known               # 其餘月份須達到的總回報
+        have = [ym for ym in rest if ym in r_gspc]
+        missing = [ym for ym in rest if ym not in r_gspc]
         if missing:
-            # 缺少的月份（例如 1985-01 無上月收市價）：以年度總回報與已知月份的差額補足，其餘月份只用價格回報
+            # 缺少上月收市價的月份（例如 1985-01）：以年度總回報與已知月份的差額補足
             prod = 1.0
             for ym in have:
                 prod *= 1.0 + r_gspc[ym]
-            resid = (target / prod) ** (1.0 / len(missing)) - 1.0
-            for ym in have:
                 gspc_tr[ym] = r_gspc[ym]
+            resid = (target / prod) ** (1.0 / len(missing)) - 1.0
             for ym in missing:
                 gspc_tr[ym] = resid
         else:
@@ -754,8 +758,10 @@ def build_monthly_returns(
     hsi_hist = expand_annual_table(HIST_HSI_ANNUAL, {ym: us_eq_ret[ym] for ym in months}, scale=0.75)
     intl_eq_ret: Dict[str, float] = {}
     for ym in months:
-        r_dev = r_efa[ym] if ym in r_efa else eafe_hist.get(ym, us_eq_ret[ym])
-        r_hk = r_hsi[ym] if ym in r_hsi else hsi_hist.get(ym, us_eq_ret[ym])
+        r_dev = r_efa[ym] if ym in r_efa else eafe_hist.get(ym)
+        r_hk = r_hsi[ym] if ym in r_hsi else hsi_hist.get(ym)
+        if r_dev is None or r_hk is None:
+            raise RuntimeError(f"No international equity data for {ym}")
         intl_eq_ret[ym] = 0.70 * r_dev + 0.30 * r_hk
 
     # 7) High Yield & Multi-Income (HYG from 2007-05; FRED BAA net-of-default + multi-income blend prior)
