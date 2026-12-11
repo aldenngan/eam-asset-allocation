@@ -2904,6 +2904,915 @@
 "sub": "南韓",
 "zh": "Global X KOSPI 200",
 "sleeve": "intl_eq"
+},
+{
+"t": "IQQ",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "iShares Nasdaq 100",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "BSOL",
+"m": "US",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "Bitwise Solana Staking",
+"sleeve": "gold",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "MSBT",
+"m": "US",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "Morgan Stanley Bitcoin",
+"sleeve": "gold",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "NASA",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "Tema Space Innovators",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "EUV",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "Corgi Lithography & Semiconductor Photonics",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "NCLD",
+"m": "US",
+"cat": "theme",
+"sub": "軟件/雲端/網絡安全",
+"zh": "Roundhill Neocloud",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "ETHB",
+"m": "US",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "iShares Staked Ethereum",
+"sleeve": "gold",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "ROCQ",
+"m": "US",
+"cat": "covered_call",
+"sub": "納指100類",
+"zh": "JPMorgan Nasdaq Equity Premium Yield",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "XRP",
+"m": "US",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "Bitwise XRP",
+"sleeve": "gold",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "XQQI",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "NEOS Boosted Nasdaq-100 High Income",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "GIEQ",
+"m": "US",
+"cat": "region",
+"sub": "已發展市場",
+"zh": "Goldman Sachs Data Enhanced International Equity",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "BRIE",
+"m": "US",
+"cat": "region",
+"sub": "已發展市場",
+"zh": "MFS Blended Research International Equity",
+"sleeve": "intl_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "ROCY",
+"m": "US",
+"cat": "covered_call",
+"sub": "美股類",
+"zh": "JPMorgan Equity Premium Yield",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "VUSG",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Vanguard Wellington U.S. Growth Active",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "MLPI",
+"m": "US",
+"cat": "theme",
+"sub": "國防/基建",
+"zh": "Neos Mlp & Energy Infrastructure High Income",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "XBCI",
+"m": "US",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "NEOS Boosted Bitcoin High Income",
+"sleeve": "gold",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "PBPH",
+"m": "US",
+"cat": "theme",
+"sub": "醫療/生科",
+"zh": "Portfolio Building Block World Pharma And Biotec",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "XRPZ",
+"m": "US",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "Franklin XRP",
+"sleeve": "gold",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "BEDY",
+"m": "US",
+"cat": "dividend_income",
+"sub": "股息股",
+"zh": "Bny Mellon Enhanced Dividend Income",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "WQTM",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "WisdomTree Quantum Computing",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "JMMF",
+"m": "US",
+"cat": "ust_cash",
+"sub": "現金/T-Bill",
+"zh": "Jpmorgan 100% U.S. Treasury Securities Money Mar",
+"sleeve": "cash",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "DISK",
+"m": "US",
+"cat": "theme",
+"sub": "存儲/HBM",
+"zh": "Tema Memory",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "ANTW",
+"m": "US",
+"cat": "theme",
+"sub": "半導體/AI",
+"zh": "Anthropic AI Lab Ecosystem",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "THOR",
+"m": "US",
+"cat": "covered_call",
+"sub": "美股類",
+"zh": "Thornburg Premium Income Builder",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "SIX",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Global X Magnificent Six",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "IBIT",
+"m": "US",
+"cat": "theme",
+"sub": "虛擬資產",
+"zh": "iShares Bitcoin",
+"sleeve": "gold",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "SPYM",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "State Street SPDR Portfolio S&P 500",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "IWF",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "iShares Russell 1000 Growth",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "VUG",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Vanguard Morningstar Growth",
+"sleeve": "us_tech",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "IWD",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "iShares Russell 1000 Value",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "VTV",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Vanguard Morningstar Value",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "IJH",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "iShares Core S&P Mid-Cap",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "SCHX",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "Schwab U.S. Large-Cap",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "IYR",
+"m": "US",
+"cat": "dividend_income",
+"sub": "REITs",
+"zh": "iShares U.S. Real Estate",
+"sleeve": "reits",
+"auto": true,
+"added": "2026-12-11"
+},
+{
+"t": "IJR",
+"m": "US",
+"cat": "broad",
+"sub": "美國/全球大盤",
+"zh": "iShares Core S&P Small-Cap",
+"sleeve": "us_eq",
+"auto": true,
+"added": "2026-12-11"
 }
-]
+],
+"refresh": {
+"date": "2026-12-11",
+"added": [
+{
+"t": "IQQ",
+"name": "iShares Nasdaq 100",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "BSOL",
+"name": "Bitwise Solana Staking",
+"cat": "theme",
+"sub": "虛擬資產"
+},
+{
+"t": "MSBT",
+"name": "Morgan Stanley Bitcoin",
+"cat": "theme",
+"sub": "虛擬資產"
+},
+{
+"t": "NASA",
+"name": "Tema Space Innovators",
+"cat": "theme",
+"sub": "國防/基建"
+},
+{
+"t": "EUV",
+"name": "Corgi Lithography & Semiconductor Photonics",
+"cat": "theme",
+"sub": "半導體/AI"
+},
+{
+"t": "NCLD",
+"name": "Roundhill Neocloud",
+"cat": "theme",
+"sub": "軟件/雲端/網絡安全"
+},
+{
+"t": "ETHB",
+"name": "iShares Staked Ethereum",
+"cat": "theme",
+"sub": "虛擬資產"
+},
+{
+"t": "ROCQ",
+"name": "JPMorgan Nasdaq Equity Premium Yield",
+"cat": "covered_call",
+"sub": "納指100類"
+},
+{
+"t": "XRP",
+"name": "Bitwise XRP",
+"cat": "theme",
+"sub": "虛擬資產"
+},
+{
+"t": "XQQI",
+"name": "NEOS Boosted Nasdaq-100 High Income",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "GIEQ",
+"name": "Goldman Sachs Data Enhanced International Equity",
+"cat": "region",
+"sub": "已發展市場"
+},
+{
+"t": "BRIE",
+"name": "MFS Blended Research International Equity",
+"cat": "region",
+"sub": "已發展市場"
+},
+{
+"t": "ROCY",
+"name": "JPMorgan Equity Premium Yield",
+"cat": "covered_call",
+"sub": "美股類"
+},
+{
+"t": "VUSG",
+"name": "Vanguard Wellington U.S. Growth Active",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "MLPI",
+"name": "Neos Mlp & Energy Infrastructure High Income",
+"cat": "theme",
+"sub": "國防/基建"
+},
+{
+"t": "XBCI",
+"name": "NEOS Boosted Bitcoin High Income",
+"cat": "theme",
+"sub": "虛擬資產"
+},
+{
+"t": "PBPH",
+"name": "Portfolio Building Block World Pharma And Biotec",
+"cat": "theme",
+"sub": "醫療/生科"
+},
+{
+"t": "XRPZ",
+"name": "Franklin XRP",
+"cat": "theme",
+"sub": "虛擬資產"
+},
+{
+"t": "BEDY",
+"name": "Bny Mellon Enhanced Dividend Income",
+"cat": "dividend_income",
+"sub": "股息股"
+},
+{
+"t": "WQTM",
+"name": "WisdomTree Quantum Computing",
+"cat": "theme",
+"sub": "半導體/AI"
+},
+{
+"t": "JMMF",
+"name": "Jpmorgan 100% U.S. Treasury Securities Money Mar",
+"cat": "ust_cash",
+"sub": "現金/T-Bill"
+},
+{
+"t": "DISK",
+"name": "Tema Memory",
+"cat": "theme",
+"sub": "存儲/HBM"
+},
+{
+"t": "ANTW",
+"name": "Anthropic AI Lab Ecosystem",
+"cat": "theme",
+"sub": "半導體/AI"
+},
+{
+"t": "THOR",
+"name": "Thornburg Premium Income Builder",
+"cat": "covered_call",
+"sub": "美股類"
+},
+{
+"t": "SIX",
+"name": "Global X Magnificent Six",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "IBIT",
+"name": "iShares Bitcoin",
+"cat": "theme",
+"sub": "虛擬資產"
+},
+{
+"t": "SPYM",
+"name": "State Street SPDR Portfolio S&P 500",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "IWF",
+"name": "iShares Russell 1000 Growth",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "VUG",
+"name": "Vanguard Morningstar Growth",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "IWD",
+"name": "iShares Russell 1000 Value",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "VTV",
+"name": "Vanguard Morningstar Value",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "IJH",
+"name": "iShares Core S&P Mid-Cap",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "SCHX",
+"name": "Schwab U.S. Large-Cap",
+"cat": "broad",
+"sub": "美國/全球大盤"
+},
+{
+"t": "IYR",
+"name": "iShares U.S. Real Estate",
+"cat": "dividend_income",
+"sub": "REITs"
+},
+{
+"t": "IJR",
+"name": "iShares Core S&P Small-Cap",
+"cat": "broad",
+"sub": "美國/全球大盤"
+}
+],
+"removed": [],
+"review": [
+{
+"t": "SCHB",
+"name": "Schwab U.S. Broad Market ETF",
+"adv_usd": 378224397,
+"inception": "2009-11"
+},
+{
+"t": "VTEB",
+"name": "Vanguard Tax-Exempt Bond Index Fund ETF Shares",
+"adv_usd": 858102574,
+"inception": "2015-08"
+},
+{
+"t": "ITOT",
+"name": "iShares Core S&P Total U.S. Stock Market ETF",
+"adv_usd": 382894539,
+"inception": "2004-01"
+},
+{
+"t": "VFLO",
+"name": "Victoryshares Free Cash Flow ETF",
+"adv_usd": 140972413,
+"inception": "2023-06"
+},
+{
+"t": "VXF",
+"name": "Vanguard Extended Market Index Fund ETF Shares",
+"adv_usd": 136174655,
+"inception": "2002-01"
+},
+{
+"t": "SPHY",
+"name": "State Street SPDR Portfolio High Yield Bond Index ETF",
+"adv_usd": 164063108,
+"inception": "2012-06"
+},
+{
+"t": "ZCSH",
+"name": "The Zcash ETF",
+"adv_usd": 29675815,
+"inception": "2021-10"
+},
+{
+"t": "FBND",
+"name": "Fidelity Total Bond ETF",
+"adv_usd": 192802936,
+"inception": "2014-10"
+},
+{
+"t": "MUB",
+"name": "iShares National Muni Bond ETF",
+"adv_usd": 1153996074,
+"inception": "2007-09"
+},
+{
+"t": "BNDX",
+"name": "Vanguard Total International Bond Index Fund ETF Shares",
+"adv_usd": 283990831,
+"inception": "2013-06"
+},
+{
+"t": "COWZ",
+"name": "Pacer US Cash Cows 100 ETF",
+"adv_usd": 72876417,
+"inception": "2016-12"
+},
+{
+"t": "BINC",
+"name": "iShares Flexible Income Active ETF",
+"adv_usd": 158739975,
+"inception": "2023-05"
+},
+{
+"t": "FNDX",
+"name": "Schwab Fundamental U.S. Large Company ETF",
+"adv_usd": 145331106,
+"inception": "2013-08"
+},
+{
+"t": "ACWX",
+"name": "iShares MSCI ACWI ex U.S. ETF",
+"adv_usd": 242868184,
+"inception": "2008-04"
+},
+{
+"t": "BOXX",
+"name": "Alpha Architect 1-3 Month Box ETF",
+"adv_usd": 444086412,
+"inception": "2022-12"
+},
+{
+"t": "SCYB",
+"name": "Schwab High Yield Bond ETF",
+"adv_usd": 33439697,
+"inception": "2023-07"
+},
+{
+"t": "JPIE",
+"name": "JPMorgan Income ETF",
+"adv_usd": 102037574,
+"inception": "2021-11"
+},
+{
+"t": "USMV",
+"name": "iShares MSCI USA Min Vol Factor ETF",
+"adv_usd": 216812772,
+"inception": "2011-10"
+},
+{
+"t": "MOAT",
+"name": "VanEck Morningstar Wide Moat ETF",
+"adv_usd": 42564303,
+"inception": "2012-04"
+},
+{
+"t": "BIZD",
+"name": "VanEck BDC Income ETF",
+"adv_usd": 29652153,
+"inception": "2013-02"
+},
+{
+"t": "AOR",
+"name": "iShares Core 60/40 Balanced Allocation ETF",
+"adv_usd": 97525189,
+"inception": "2008-11"
+},
+{
+"t": "USHY",
+"name": "iShares Broad USD High Yield Corporate Bond ETF",
+"adv_usd": 558946889,
+"inception": "2017-10"
+},
+{
+"t": "BLV",
+"name": "Vanguard Long-Term Bond Index Fund ETF Shares",
+"adv_usd": 51882675,
+"inception": "2007-04"
+},
+{
+"t": "POMG",
+"name": "PRIMECAP Odyssey Discovery ETF",
+"adv_usd": 4912763,
+"inception": "2026-10"
+},
+{
+"t": "PGX",
+"name": "Invesco Preferred ETF",
+"adv_usd": 127500940,
+"inception": "2008-01"
+},
+{
+"t": "BIV",
+"name": "Vanguard Intermediate-Term Bond Index Fund ETF Shares",
+"adv_usd": 182445460,
+"inception": "2007-04"
+},
+{
+"t": "VPL",
+"name": "Vanguard FTSE Pacific Index Fund ETF Shares",
+"adv_usd": 88272039,
+"inception": "2005-03"
+},
+{
+"t": "SCHZ",
+"name": "Schwab U.S. Aggregate Bond ETF",
+"adv_usd": 74922309,
+"inception": "2011-07"
+},
+{
+"t": "EPOL",
+"name": "iShares MSCI Poland ETF",
+"adv_usd": 31091500,
+"inception": "2010-05"
+},
+{
+"t": "FLOT",
+"name": "iShares Floating Rate Bond ETF",
+"adv_usd": 113049203,
+"inception": "2011-06"
+},
+{
+"t": "SPTM",
+"name": "State Street SPDR Portfolio S&P 1500 Composite Stock Market ETF",
+"adv_usd": 81829581,
+"inception": "2000-10"
+},
+{
+"t": "SCHK",
+"name": "Schwab 1000 ETF",
+"adv_usd": 59331808,
+"inception": "2017-10"
+},
+{
+"t": "VOX",
+"name": "Vanguard Communication Services Index Fund ETF Shares",
+"adv_usd": 50535138,
+"inception": "2004-09"
+},
+{
+"t": "AKRE",
+"name": "Akre Focus ETF",
+"adv_usd": 12469967,
+"inception": "2025-10"
+},
+{
+"t": "OEF",
+"name": "iShares S&P 100 ETF",
+"adv_usd": 94359251,
+"inception": "2000-10"
+},
+{
+"t": "VWOB",
+"name": "Vanguard Emerging Markets Government Bond Index Fund ETF Shares",
+"adv_usd": 41893697,
+"inception": "2013-06"
+},
+{
+"t": "AOA",
+"name": "iShares Core 80/20 Aggressive Allocation ETF",
+"adv_usd": 44189373,
+"inception": "2008-11"
+},
+{
+"t": "ESGV",
+"name": "Vanguard ESG U.S. Stock ETF",
+"adv_usd": 43730288,
+"inception": "2018-09"
+},
+{
+"t": "LAZR",
+"name": "Tema Photonics & Optical ETF",
+"adv_usd": 13910637,
+"inception": "2026-06"
+},
+{
+"t": "DYNF",
+"name": "iShares U.S. Equity Factor Rotation Active ETF",
+"adv_usd": 188374524,
+"inception": "2019-03"
+},
+{
+"t": "PQUS",
+"name": "Pictet AI Enhanced US Equity",
+"adv_usd": 4100273
+},
+{
+"t": "VEXC",
+"name": "Vanguard Emerging Markets Ex-China",
+"adv_usd": 3980316
+},
+{
+"t": "XSPI",
+"name": "NEOS Boosted S&P 500 High Income",
+"adv_usd": 3861432
+},
+{
+"t": "LYR",
+"name": "Lyrical U.S. Value Equity",
+"adv_usd": 3398219
+},
+{
+"t": "GTPE",
+"name": "Goldman Sachs MSCI World Private Equity Return T",
+"adv_usd": 3199870
+},
+{
+"t": "GMIE",
+"name": "GMO International Equity",
+"adv_usd": 3054094
+},
+{
+"t": "3537.HK",
+"name": "Csop",
+"adv_usd": 1754694
+},
+{
+"t": "3555.HK",
+"name": "Global X Hang Seng High Dividend Yield Enhanced ",
+"adv_usd": 611755
+},
+{
+"t": "3428.HK",
+"name": "Global X China Life Franklin HK-US Equity Select",
+"adv_usd": 476522
+},
+{
+"t": "3472.HK",
+"name": "Chinaamc Digital Ofc - Chinaamc Usd Digital Mone",
+"adv_usd": 384301
+},
+{
+"t": "3500.HK",
+"name": "Ping An Healthcare 50 Select",
+"adv_usd": 328179
+},
+{
+"t": "3590.HK",
+"name": "Chinaamc Choice",
+"adv_usd": 212552
+},
+{
+"t": "VBIL",
+"name": "Vanguard 0-3 Month Treasury Bill",
+"adv_usd": 411783257
+},
+{
+"t": "SCHG",
+"name": "Schwab U.S. Large-Cap Growth",
+"adv_usd": 406855347
+},
+{
+"t": "SCHF",
+"name": "Schwab International Equity",
+"adv_usd": 406735525
+},
+{
+"t": "FBTC",
+"name": "Fidelity Wise Origin Bitcoin",
+"adv_usd": 396951984
+},
+{
+"t": "IXUS",
+"name": "iShares Core MSCI Total International Stock",
+"adv_usd": 369579942
+},
+{
+"t": "URTH",
+"name": "iShares MSCI World",
+"adv_usd": 369001246
+},
+{
+"t": "SPYG",
+"name": "State Street SPDR Portfolio S&P 500 Growth",
+"adv_usd": 351019463
+},
+{
+"t": "IDEV",
+"name": "iShares Core MSCI International Developed Market",
+"adv_usd": 349678683
+}
+],
+"total": 387
+}
 }
