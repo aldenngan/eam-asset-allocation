@@ -399,7 +399,9 @@ def verify_fund_ccy(out: Dict[str, Any], uni) -> None:
         elif price and nav and nav > 0:
             ratio = price / nav  # 每 1 單位基礎貨幣值多少港元
             best = min(fx.items(), key=lambda kv: abs(math.log(ratio / kv[1])))
-            if abs(math.log(ratio / best[1])) < 0.2:
+            # 槓桿及反向產品（7xxx）價格波動極大，數據源 NAV 稍為滯後已會偏離，故要求更接近才接受
+            tol = 0.1 if t[:1] == "7" else 0.2
+            if abs(math.log(ratio / best[1])) < tol:
                 base = best[0]
         if base is None:
             p["aum_note"] = "未能核實基金規模的貨幣單位，暫不顯示"
